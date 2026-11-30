@@ -27,7 +27,7 @@
   text: Arc audit and submission-ready manuscript. Export to PDF, EPUB and DOCX.
 - cmd: /ghost-writer:podcast
   title: Book to podcast
-  text: Scripts adapted for the ear, offline TTS with Piper, original jingle, MP3 episodes and RSS feed.
+  text: Scripts adapted for the ear, free offline TTS with Piper or premium ElevenLabs voices, original jingle, MP3 episodes and RSS feed.
 - cmd: /ghost-writer:site
   title: Book website
   text: A mobile-first page for GitHub Pages — cover, download, characters, podcast and the explorable graph.
