@@ -44,13 +44,7 @@ pip install reportlab pypdf pillow fonttools pymupdf
 
 This exports `manuscript/[title]-final.epub` (via `/ghost-writer:export-epub`) and checks it for KDP: table of contents, working links, language, leftover Markdown symbols. EPUB is the format KDP recommends for reflowable eBooks (MOBI is no longer accepted).
 
-**Check it before uploading** with the free [Kindle Previewer](https://kdp.amazon.com/en_US/help/topic/G202131170): open the EPUB and look at it as a Kindle, a tablet and a phone. Check:
-
-- the table of contents opens and every link jumps to the right chapter;
-- headings, italics, scene breaks and block quotes look right;
-- no stray Markdown symbols (`#`, `*`, `>`) in the text.
-
-If something is wrong, tell Claude what you see: it fixes `export_epub.py` and re-exports. Your chapters are never touched.
+If something is wrong, tell Claude what you see: it fixes `export_epub.py` and re-exports. Your chapters are never touched. Once the files are final, you can run two extra checks with free tools (see [Extra checks](#extra-checks-on-the-final-files)).
 
 ## 2. The paperback file (optional)
 
@@ -179,6 +173,30 @@ Before uploading, run:
 
 It checks page size, embedded fonts, margins, image resolution, the cover size against the current page count, and the listing limits. When everything passes it writes `kdp/checklist.md`: what to upload, and in which field.
 
+### Extra checks on the final files
+
+Once the preflight passes and the files are final, two free tools outside Ghost Writer give you extra confidence. Both are optional, and both only look at the eBook.
+
+**Kindle Previewer — see the book as readers will**
+
+[Kindle Previewer](https://kdp.amazon.com/en_US/help/topic/G202131170) is Amazon's free desktop app for Windows and Mac. Open `manuscript/[title]-final.epub` and page through it as a Kindle, a tablet and a phone, changing font size and switching to dark mode. It converts the file the same way KDP does, so what you see is what readers get. Check:
+
+- the table of contents opens and every link jumps to the right chapter;
+- headings, italics, scene breaks and block quotes look right;
+- nothing odd in dark mode (text or images that disappear).
+
+**epubcheck — validate the EPUB against the standard**
+
+[epubcheck](https://github.com/w3c/epubcheck) is the official EPUB validator, maintained by the W3C. It doesn't show the book: it checks the file's structure, metadata, table of contents, internal links and HTML, and reports errors that can make KDP, Apple Books or Kobo reject it. It needs Java. Download the latest release from GitHub, unzip it, then run:
+
+```bash
+java -jar epubcheck.jar "manuscript/[title]-final.epub"
+```
+
+`No errors or warnings detected` means you're done. If it lists errors, paste them to Claude: it fixes `export_epub.py` and re-exports, then run `/ghost-writer:kdp check` and epubcheck again.
+
+> The paperback has its own check inside KDP: the online previewer in the upload flow (see [Content](#content)).
+
 ## 6. Proof, publish, go live
 
 - **Paperback:** order a **proof copy** ("Request printed proofs") before publishing. Read it on paper: it's the only way to see margins, font size and the cover colours for real.
@@ -200,7 +218,8 @@ It checks page size, embedded fonts, margins, image resolution, the cover size a
 | "Fonts not embedded" | Re-run `/ghost-writer:kdp paperback`, then `/ghost-writer:kdp check` |
 | "Text outside the margins" / "content in the gutter" | Increase the inside margin for your page count (see the table above) and re-export |
 | Cover doesn't match the book | The page count changed: re-run `/ghost-writer:kdp cover` |
-| Table of contents doesn't work in the eBook | Re-run `/ghost-writer:export-epub` and check in Kindle Previewer |
+| Table of contents doesn't work in the eBook | Re-run `/ghost-writer:kdp ebook`, then check in Kindle Previewer |
+| epubcheck reports errors | Paste them to Claude: it fixes `export_epub.py` and re-exports |
 | Book "in review" for more than 72 hours | Usually rights or content checks: reply quickly to any KDP email |
 | Book blocked for "rights" | Prove you own the content, or remove quotes and images you don't have permission for |
 | Royalty only 35% | Price is outside $2.99–$9.99, or the marketplace isn't eligible for 70% |
