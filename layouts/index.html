@@ -10,6 +10,9 @@
       {{- else }}
       <a class="btn primary" href="#install">Install the plugin</a>
       {{- end }}
+      {{- with site.Params.pluginVersion }}
+      <a class="btn ghost" href="{{ printf "downloads/ghost-writer-%s.plugin" . | relURL }}" download>Download .plugin ({{ . }})</a>
+      {{- end }}
       <a class="btn ghost" href="{{ site.Params.repo }}">View on GitHub</a>
     </div>
   </div>

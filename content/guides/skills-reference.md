@@ -5,7 +5,7 @@ date: 2026-11-28
 weight: 7
 level: Reference
 ---
-Ghost Writer has 39 skills. This page lists every one of them with **what it does**, **which files it touches**, **when to use it** and a few **examples**.
+Ghost Writer has 38 skills. This page lists every one of them with **what it does**, **which files it touches**, **when to use it** and a few **examples**.
 
 How to read the entries:
 
@@ -19,7 +19,7 @@ If you are just starting, read [How to install Claude Ghost Writer](../install-c
 
 | File | Written by |
 |---|---|
-| `book.config.json` | wizard, setup-author, setup-book, setup-voice, retune, longform-upgrade, podcast, gallery, kdp, site (`podcast.base_url`) |
+| `book.config.json` | wizard, setup-author, setup-book, setup-voice, retune, longform-upgrade, podcast, gallery, site (`podcast.base_url`) |
 | `outline.md` | wizard, setup-book, write, longform-upgrade |
 | `chapters/*.md` | write, freeflow, integrate, retune, revise, proofread (only after confirmation), corrections, write-opening, write-closing, demolish and demolish-persona (Demolition Log) |
 | `book-memory.md` | write, integrate, revise, corrections, consistency-check, character-interview, session-start (Session Log), write-closing, longform-upgrade |
@@ -33,7 +33,6 @@ If you are just starting, read [How to install Claude Ghost Writer](../install-c
 | `project-state.md` | session-start |
 | `corrections.md`, `manuscript/review-map.json` | corrections |
 | `manuscript/*-final.md` / `.pdf` / `.epub` / `.docx` | manuscript-final, export-pdf, export-epub, export-docx |
-| `manuscript/*-kdp-paperback.pdf`, `kdp/**` | kdp |
 | `podcast/**` | podcast |
 | `graph/**` | graph (Sync) |
 | `site.yaml`, `docs/index.html` | site |
@@ -367,7 +366,7 @@ To find out which file holds which information — and where to look when you ne
 
 **Reads:** as above. **Writes:** `manuscript/[title]-final.epub`, `export_epub.py`.
 
-**Example:** sending the eBook to Kobo or Apple Books. For Amazon KDP, use `/ghost-writer:kdp`, which exports and checks it for you.
+**Example:** self-publishing on Amazon KDP — see [Publish on Amazon KDP](../publish-on-amazon-kdp/).
 
 ### export-docx
 
@@ -392,20 +391,6 @@ To find out which file holds which information — and where to look when you ne
 - `/ghost-writer:podcast jingle` for the intro music.
 
 ## Publishing
-
-### kdp
-
-**What it does:** prepares the book for Amazon Kindle Direct Publishing: checks the EPUB, lays out a print-ready paperback PDF (trim size, embedded fonts, mirrored margins, chapters on right-hand pages), computes the cover sizes and builds the full wrap cover from your front art, drafts the listing (description, keywords, categories, AI disclosure, price) and runs a preflight. Resumable. Nothing is uploaded for you.
-
-**Reads:** `manuscript/[title]-final.md`, `book.config.json`, `outline.md`, `book-memory.md`, `project-state.md`, `sessions/`. **Writes:** `book.config.json → kdp`, `manuscript/[title]-kdp-paperback.pdf`, `kdp/` (cover files, `cover-specs.md`, `listing.md`, `checklist.md`), `export_kdp.py`, `make_cover.py`, `kdp_check.py`.
-
-**When:** the manuscript is final and you want to self-publish on Amazon.
-
-**Examples:**
-
-- `/ghost-writer:kdp` runs the whole flow and resumes where you left off.
-- `/ghost-writer:kdp paperback` re-renders the interior after a late correction; `/ghost-writer:kdp cover` rebuilds the cover if the page count changed.
-- `/ghost-writer:kdp check` before every upload. More in [Publish on Amazon KDP](../publish-on-amazon-kdp/).
 
 ### site
 
