@@ -27,6 +27,14 @@ Open Claude Code and type:
 
 The first command adds the plugin's repository as a marketplace; the second installs the plugin from it.
 
+## Option C — Download the .plugin file
+
+No marketplace, or you use the Claude desktop app? Download the plugin as a single file:
+
+**[Download ghost-writer-{{< param "pluginVersion" >}}.plugin](/downloads/ghost-writer-{{< param "pluginVersion" >}}.plugin)**
+
+Then drag it into the Claude app, or upload it from **Settings → Plugins**. To update later, download the new version from this page and install it the same way. What changed in each version is in the [changelog]({{< param "repo" >}}/blob/main/CHANGELOG.md).
+
 ## Check that it works
 
 Open Claude Code in your book folder and type `/ghost-writer:` — the list of commands should appear. Then run:
