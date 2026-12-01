@@ -7,8 +7,6 @@ level: Publishing
 ---
 Kindle Direct Publishing (KDP) is Amazon's free self-publishing platform. You upload a manuscript and a cover, set a price, and your book goes on sale on Amazon worldwide as a Kindle eBook, a paperback, or both. This guide takes you from the files Ghost Writer produces to a live book page.
 
-Most of the work is done by one command, `/ghost-writer:kdp`: it checks the eBook, lays out the print-ready paperback, builds the cover files, drafts the listing and runs a preflight before you upload. It picks up where you left off. Nothing is uploaded for you: you publish on kdp.amazon.com.
-
 > **Rules change.** KDP updates its requirements, royalty rates and limits regularly. The numbers below were correct when this guide was written: always double-check them in the [KDP Help pages](https://kdp.amazon.com/help) before you publish.
 
 ## The path at a glance
@@ -16,19 +14,13 @@ Most of the work is done by one command, `/ghost-writer:kdp`: it checks the eBoo
 | Step | Command / where | Time |
 |---|---|---|
 | 1. Final manuscript | `/ghost-writer:finish` | — |
-| 2. eBook file | `/ghost-writer:kdp ebook` | 5 min |
-| 3. Paperback file (optional) | `/ghost-writer:kdp paperback` | 15 min |
-| 4. Cover | your art + `/ghost-writer:kdp cover` | 1 hour – days |
-| 5. Listing | `/ghost-writer:kdp listing` | 20 min |
-| 6. Preflight and checklist | `/ghost-writer:kdp check` | 2 min |
-| 7. KDP account and tax interview | kdp.amazon.com | 20 min |
-| 8. Upload, proof, publish | KDP Bookshelf | 30 min per format + up to 72 hours |
-
-Install the Python packages once:
-
-```bash
-pip install reportlab pypdf pillow fonttools pymupdf
-```
+| 2. eBook file | `/ghost-writer:export-epub` | 2 min |
+| 3. Paperback file (optional) | `/ghost-writer:export-pdf` + KDP adaptation | 15 min |
+| 4. Cover | your designer, Canva, or KDP Cover Creator | 1 hour – days |
+| 5. Final checks (optional) | Kindle Previewer, epubcheck | 15 min |
+| 6. KDP account and tax interview | kdp.amazon.com | 20 min |
+| 7. Details, content, pricing | KDP Bookshelf | 30 min per format |
+| 8. Review and go live | Amazon | up to 72 hours |
 
 ## Before you start
 
@@ -39,16 +31,16 @@ pip install reportlab pypdf pillow fonttools pymupdf
 ## 1. The Kindle eBook file
 
 ```
-/ghost-writer:kdp ebook
+/ghost-writer:export-epub
 ```
 
-This exports `manuscript/[title]-final.epub` (via `/ghost-writer:export-epub`) and checks it for KDP: table of contents, working links, language, leftover Markdown symbols. EPUB is the format KDP recommends for reflowable eBooks (MOBI is no longer accepted).
+This writes `manuscript/[title]-final.epub` with metadata, table of contents and one section per chapter. EPUB is the format KDP recommends for reflowable eBooks (MOBI is no longer accepted).
 
-If something is wrong, tell Claude what you see: it fixes `export_epub.py` and re-exports. Your chapters are never touched. Once the files are final, you can run two extra checks with free tools (see [Extra checks](#extra-checks-on-the-final-files)).
+If something looks wrong, tell Claude what you see: it fixes `export_epub.py` and re-exports. Your chapters are never touched. Once the files are final, check them with the free tools in [step 4](#4-final-checks-on-the-files).
 
 ## 2. The paperback file (optional)
 
-A paperback needs a PDF at the exact **trim size** of the printed book, with margins KDP accepts. The standard `/ghost-writer:export-pdf` output is A4 for beta readers: for print, use `/ghost-writer:kdp paperback` instead.
+A paperback needs a PDF at the exact **trim size** of the printed book, with margins KDP accepts. The standard `/ghost-writer:export-pdf` output is A4 for beta readers, so it needs adapting first.
 
 **1. Pick a trim size.** The most common for novels and non-fiction is **6 × 9 in** (15.24 × 22.86 cm); **5.5 × 8.5 in** and **5 × 8 in** suit shorter or more literary books.
 
@@ -64,20 +56,23 @@ A paperback needs a PDF at the exact **trim size** of the printed book, with mar
 
 These are minimums: a comfortable book uses about 0.75 in on the outside, top and bottom.
 
-**3. Lay it out.**
+**3. Ask Claude to adapt the export.** For example:
 
 ```
-/ghost-writer:kdp paperback
+Adapt export_pdf.py for an Amazon KDP paperback:
+6 x 9 in trim, mirrored margins with a 0.625 in gutter and 0.75 in outside,
+embed a TTF font (EB Garamond, 11pt) instead of the built-in Times,
+title page and copyright page instead of the cover page,
+every chapter starts on a right-hand (odd) page,
+page numbers in the footer, none on blank and chapter-opening pages.
+Every font must be embedded: set initialFontName on the document template
+and the font of the table of contents table, so ReportLab never adds Helvetica.
+Save it as manuscript/[title]-kdp-paperback.pdf.
 ```
 
-The plugin asks for trim size, paper, ISBN, dedication and font, shows you four sample pages, and once you approve renders `manuscript/[title]-kdp-paperback.pdf`:
+**Fonts must be embedded.** KDP rejects PDFs with non-embedded fonts, and the base PDF fonts (Times, Helvetica) are not embedded. Use a free TTF font such as EB Garamond, Crimson Pro or Libre Baskerville. Watch out for ReportLab: unless told otherwise it quietly adds an unembedded Helvetica to every page, even if you never use it — that's what the last two lines of the prompt are for.
 
-- **embedded fonts** (EB Garamond by default): KDP rejects PDFs with non-embedded fonts;
-- **mirrored margins**, with the gutter picked from the table above. The layout runs twice, because a wider gutter can add pages;
-- half title, title page, copyright page, optional dedication and table of contents;
-- every chapter on a right-hand page, page numbers and running heads, none on blank pages.
-
-The page count is saved: you need it for the cover. A paperback must have at least 24 pages.
+**4. Note the final page count.** You need it for the cover. A paperback must have at least 24 pages.
 
 > **Prefer a visual tool?** You can also upload the DOCX to [Kindle Create](https://www.amazon.com/Kindle-Create/b?node=18292298011) (free, by Amazon) or a paid layout tool like Vellum or Atticus. Note that `/ghost-writer:export-docx` produces a double-spaced *submission* manuscript, not a print layout: reformat it before printing.
 
@@ -98,13 +93,30 @@ Covers sell books, and this is the step most worth paying a designer for. You ne
 - spine text only if the book has more than 79 pages;
 - leave the barcode area on the back cover empty: KDP prints the ISBN barcode there.
 
-**Let the plugin do the maths.** Run `/ghost-writer:kdp cover`: it writes `kdp/cover-specs.md` with the exact sizes for your page count and paper, ready to send to a designer. If you already have the **front art with the title on it**, it also builds `kdp/cover-ebook.jpg` and the full wrap `kdp/cover-paperback.pdf` (back text, spine, barcode area left empty) and shows you a preview. It never generates art or writes over yours.
-
 No designer? **KDP Cover Creator**, inside the upload flow, builds a simple cover from a template and your own image.
 
-> **AI images.** If the cover art was made with an AI tool, you will have to declare it (see step 5).
+> **AI images.** If the cover art was made with an AI tool, you will have to declare it (see step 6).
 
-## 4. KDP account
+## 4. Final checks on the files
+
+Once the files are final, two free tools outside Ghost Writer give you extra confidence before uploading. Both are optional, and both look at the eBook. (The paperback has its own check inside KDP: the online previewer in the upload flow.)
+
+**Kindle Previewer — see the book as readers will.** [Kindle Previewer](https://kdp.amazon.com/en_US/help/topic/G202131170) is Amazon's free desktop app for Windows and Mac. Open `manuscript/[title]-final.epub` and page through it as a Kindle, a tablet and a phone, changing font size and switching to dark mode. It converts the file the same way KDP does, so what you see is what readers get. Check:
+
+- the table of contents opens and every link jumps to the right chapter;
+- headings, italics, scene breaks and block quotes look right;
+- no stray Markdown symbols (`#`, `*`, `>`) in the text;
+- nothing odd in dark mode (text or images that disappear).
+
+**epubcheck — validate the EPUB against the standard.** [epubcheck](https://github.com/w3c/epubcheck) is the official EPUB validator, maintained by the W3C. It doesn't show the book: it checks the file's structure, metadata, table of contents, internal links and HTML, and reports errors that can make KDP, Apple Books or Kobo reject it. It needs Java. Download the latest release from GitHub, unzip it, then run:
+
+```bash
+java -jar epubcheck.jar "manuscript/[title]-final.epub"
+```
+
+`No errors or warnings detected` means you're done. If it lists errors, paste them to Claude: it fixes `export_epub.py` and re-exports. Then run epubcheck again.
+
+## 5. KDP account
 
 1. Sign in at [kdp.amazon.com](https://kdp.amazon.com) with an Amazon account (or create one).
 2. Fill in **Account → Getting paid**: bank account for royalties.
@@ -112,13 +124,19 @@ No designer? **KDP Cover Creator**, inside the upload flow, builds a simple cove
 
 You can create books before finishing the account, but you can't publish until it's complete.
 
-## 5. Create the book: details, content, pricing
+## 6. Create the book: details, content, pricing
 
 In the **Bookshelf**, click **+ Create** → **Kindle eBook** (or **Paperback**). Each format has three tabs. Once one format is published, create the other from the same page ("+ Create paperback") so they share details and link together on Amazon.
 
 ### Details
 
-Most fields come straight from your project. `/ghost-writer:kdp listing` drafts them in `kdp/listing.md`, one field at a time for you to approve: description, 7 keyword phrases, 3 categories, the AI disclosure and the price with estimated royalties.
+Most fields come straight from your project — ask Claude to draft them from `book.config.json`, `outline.md` and the manuscript:
+
+```
+Draft my Amazon KDP details: subtitle, a 150–250 word book description
+for the Amazon page (hook, stakes, who it's for — no spoilers),
+7 keyword phrases readers would actually type, and 3 suggested categories.
+```
 
 | Field | Tips |
 |---|---|
@@ -138,7 +156,7 @@ KDP asks whether your book contains **AI-generated** content, and the answer is 
 - **AI-generated** — the text, images or translations were *created* by an AI tool, even if you edited them heavily afterwards. **Disclose it.**
 - **AI-assisted** — you wrote the content yourself and used AI to brainstorm, edit, check or improve it. No disclosure needed.
 
-With Ghost Writer, it depends on how you worked. If Claude drafted the chapters with `/ghost-writer:write`, the text is AI-generated under KDP's definition, even after demolition, integration and your rewrites: answer **yes** and describe it honestly. If you wrote the chapters and used the plugin only for interviews, demolition and revision, it is AI-assisted. The disclosure isn't shown to readers, but answering wrongly can get the book removed. `/ghost-writer:kdp listing` looks at your project history and recommends an answer, but the decision is yours.
+With Ghost Writer, it depends on how you worked. If Claude drafted the chapters with `/ghost-writer:write`, the text is AI-generated under KDP's definition, even after demolition, integration and your rewrites: answer **yes** and describe it honestly. If you wrote the chapters and used the plugin only for interviews, demolition and revision, it is AI-assisted. The disclosure isn't shown to readers, but answering wrongly can get the book removed.
 
 ### Content
 
@@ -163,41 +181,7 @@ With Ghost Writer, it depends on how you worked. If Claude drafted the chapters 
 
 KDP shows the printing cost and your royalty for each marketplace as you type the price.
 
-### Preflight
-
-Before uploading, run:
-
-```
-/ghost-writer:kdp check
-```
-
-It checks page size, embedded fonts, margins, image resolution, the cover size against the current page count, and the listing limits. When everything passes it writes `kdp/checklist.md`: what to upload, and in which field.
-
-### Extra checks on the final files
-
-Once the preflight passes and the files are final, two free tools outside Ghost Writer give you extra confidence. Both are optional, and both only look at the eBook.
-
-**Kindle Previewer — see the book as readers will**
-
-[Kindle Previewer](https://kdp.amazon.com/en_US/help/topic/G202131170) is Amazon's free desktop app for Windows and Mac. Open `manuscript/[title]-final.epub` and page through it as a Kindle, a tablet and a phone, changing font size and switching to dark mode. It converts the file the same way KDP does, so what you see is what readers get. Check:
-
-- the table of contents opens and every link jumps to the right chapter;
-- headings, italics, scene breaks and block quotes look right;
-- nothing odd in dark mode (text or images that disappear).
-
-**epubcheck — validate the EPUB against the standard**
-
-[epubcheck](https://github.com/w3c/epubcheck) is the official EPUB validator, maintained by the W3C. It doesn't show the book: it checks the file's structure, metadata, table of contents, internal links and HTML, and reports errors that can make KDP, Apple Books or Kobo reject it. It needs Java. Download the latest release from GitHub, unzip it, then run:
-
-```bash
-java -jar epubcheck.jar "manuscript/[title]-final.epub"
-```
-
-`No errors or warnings detected` means you're done. If it lists errors, paste them to Claude: it fixes `export_epub.py` and re-exports, then run `/ghost-writer:kdp check` and epubcheck again.
-
-> The paperback has its own check inside KDP: the online previewer in the upload flow (see [Content](#content)).
-
-## 6. Proof, publish, go live
+## 7. Proof, publish, go live
 
 - **Paperback:** order a **proof copy** ("Request printed proofs") before publishing. Read it on paper: it's the only way to see margins, font size and the cover colours for real.
 - Click **Publish**. Review takes **up to 72 hours**; you'll get an email when the book is live. Paperbacks can take longer to show in every marketplace.
@@ -215,10 +199,10 @@ java -jar epubcheck.jar "manuscript/[title]-final.epub"
 
 | Problem | Fix |
 |---|---|
-| "Fonts not embedded" | Re-run `/ghost-writer:kdp paperback`, then `/ghost-writer:kdp check` |
+| "Fonts not embedded" | Use a TTF font registered in `export_pdf.py`, not the built-in Times, and set `initialFontName` so ReportLab doesn't add Helvetica |
 | "Text outside the margins" / "content in the gutter" | Increase the inside margin for your page count (see the table above) and re-export |
-| Cover doesn't match the book | The page count changed: re-run `/ghost-writer:kdp cover` |
-| Table of contents doesn't work in the eBook | Re-run `/ghost-writer:kdp ebook`, then check in Kindle Previewer |
+| Cover doesn't match the book | The page count changed: download a new template from the Cover Calculator |
+| Table of contents doesn't work in the eBook | Re-run `/ghost-writer:export-epub` and check in Kindle Previewer |
 | epubcheck reports errors | Paste them to Claude: it fixes `export_epub.py` and re-exports |
 | Book "in review" for more than 72 hours | Usually rights or content checks: reply quickly to any KDP email |
 | Book blocked for "rights" | Prove you own the content, or remove quotes and images you don't have permission for |
