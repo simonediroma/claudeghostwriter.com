@@ -25,7 +25,7 @@ If you are just starting, read [How to install Claude Ghost Writer](../install-c
 | `book-memory.md` | write, integrate, revise, corrections, consistency-check, character-interview, session-start (Session Log), write-closing, longform-upgrade |
 | `memory/part-N.md` | longform-upgrade, then write and revise in long-form mode |
 | `demolition-history.md` | demolish, demolish-persona |
-| `voice-sample.md` | write, integrate, retune (silently) |
+| `voice-sample.md` | write, integrate (silently) |
 | `style-rules.md` | rules, revise, corrections |
 | `characters/*.md` | character-interview, character-check |
 | `personas/*.md` | demolish-persona (custom personas) |
@@ -189,7 +189,7 @@ To find out which file holds which information — and where to look when you ne
 
 **What it does:** turns the author's answers to the demolition into precise changes to the text. Nothing changes without approval, one change at a time. *(Syncs the graph.)*
 
-**Reads:** `style-rules.md`, `book.config.json`. **Writes:** the chapter (text, `version`, optionally `status: complete`, Demolition Log entries set to `integrated`), `book-memory.md`, `voice-sample.md` and the chapter's `summary:` (silently, if three or more paragraphs were rewritten).
+**Reads:** `style-rules.md`, `book.config.json`. **Writes:** the chapter (text, `version`, optionally `status: complete`, Demolition Log entries set to `integrated`), `book-memory.md`, `voice-sample.md` (if three or more paragraphs were rewritten).
 
 **When:** right after demolish, demolish-persona or review.
 
@@ -234,7 +234,7 @@ To find out which file holds which information — and where to look when you ne
 
 **What it does:** editorial pass — grammar, punctuation and the rules in `style-rules.md`, event timeline, character details, continuity of objects, places, dates and numbers. Proposes every fix, never applies without confirmation. *(Syncs the graph.)*
 
-**Reads:** `style-rules.md`, `book-memory.md` / `memory/part-*.md`, `characters/*.md`, the graph. **Writes:** the chapter (and its `summary:` when a fixed detail appears there), `book-memory.md` (Continuity Ledger), `style-rules.md` (inferred conventions or new rules).
+**Reads:** `style-rules.md`, `book-memory.md` / `memory/part-*.md`, `characters/*.md`, the graph. **Writes:** the chapter, `book-memory.md` (Continuity Ledger), `style-rules.md` (inferred conventions or new rules).
 
 **When:** on one chapter after integrate, or on the whole book before manuscript-final.
 
@@ -260,7 +260,7 @@ To find out which file holds which information — and where to look when you ne
 
 **What it does:** collects and applies the corrections you make while re-reading away from the computer: a review PDF with paragraph IDs in the margin (3.12 = chapter 3, paragraph 12), import of PDF annotations, or free-form notes (voice dictation, photos of marked-up pages). *(Syncs the graph.)*
 
-**Writes:** `corrections.md`, `manuscript/review-map.json`, chapters (and their `summary:` when needed), `book-memory.md` (Continuity Ledger), `style-rules.md` (when a correction becomes a rule). Uses `review_pdf.py` (requires `reportlab` and `pymupdf`).
+**Writes:** `corrections.md`, `manuscript/review-map.json`, chapters, `book-memory.md` (Continuity Ledger), `style-rules.md` (when a correction becomes a rule). Uses `review_pdf.py` (requires `reportlab` and `pymupdf`).
 
 **When:** re-reading on paper or tablet.
 
@@ -274,7 +274,7 @@ To find out which file holds which information — and where to look when you ne
 
 **What it does:** realigns a chapter to the author's real voice when they say "this doesn't sound like me", starting from their own rewrite or notes. *(Syncs the graph.)*
 
-**Writes:** the chapter (and its `version`), `book.config.json → author_voice` (new signature phrases and patterns), `voice-sample.md` and the chapter's `summary:` (silently, once you accept the retune).
+**Writes:** the chapter (and its `version`), `book.config.json → author_voice` (new signature phrases and patterns).
 
 **When:** after reading a draft that doesn't feel like yours.
 
@@ -329,7 +329,7 @@ To find out which file holds which information — and where to look when you ne
 
 **What it does:** writes the introduction **last**, because it can only make promises the book has actually kept.
 
-**Reads:** the whole book, `book-memory.md`, `outline.md`, `demolition-history.md`. **Writes:** `chapters/00-introduction.md` (with a `summary:` in the frontmatter).
+**Reads:** the whole book, `book-memory.md`, `outline.md`, `demolition-history.md`. **Writes:** `chapters/00-introduction.md`.
 
 **When:** after all chapters.
 
@@ -339,13 +339,13 @@ To find out which file holds which information — and where to look when you ne
 
 **What it does:** writes the conclusion that closes the arc opened by the introduction. It doesn't summarize — it lands.
 
-**Reads:** the whole book, `chapters/00-introduction.md`. **Writes:** `chapters/99-conclusion.md` (with a `summary:` in the frontmatter), `book-memory.md → Open Promises` (marked resolved).
+**Reads:** the whole book, `chapters/00-introduction.md`. **Writes:** `chapters/99-conclusion.md`, `book-memory.md → Open Promises` (marked resolved).
 
 **When:** after the introduction.
 
 ### manuscript-final
 
-**What it does:** final audit (arc, promises kept, opening–closing correspondence) and assembly of a clean manuscript. It maps the arc from the chapter summaries first and reads in full only what they flag.
+**What it does:** final audit (arc, promises kept, opening–closing correspondence) and assembly of a clean manuscript.
 
 **Reads:** all chapters, `outline.md`, `book-memory.md`, `demolition-history.md`. **Writes:** `manuscript/[title]-final.md`, optionally `manuscript/process-note.md`.
 
@@ -437,7 +437,7 @@ To find out which file holds which information — and where to look when you ne
 
 ### resume
 
-**What it does:** one status line and a single recommendation for the next step. Fast scan, read-only. For the full briefing before a longer session, use `session-start`.
+**What it does:** one status line and a single recommendation for the next step. Fast scan, read-only.
 
 **Reads:** `book.config.json`, `outline.md`, `sessions/`, `demolition-history.md`, the most recently modified file in `chapters/`. **Writes:** nothing.
 
@@ -459,7 +459,7 @@ To find out which file holds which information — and where to look when you ne
 
 ### longform-upgrade
 
-**What it does:** activates long-form mode for books with 10+ chapters: splits the book into parts, splits the memory per part, adds chapter summaries (confirming the ones already there), and makes every skill read lazily.
+**What it does:** activates long-form mode for books with 10+ chapters: splits the book into parts, splits the memory per part, adds chapter summaries, and makes every skill read lazily.
 
 **Writes:** `outline.md` (part headers), `book-memory.md` (becomes a global index), `memory/part-N.md`, `book.config.json` (`longform_mode`), the graph.
 
