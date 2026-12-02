@@ -1,0 +1,132 @@
+{{ define "main" }}
+{{- $cmd := .Params.command }}
+{{- $install := site.Params.installUrl | default (printf "%s#install" site.Home.RelPermalink) }}
+<header class="hero kdp-hero" id="top">
+  <div class="wrap">
+    <div class="eyebrow">KDP Ready Pack · paid service for Ghost Writer</div>
+    <h1>Your book, <em>ready for Amazon.</em></h1>
+    <p class="lead">One command in Claude turns your finished book into every file Amazon KDP asks for: print-ready paperback, full wrap cover, Kindle eBook, listing and a step-by-step checklist. See it free, then pay once.</p>
+    <div class="actions">
+      <a class="btn primary" href="#how">Get your free preview</a>
+      <a class="btn ghost" href="#pack">What's in the pack</a>
+    </div>
+    <p class="kdp-price"><s>{{ .Params.listPrice }}</s> <b>{{ .Params.price }}</b> per book at launch · one-time · no subscription</p>
+  </div>
+</header>
+
+<section id="why">
+  <div class="wrap">
+    <div class="eyebrow">Why</div>
+    <h2>The last mile is the hardest one.</h2>
+    <p class="muted" style="max-width:62ch">You wrote the book. Then KDP asks for mirrored margins, a gutter that depends on the page count, embedded fonts, a cover whose spine depends on the paper, a barcode area, an EPUB without leftover Markdown, 7 keywords under 50 characters… One wrong number and the upload is rejected. Formatters charge $150–750 and take days. Doing it alone takes a weekend.</p>
+    <div class="steps">
+      <div class="step"><h3>One command</h3><p>Run <code>{{ $cmd }}</code> in your book's folder. Claude asks only what it can't work out from your project.</p></div>
+      <div class="step"><h3>Free preview</h3><p>See your cover, your pages and every problem we found, with how to fix it, before you pay.</p></div>
+      <div class="step"><h3>Pay once</h3><p>{{ .Params.price }} per book at launch (list price {{ .Params.listPrice }}). No subscription, no software to buy.</p></div>
+      <div class="step"><h3>Upload to KDP</h3><p>The checklist tells you which file goes in which KDP field. You stay in control: we never upload for you.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="pack">
+  <div class="wrap">
+    <div class="eyebrow">What's in the pack</div>
+    <h2>Every file KDP asks for. Checked.</h2>
+    <div class="grid" style="margin-top:28px">
+      <div class="card"><span class="cmd">print/interior.pdf</span><h3>Paperback interior</h3><p>Any KDP trim size, mirrored margins, gutter worked out from the page count, fonts embedded, chapters opening on right-hand pages, running heads and page numbers, optional table of contents.</p></div>
+      <div class="card"><span class="cmd">print/cover-paperback.pdf</span><h3>Full wrap cover</h3><p>Back, spine and front at the exact KDP size for your page count and paper. Your front art untouched, back text clear of the barcode area, spine text when the book is thick enough.</p></div>
+      <div class="card"><span class="cmd">ebook/book-kindle.epub</span><h3>Kindle eBook</h3><p>Your EPUB checked (table of contents, language, leftover Markdown) and its images optimised: a smaller file means a lower Kindle delivery fee on every sale.</p></div>
+      <div class="card"><span class="cmd">ebook/cover-ebook.jpg</span><h3>eBook cover</h3><p>At the size Amazon recommends, from the same front art.</p></div>
+      <div class="card"><span class="cmd">metadata.json</span><h3>Listing</h3><p>Title, subtitle, description, 7 keywords and 3 categories, drafted with you and checked against KDP's limits. Ready to copy and paste.</p></div>
+      <div class="card"><span class="cmd">CHECKLIST.md</span><h3>Step-by-step checklist</h3><p>Problems to fix first, each with how to fix it. Then what to upload where, which print options to choose and your AI disclosure answers.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="preview">
+  <div class="wrap">
+    <div class="eyebrow">Free preview</div>
+    <h2>See it before you pay.</h2>
+    <ul class="principles" style="margin-top:24px">
+      <li>Your cover, title page, first chapter, a two-page spread and the eBook cover, watermarked.</li>
+      <li>Trim size, page count and spine width.</li>
+      <li>Every check we ran, with how to fix each problem.</li>
+      <li>3 free previews per book: fix, run again, compare.</li>
+      <li>Don't buy? Your files and the preview are deleted after 7 days.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="price">
+  <div class="wrap">
+    <div class="eyebrow">Price</div>
+    <h2><s class="muted">{{ .Params.listPrice }}</s> {{ .Params.price }} per book, at launch.</h2>
+    <p class="muted" style="max-width:62ch">One payment per book: Kindle eBook and paperback together. The launch price is for the first months, then the list price applies. The preview is free; Ghost Writer itself stays free and open source.</p>
+    <div class="tbl" style="margin-top:24px">
+      <table>
+        <thead><tr><th></th><th>KDP Ready Pack</th><th>Formatting software</th><th>Freelance formatter</th></tr></thead>
+        <tbody>
+          <tr><td>Price</td><td><b>{{ .Params.price }}</b> per book (launch)</td><td>$150–250 licence</td><td>$150–750 per book</td></tr>
+          <tr><td>Time</td><td>Minutes</td><td>Hours, learning the tool</td><td>Days</td></tr>
+          <tr><td>Starts from</td><td>Your Ghost Writer project</td><td>Copy and paste or import</td><td>Files sent by email</td></tr>
+          <tr><td>Wrap cover with spine</td><td>✅ worked out for you</td><td>Usually not</td><td>Often extra</td></tr>
+          <tr><td>Checks with how to fix</td><td>✅</td><td>—</td><td>—</td></tr>
+          <tr><td>Listing and checklist</td><td>✅</td><td>—</td><td>Sometimes</td></tr>
+          <tr><td>Free preview</td><td>✅</td><td>✅</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="wrap">
+    <div class="eyebrow">What we don't do</div>
+    <h2>Your book, your decisions.</h2>
+    <ul class="principles" style="margin-top:24px">
+      <li>We don't create or edit your cover art: you bring the front, with the title on it.</li>
+      <li>We never upload anything to Amazon: you publish, with the checklist.</li>
+      <li>We don't answer the AI disclosure for you: Claude explains, you decide.</li>
+      <li>We don't edit your text: fix it in your project and run a new preview.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="eyebrow">Guide</div>
+    <div class="prose">{{ .Content }}</div>
+    <div class="actions" style="margin-top:28px">
+      <a class="btn primary" href="{{ $install }}" rel="noopener">Install Ghost Writer</a>
+      <a class="btn ghost" href="#faq">Questions</a>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="eyebrow">FAQ</div>
+    <h2>Questions.</h2>
+    <div class="prose">
+      <h3>Is this part of the free plugin?</h3>
+      <p>The plugin and the command are free. Building the pack is a paid service, {{ .Params.price }} per book at launch (list price {{ .Params.listPrice }}). Claude tells you the price before anything is sent.</p>
+      <h3>Do I need Ghost Writer?</h3>
+      <p>Yes: the command runs inside the Ghost Writer plugin for Claude and reads your book project. Your own print PDF or EPUB can be used too.</p>
+      <h3>Which formats and sizes?</h3>
+      <p>Kindle eBook and paperback, in every standard KDP trim size, on white, cream or colour paper.</p>
+      <h3>What if my book changes after I've paid?</h3>
+      <p>The pack is built from the files you sent. For a new version, run a new request.</p>
+      <h3>What if something goes wrong on your side?</h3>
+      <p>Problems in your files show up in the checklist with how to fix them. If the pack can't be built because of us, contact us with the job number: we fix it and rebuild it at no cost.</p>
+      <h3>How long do you keep my files?</h3>
+      <p>Your uploaded files and the preview: 7 days. The pack you paid for: 12 months, so you can download it again.</p>
+      <h3>Is my book published automatically?</h3>
+      <p>No. You publish it yourself on KDP, following the checklist. Order a printed proof first.</p>
+    </div>
+    <div class="actions" style="margin-top:28px">
+      <a class="btn primary" href="#how">Get your free preview</a>
+      <a class="btn ghost" href="{{ "guides/publish-on-amazon-kdp/" | relURL }}">Publish on Amazon KDP: the guide</a>
+    </div>
+  </div>
+</section>
+{{ end }}

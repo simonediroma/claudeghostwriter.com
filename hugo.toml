@@ -40,6 +40,12 @@ disableKinds = ["RSS"]
     [menus.main.params]
       keep = true
   [[menus.main]]
+    name = "KDP"
+    pageRef = "/kdp-ready-pack"
+    weight = 35
+    [menus.main.params]
+      keep = true
+  [[menus.main]]
     name = "Install"
     url = "#install"
     weight = 40
