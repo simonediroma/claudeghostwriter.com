@@ -7,7 +7,7 @@ level: Publishing
 ---
 Kindle Direct Publishing (KDP) is Amazon's free self-publishing platform. You upload a manuscript and a cover, set a price, and your book goes on sale on Amazon worldwide as a Kindle eBook, a paperback, or both. This guide takes you from the files Ghost Writer produces to a live book page.
 
-> **Prefer to skip the formatting?** The [KDP Ready Pack](/kdp-ready-pack/) is a paid service ($23 per book at launch, plus VAT where it applies) that builds the paperback interior, the full wrap cover, the Kindle EPUB, the listing and a checklist from your Ghost Writer project, with a free preview first. This guide stays the free, do-it-yourself path.
+> **Prefer to skip the formatting?** The [KDP Ready Pack](/kdp-ready-pack/) is a paid service ($23 per book at launch) that builds the paperback interior, the full wrap cover, the Kindle EPUB, the listing and a checklist from your Ghost Writer project, with a free preview first. This guide stays the free, do-it-yourself path.
 
 > **Rules change.** KDP updates its requirements, royalty rates and limits regularly. The numbers below were correct when this guide was written: always double-check them in the [KDP Help pages](https://kdp.amazon.com/help) before you publish.
 

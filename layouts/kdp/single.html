@@ -10,7 +10,7 @@
       <a class="btn primary" href="#how">Get your free preview</a>
       <a class="btn ghost" href="#pack">What's in the pack</a>
     </div>
-    <p class="kdp-price"><s>{{ .Params.listPrice }}</s> <b>{{ .Params.price }}</b> per book at launch · + VAT where applicable · one-time · no subscription</p>
+    <p class="kdp-price"><s>{{ .Params.listPrice }}</s> <b>{{ .Params.price }}</b> per book at launch · one-time · no subscription</p>
   </div>
 </header>
 
@@ -61,7 +61,7 @@
   <div class="wrap">
     <div class="eyebrow">Price</div>
     <h2><s class="muted">{{ .Params.listPrice }}</s> {{ .Params.price }} per book, at launch.</h2>
-    <p class="muted" style="max-width:62ch">One payment per book: Kindle eBook and paperback together. Prices exclude VAT or sales tax, added at checkout where it applies. The launch price is for the first months, then the list price applies. The preview is free; Ghost Writer itself stays free and open source.</p>
+    <p class="muted" style="max-width:62ch">One payment per book: Kindle eBook and paperback together. The launch price is for the first months, then the list price applies. The preview is free; Ghost Writer itself stays free and open source.</p>
     <div class="tbl" style="margin-top:24px">
       <table>
         <thead><tr><th></th><th>KDP Ready Pack</th><th>Formatting software</th><th>Freelance formatter</th></tr></thead>
@@ -109,7 +109,7 @@
     <h2>Questions.</h2>
     <div class="prose">
       <h3>Is this part of the free plugin?</h3>
-      <p>The plugin and the command are free. Building the pack is a paid service, {{ .Params.price }} per book at launch (list price {{ .Params.listPrice }}), plus VAT where it applies. Claude tells you the price before anything is sent.</p>
+      <p>The plugin and the command are free. Building the pack is a paid service, {{ .Params.price }} per book at launch (list price {{ .Params.listPrice }}). Claude tells you the price before anything is sent.</p>
       <h3>Do I need Ghost Writer?</h3>
       <p>Yes: the command runs inside the Ghost Writer plugin for Claude and reads your book project. Your own print PDF or EPUB can be used too.</p>
       <h3>Which formats and sizes?</h3>

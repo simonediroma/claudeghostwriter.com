@@ -3,7 +3,7 @@ title: KDP Ready Pack
 type: kdp
 layout: single
 url: /kdp-ready-pack/
-description: From your finished Ghost Writer book to Amazon KDP in minutes — print-ready paperback interior, full wrap cover with the spine worked out, optimised Kindle EPUB, eBook cover, listing and checklist. Free preview, then $23 + VAT at launch (list price $29).
+description: From your finished Ghost Writer book to Amazon KDP in minutes — print-ready paperback interior, full wrap cover with the spine worked out, optimised Kindle EPUB, eBook cover, listing and checklist. Free preview, then $23 at launch (list price $29).
 price: "$23"
 listPrice: "$29"
 command: /ghost-writer:export-kdp
@@ -53,7 +53,7 @@ If you don't buy, your files and the preview are deleted 7 days after the upload
 
 ### 5. Pay
 
-Click **Get the full KDP Ready Pack** on the preview page, or follow the link Claude gives you. Payment is handled by Lemon Squeezy, our reseller: card, PayPal and the other usual methods. VAT or sales tax, where it applies, is added at checkout.
+Click **Get the full KDP Ready Pack** on the preview page, or follow the link Claude gives you. Payment is handled by Lemon Squeezy, our reseller: card, PayPal and the other usual methods, VAT included where it applies.
 
 You don't have to pay right away. Claude keeps the link and reminds you the next time you open the project (`/ghost-writer:resume`). If you pay after the 7 days, Claude asks to upload the files again, at no extra cost.
 
