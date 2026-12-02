@@ -53,8 +53,8 @@ Tool MCP (e skill A2A equivalenti):
 Integrazione col plugin: la skill `ghost-writer:gallery` può chiamare `submit_book` via MCP invece di `gh`/issue
 precompilata → l'autore non ha bisogno della GitHub CLI.
 
-**Decisione aperta:** auto-approvazione (label `approved` messa dal Worker se la validazione passa e l'utente
-GitHub non è nuovo) oppure resta manuale. Raccomandato: manuale finché il volume è basso.
+**Decisione (2026-12-02):** approvazione manuale. L'agente crea solo l'issue `book-submission`; la label
+`approved` la mette sempre il maintainer.
 
 ## Fasi
 
