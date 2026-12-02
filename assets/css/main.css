@@ -143,3 +143,8 @@ a.guide-card:hover{border-color:var(--accent)}
 .grid.guides{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .toc li{margin:3px 0}
 .prose li:has(>input[type=checkbox]){list-style:none;margin-left:-1.3em}
+
+/* KDP Ready Pack landing */
+.kdp-price{font-size:17px;color:var(--muted);margin:22px 0 0}
+.kdp-price b{color:var(--text);font-size:22px}
+#price h2 s{font-size:.7em}
