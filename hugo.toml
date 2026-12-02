@@ -48,8 +48,8 @@ disableKinds = ["RSS"]
   # Plugin page on claude.ai — main "Install" button. Leave empty to point to the install section.
   # Cloudflare Web Analytics token (Web Analytics → site → JS snippet). Empty = no analytics.
   cloudflareAnalyticsToken = "b5e121389bbd4dae9abb0637cb2e92bd"
-  # Manual-install package served from static/downloads/ghost-writer-<version>.plugin. Empty = no download button.
-  pluginVersion = "1.9.1"
+  # Manual-install package: /download/ redirects here (latest GitHub release, fixed asset name). Empty = no download option.
+  downloadUrl = "https://github.com/simonediroma/claude-ghost-writer/releases/latest/download/ghost-writer.plugin"
   installUrl = "https://claude.ai/customize/plugins/id/4b831b3b-c718-4a20-b786-598ed6566696%40anthropic-plugin-directory"
 
 [menus]
@@ -77,10 +77,11 @@ disableKinds = ["RSS"]
       keep = true
   [[menus.main]]
     name = "Install"
-    url = "#install"
+    pageRef = "/install"
     weight = 40
     [menus.main.params]
       keep = true
+      cta = true
 
 [markup.goldmark.renderer]
   unsafe = false

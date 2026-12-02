@@ -1,6 +1,6 @@
 {{ define "main" }}
 {{- $cmd := .Params.command }}
-{{- $install := site.Params.installUrl | default (printf "%s#install" site.Home.RelPermalink) }}
+{{- $install := "install/" | relURL }}
 <header class="hero kdp-hero" id="top">
   <div class="wrap">
     <div class="eyebrow">KDP Ready Pack · paid service for Ghost Writer</div>
@@ -97,7 +97,7 @@
     <div class="eyebrow">Guide</div>
     <div class="prose">{{ .Content }}</div>
     <div class="actions" style="margin-top:28px">
-      <a class="btn primary" href="{{ $install }}" rel="noopener">Install Ghost Writer</a>
+      <a class="btn primary" href="{{ $install }}">Install Ghost Writer</a>
       <a class="btn ghost" href="#faq">Questions</a>
     </div>
   </div>

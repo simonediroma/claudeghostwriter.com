@@ -149,3 +149,15 @@ a.guide-card:hover{border-color:var(--accent)}
 .kdp-price b{color:var(--text);font-size:22px}
 #price h2 s{font-size:.7em}
 .for-agents{display:block;font-size:.75rem;opacity:.7;overflow-wrap:anywhere;margin-top:.5rem}
+
+/* install */
+body>nav ul a.cta{background:var(--accent);color:var(--accent-ink);font-weight:600}
+body>nav ul a.cta:hover{background:var(--accent);opacity:.9}
+.methods{display:grid;gap:16px;margin-top:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.method{display:flex;flex-direction:column;align-items:flex-start}
+.method .btn{margin-top:auto}
+.method .codebox{width:100%;margin-top:8px;display:flex;align-items:center;gap:8px;background:var(--code);border-radius:12px;padding-right:10px}
+.method pre{flex:1;min-width:0;padding:14px 16px;font-size:13px;background:none}
+.method .copy{position:static;flex:none}
+.badge{font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+@media (max-width:400px){body>nav ul a{padding:8px 7px;font-size:14px}.brand{font-size:0;gap:0}}
