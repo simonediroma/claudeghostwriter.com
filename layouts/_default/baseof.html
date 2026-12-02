@@ -10,6 +10,10 @@
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $desc }}">
 <link rel="canonical" href="{{ .Permalink }}">
+{{- with .OutputFormats.Get "markdown" }}
+<link rel="alternate" type="text/markdown" href="{{ .Permalink }}">
+{{- end }}
+<link rel="help" type="text/plain" href="{{ "llms.txt" | absURL }}">
 <link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ "images/favicon-32.png" | relURL }}">
 <link rel="icon" type="image/png" sizes="192x192" href="{{ "images/icon-192.png" | relURL }}">

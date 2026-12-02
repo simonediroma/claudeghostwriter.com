@@ -1,0 +1,28 @@
+# {{ site.Title }}
+
+> {{ site.Params.description }}
+
+Ghost Writer is a free, open-source Claude Code plugin for writing books with Claude in the author's own voice: dialogue before writing, drafting, hostile critique (demolition) and integration. Every page of this site is also available as Markdown: append `index.md` to its URL or send `Accept: text/markdown`.
+
+## Guides
+{{ range (where site.RegularPages "Section" "guides").ByWeight }}
+- [{{ .Title }}]({{ .Permalink }}index.md): {{ .Description }}
+{{- end }}
+
+## Gallery
+{{ range (where site.RegularPages "Section" "books").ByDate.Reverse }}
+- [{{ .Title }}]({{ .Permalink }}index.md): {{ .Params.author }}. {{ .Description }}
+{{- end }}
+
+## Resources
+
+- [Home]({{ site.Home.Permalink }}index.md): what the plugin does, features, install
+{{- with site.GetPage "/kdp-ready-pack" }}
+- [{{ .Title }}]({{ .Permalink }}index.md): {{ .Description }}
+{{- end }}
+- [Plugin repository]({{ site.Params.repo }}): source, skills reference, changelog
+- [Add a book to the gallery]({{ site.Params.siteRepo }}/blob/main/CONTRIBUTING.md)
+
+## Optional
+
+- [Full text of this site]({{ absURL "llms-full.txt" }})

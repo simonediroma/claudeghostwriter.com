@@ -1,0 +1,30 @@
+{{ partial "md/home-body.md" . }}
+{{ range (where site.RegularPages "Section" "guides").ByWeight }}
+---
+
+# {{ .Title }}
+
+Source: {{ .Permalink }}
+
+{{ .RawContent }}
+{{ end }}
+{{- with site.GetPage "/kdp-ready-pack" }}
+---
+
+# {{ .Title }}
+
+Source: {{ .Permalink }}
+
+{{ .RawContent }}
+{{ end }}
+{{- range (where site.RegularPages "Section" "books").ByDate.Reverse }}
+---
+
+# {{ .Title }}
+
+Source: {{ .Permalink }}
+
+{{ partial "md/book.md" . }}
+
+{{ .RawContent }}
+{{ end }}

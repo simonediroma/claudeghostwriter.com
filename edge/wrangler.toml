@@ -1,0 +1,17 @@
+name = "claudeghostwriter-edge"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+workers_dev = false
+
+# Attivo solo con il proxy Cloudflare (nuvola arancione) sui record del dominio.
+routes = [
+  { pattern = "claudeghostwriter.com/*", zone_name = "claudeghostwriter.com" },
+  { pattern = "www.claudeghostwriter.com/*", zone_name = "claudeghostwriter.com" },
+]
+
+[vars]
+LINKS = """
+/llms.txt; rel="describedby"; type="text/plain"
+/sitemap.xml; rel="sitemap"; type="application/xml"
+https://github.com/simonediroma/claude-ghost-writer; rel="code-repository"
+"""
