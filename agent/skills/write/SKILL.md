@@ -30,7 +30,8 @@ change something.
 - The Author's voice, checked against the sample: their sentence length, their words, their temperature.
 - Use the book's defined terms exactly as defined. Don't contradict earlier claims; if the chapter must, say so.
 - Respect the style rules and the things the voice avoids.
-- Quick write (the Author wants to skip the dialogue): ask one question only — "in 2-3 sentences, what is this
-  chapter about and what should the reader understand by the end?" — and write from that.
+- Quick write — only when the Author asks to skip the dialogue: ask one question only — "in 2-3 sentences, what
+  is this chapter about and what should the reader understand by the end?" — read the answer back as the summary,
+  and write once they confirm it. Never choose it for them.
 
 **Result.** The draft, plus a short list of what you weren't sure about. Then `demolish`.

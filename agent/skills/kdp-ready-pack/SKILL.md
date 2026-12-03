@@ -15,8 +15,8 @@ Author's front art, an optimised Kindle EPUB, the eBook cover, a listing draft (
 categories) and `CHECKLIST.md` telling which file goes in which KDP field. Product page:
 https://claudeghostwriter.com/kdp-ready-pack/
 
-This is the only action this site performs. It is **paid**. It never uploads anything to Amazon, never creates or
-changes cover art, never answers KDP's AI disclosure.
+This is the only action this site performs. It is **paid**, with a **free preview** before payment (see below).
+It never uploads anything to Amazon, never creates or changes cover art, never answers KDP's AI disclosure.
 
 ## Before you send anything
 
@@ -24,16 +24,20 @@ changes cover art, never answers KDP's AI disclosure.
    pays today (USD, VAT included), e.g. launch price 23 USD, then 29 USD; one book, one-time. Payment is through
    Stripe; agents never pay. If the service doesn't answer, **stop**: nothing is sent. The free route to KDP is
    the guide https://claudeghostwriter.com/guides/publish-on-amazon-kdp/.
-2. **OK.** Whoever pays must agree to the price and to sending the files. Tell them once what leaves: the files
+2. **Length.** KDP prints a paperback only from **24 pages** up: roughly 5,000-6,000 words or more at the usual
+   trims. A shorter text (a short story) can only be an eBook: send `"formats": ["ebook"]`, and say so before
+   asking for the OK. Too short anyway → the free preview reports it as an error, and nothing is paid.
+3. **OK.** Whoever pays must agree to the price and to sending the files. Tell them once what leaves: the files
    below, used only to build the pack; sources are deleted after 7 days, the pack is kept 12 months.
-3. **Sources** — one interior source, never both:
-   - `[slug]-final.md` — the manuscript as produced by `final-manuscript` (unfinished book: assemble the complete
-     chapters in outline order in the same format, and say which ones are still drafts); **or**
+4. **Sources** — one interior source, never both:
+   - `[slug]-final.md` — the manuscript as produced by `final-manuscript`; `[slug]` is the title in lowercase
+     ASCII, words joined by `-` (*L'ultimo regionale* → `l-ultimo-regionale-final.md`). Unfinished book: assemble
+     the complete chapters in outline order in the same format, and say which ones are still drafts; **or**
    - `interior.pdf` — an existing print interior at a KDP trim size;
    - optionally `book.epub` (otherwise built from the manuscript) and `cover-front.jpg|png` — the front art **with
      the title already on it**, 300 DPI at the trim size (6 × 9 in needs ≥ 1838 × 2775 px). No art: the pack
      contains the exact cover sizes for a designer or KDP Cover Creator.
-4. **Options** (JSON):
+5. **Options** (JSON):
 
 ```json
 {
@@ -62,13 +66,22 @@ changes cover art, never answers KDP's AI disclosure.
    public place.
 2. `PUT` each file's bytes to its `uploads[].url` (links expire in about an hour; new ones:
    `POST /jobs/{id}/upload-urls`).
-3. `POST /jobs/{id}/uploaded` → the job moves on (`awaiting_payment`).
-4. **Payment**: give `checkout_url` to whoever pays (a Stripe page; the launch code is already filled in). They
+3. `POST /jobs/{id}/uploaded` → `previewing`: the **free preview** is being built (about 1-2 minutes).
+4. **Free preview.** `GET /jobs/{id}` every few seconds until the status is no longer `previewing`. Then:
+   - `preview_url` — a page with low-resolution, watermarked pages and covers and every check with its fix. Show
+     it to the person; it is kept 7 days.
+   - `preview.preflight` — `[{level, area, message, fix}]`, errors first: read it out, errors first.
+   - Something to fix → fix the manuscript, `POST /jobs/{id}/upload-urls` (optional body `{"files": [...]}`),
+     `PUT` the files again, `POST /jobs/{id}/uploaded`: a new preview. `previews_left` says how many are left
+     (3 per book).
+   - `reason` `preview_failed`, `preview_limit` or `preview_rate_limited`: no (new) preview this time; payment
+     still works.
+5. **Payment**: give `checkout_url` to whoever pays (a Stripe page; the launch code is already filled in). They
    can pay now or later: files never uploaded expire after 2 days, an unpaid job after 30 days. If the files
    expired before a late payment, the job asks for them again (`awaiting_upload`), at no extra cost.
-5. `GET /jobs/{id}` → `status` with `reason`, `message`, `action`: `awaiting_upload`, `awaiting_payment`,
-   `queued`, `processing`, `ready`, `failed`, `expired`. Check every 15-30 s while `queued`/`processing`.
-6. When `ready`: `POST /jobs/{id}/download-link` → `{"download_url", "expires_in"}`. Download the zip and unpack it.
+6. `GET /jobs/{id}` → `status` with `reason`, `message`, `action`: `awaiting_upload`, `previewing`,
+   `awaiting_payment`, `queued`, `processing`, `ready`, `failed`, `expired`. Check every 15-30 s while `queued`/`processing`.
+7. When `ready`: `POST /jobs/{id}/download-link` → `{"download_url", "expires_in"}`. Download the zip and unpack it.
 
 Every call on a job sends `Authorization: Bearer <job_token>`. Errors: `404 not_found` (unknown job or wrong
 token), `409 status_<s>` (the job is in status `<s>`: check it), `400 missing_upload:<name>` (that file didn't

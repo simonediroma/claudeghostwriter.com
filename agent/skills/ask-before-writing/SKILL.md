@@ -17,7 +17,8 @@ what *the Author* wants to say, so that the draft formalizes their thinking inst
 - Never answer your own questions. If the Author is stuck: (1) rephrase simpler, (2) ask for the gut feeling —
   "what feels true here, even if you can't explain it?", (3) anchor to the concrete — "give me a specific moment
   or example", (4) park it — "we'll come back to this". Never suggest the answer.
-- Don't write until the Author has confirmed the summary.
+- Don't write until the Author has confirmed the summary. The only shortcut is the Author's own: if they ask to
+  skip the dialogue, use `write`'s quick write, whose one answer still needs their yes as the summary.
 - If the Author changes position mid-dialogue, note it and ask which version to keep.
 
 ## What to ask about

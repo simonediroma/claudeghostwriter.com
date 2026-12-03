@@ -164,3 +164,14 @@ un pacchetto condiviso (`agent-edge`) usato da entrambi i repo.
 curl -s -X POST https://isitagentready.com/api/scan -H 'Content-Type: application/json' \
   -d '{"url":"https://claudeghostwriter.com","format":"json"}'
 ```
+
+## Test con un agente "vergine" (2026-12-03)
+
+Un agente senza plugin né repo, solo web fetch, partito da `/`, ha trovato `welcome` al primo passo e seguito il
+metodo fino al demolish del capitolo 1 (autore simulato). Correzioni alle istruzioni nate dal test:
+- `kdp-ready-pack`: anteprima gratuita (`previewing`, `preview_url`, `preview.preflight`, 3 per libro, re-upload),
+  minimo di 24 pagine per il paperback (testi brevi: solo eBook), come si forma `[slug]`.
+- `define-the-book`: le domande del preset di genere si aggiungono alle sette (prima mancava il tema); opere brevi.
+- `ask-before-writing` / `write`: la scrittura rapida solo se la chiede l'Autore, e il riassunto va comunque confermato.
+- Home e footer: "no sign-up" vale per le istruzioni; il KDP Ready Pack è a pagamento.
+Aperti: la gallery non è citata nelle istruzioni per agenti; rapporto tra token `auth.md` e `job_token` non spiegato.
