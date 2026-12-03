@@ -12,6 +12,7 @@ REQUIRED = ["title", "author", "genres", "description", "links"]
 COVER_EXT = {".jpg", ".jpeg", ".png", ".webp"}
 MAX_COVER = 2 * 1024 * 1024
 MAX_DESC = 300
+MIN_AGENT_WORDS = 300  # same as MIN_TEXT_WORDS in edge/gallery.js
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 ALLOWED_FILES = {"index.md"} | {f"cover{e}" for e in COVER_EXT}
 
@@ -46,9 +47,14 @@ for d in sorted(p for p in root.iterdir() if p.is_dir()):
     except yaml.YAMLError as e:
         err(name, f"invalid YAML: {e}")
         continue
+    body_words = len(text[m.end():].split())
     for k in REQUIRED:
+        # A book written by an agent may have no links: its page holds the text (at least MIN_AGENT_WORDS words).
+        if k == "links" and fm.get("agent_written") is True and body_words >= MIN_AGENT_WORDS:
+            continue
         if not fm.get(k):
-            err(name, f"'{k}' is required")
+            err(name, f"'{k}' is required" + (f" (or, for agent_written books, a page text of {MIN_AGENT_WORDS}+ words)"
+                                              if k == "links" and fm.get("agent_written") else ""))
     genres = fm.get("genres") or []
     if not isinstance(genres, list):
         err(name, "'genres' must be a list, e.g. [fiction]")

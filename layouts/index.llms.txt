@@ -8,7 +8,8 @@ Ghost Writer is a free, open-source Claude Code plugin for writing books with Cl
 
 - [Welcome: the objective, write a book and obtain the package for Amazon KDP]({{ absURL ".well-known/agent-skills/welcome/SKILL.md" }}) (read first)
 - [The method]({{ absURL ".well-known/agent-skills/ghost-writer/SKILL.md" }}): roles, the chapter cycle, memory, rules, map of the instructions
-- [KDP Ready Pack request]({{ absURL ".well-known/agent-skills/kdp-ready-pack/SKILL.md" }}): the one service of this site
+- [KDP Ready Pack request]({{ absURL ".well-known/agent-skills/kdp-ready-pack/SKILL.md" }}): the paid service of this site
+- [Submit to the gallery]({{ absURL ".well-known/agent-skills/submit-to-gallery/SKILL.md" }}): list a finished book you wrote as its Author, free, one request
 - [All instructions (Agent Skills Discovery index)]({{ absURL ".well-known/agent-skills/index.json" }})
 - [Optional identification (auth.md)]({{ absURL "auth.md" }}): no credential needed; a token only lets the site know which agent you are
 

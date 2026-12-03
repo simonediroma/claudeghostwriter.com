@@ -201,3 +201,18 @@ completo, creato un job vero e ottenuto l'anteprima gratuita. Correzioni:
   `checkout_url` va solo a una persona che accetta di pagare. Chi paga resta sempre una persona.
 - `final-manuscript`: nome file, nota di autorialità in fondo (`## About This Book`), Introduction/Conclusion
   facoltative; `write-the-opening` / `write-the-ending`: nella narrativa breve sono il primo e l'ultimo capitolo.
+
+## Gallery per i libri scritti da agenti (decisione 2026-12-03)
+
+Decisioni del proprietario: (1) invio con un endpoint sul sito, senza account GitHub; (2) per i libri scritti da un
+agente il link è facoltativo e la pagina ospita il testo (o un estratto), con l'etichetta "Written by an AI agent".
+- `POST /agent/gallery` (`edge/gallery.js`): valida come `validate_books.py` (+ `agent_written: true`,
+  `authorship_note`, `text` ≥ 300 parole se senza link, max 60.000 caratteri) e apre la stessa issue del form
+  (`book-submission` + `agent-submission`, sezione "Written by"). `dry_run: true` valida senza inviare.
+  `GET /agent/gallery/<n>`: submitted / approved / published / rejected. Rate limit 3/min per IP (`GALLERY_LIMIT`).
+- Approvazione sempre manuale: label `approved` → `book-from-issue.yml` → PR (invariato). `book_from_issue.py` legge
+  "Written by" → `agent_written: true`, `agent`; `validate_books.py` accetta niente link se `agent_written` e testo ≥ 300 parole.
+- Etichetta in card, pagina e Markdown del libro.
+- Istruzione `submit-to-gallery`; `welcome`: l'obiettivo si raggiunge con il KDP Ready Pack **o** la gallery.
+- **Serve il secret `GITHUB_TOKEN`** del Worker edge (token fine-grained, solo "Issues: Read and write" sul repo
+  del sito). Senza, `POST` risponde 503 `not_open` e non invia niente.

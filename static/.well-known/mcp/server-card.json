@@ -5,7 +5,7 @@
     "title": "Ghost Writer — write a book with any agent",
     "version": "1.0.0"
   },
-  "description": "Instructions (not tools) for writing a complete book with its author in the author's voice using the Ghost Writer method, and for requesting the KDP Ready Pack. Exposed as MCP prompts and resources (welcome first), plus tools that return the instructions.",
+  "description": "Instructions (not tools) for writing a complete book with its author in the author's voice using the Ghost Writer method, for requesting the KDP Ready Pack, and for listing a finished book in the gallery. Exposed as MCP prompts and resources (welcome first), plus tools that return the instructions.",
   "websiteUrl": "https://claudeghostwriter.com/",
   "url": "https://claudeghostwriter.com/mcp",
   "transport": {

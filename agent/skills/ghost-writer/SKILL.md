@@ -63,7 +63,8 @@ working on a chapter; update it after. Instruction: `continuity`.
 | Each chapter | `ask-before-writing`, `write`, `demolish`, `reader-review` (with `reader-target`, `reader-hostile`, `reader-domain-expert`, `reader-editor`, `reader-out-of-target`), `integrate` |
 | Quality | `revise`, `continuity` |
 | Closing | `write-the-opening`, `write-the-ending`, `final-manuscript` |
-| Amazon KDP | `kdp-ready-pack` — the one service of this site |
+| Amazon KDP | `kdp-ready-pack` — paid service |
+| Gallery | `submit-to-gallery` — list the finished book on claudeghostwriter.com/books (free, reviewed by hand) |
 
-Start with whatever the book needs. A typical book goes define → voice → chapters (cycle) → closing → KDP, but
+Start with whatever the book needs. A typical book goes define → voice → chapters (cycle) → closing → KDP and/or gallery, but
 the order is yours.

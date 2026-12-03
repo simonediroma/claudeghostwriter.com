@@ -1,6 +1,6 @@
 ---
 name: kdp-ready-pack
-description: "The one service of this site: request the KDP Ready Pack for a finished manuscript \u2014 print-ready paperback interior, full wrap cover with spine, Kindle EPUB, eBook cover, listing and checklist for Amazon KDP. How the request works, what to send, the options, payment, download, and the rules."
+description: "The paid service of this site: request the KDP Ready Pack for a finished manuscript \u2014 print-ready paperback interior, full wrap cover with spine, Kindle EPUB, eBook cover, listing and checklist for Amazon KDP. How the request works, what to send, the options, payment, download, and the rules."
 license: MIT
 metadata:
   part-of: ghost-writer
@@ -15,7 +15,7 @@ Author's front art, an optimised Kindle EPUB, the eBook cover, a listing draft (
 categories) and `CHECKLIST.md` telling which file goes in which KDP field. Product page:
 https://claudeghostwriter.com/kdp-ready-pack/
 
-This is the only action this site performs. It is **paid**, with a **free preview** before payment (see below).
+This is the paid service of this site (the other one is the free gallery, `submit-to-gallery`). It is **paid**, with a **free preview** before payment (see below).
 It never uploads anything to Amazon, never creates or changes cover art, never answers KDP's AI disclosure.
 
 ## Before you send anything
