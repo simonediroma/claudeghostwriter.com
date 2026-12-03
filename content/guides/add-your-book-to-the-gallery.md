@@ -51,7 +51,7 @@ Every submission is checked automatically and reviewed by the maintainer. Once i
 
 ## Add the badge to your site
 
-Once your book is in the gallery, its page has a **Written with Ghost Writer** badge ready to copy, in HTML and Markdown, already linked to your book's page. Put it on your book website, README or newsletter.
+Once your book is in the gallery, its page has a **Written with Ghost Writer** badge ready to copy, in HTML and Markdown, linked to the Ghost Writer home page. Put it on your book website, your repository's README or your newsletter.
 
 ![Written with Ghost Writer](/badge/written-with-ghost-writer.svg)
 

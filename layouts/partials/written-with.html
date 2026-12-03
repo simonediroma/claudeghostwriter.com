@@ -1,7 +1,7 @@
 {{- /* Book page: install CTA + badge snippets for the author. */ -}}
 {{- $img := "badge/written-with-ghost-writer.svg" | absURL }}
-{{- $html := printf `<a href="%s"><img src="%s" alt="Written with Ghost Writer" width="200" height="40"></a>` .Permalink $img }}
-{{- $md := printf `[![Written with Ghost Writer](%s)](%s)` $img .Permalink }}
+{{- $html := printf `<a href="%s"><img src="%s" alt="Written with Ghost Writer" width="200" height="40"></a>` site.Home.Permalink $img }}
+{{- $md := printf `[![Written with Ghost Writer](%s)](%s)` $img site.Home.Permalink }}
 <aside class="card written-with">
   <img src="{{ "badge/written-with-ghost-writer.svg" | relURL }}" alt="Written with Ghost Writer" width="200" height="40">
   <h3>Write yours with Ghost Writer</h3>
@@ -12,7 +12,7 @@
   </div>
   <details class="badge-snippets">
     <summary>Are you the author? Add the badge to your site</summary>
-    <p class="muted">It links to this page. Paste it on your book's website, README or newsletter.</p>
+    <p class="muted">It links to the Ghost Writer home page. Paste it on your book's website, README or newsletter.</p>
     <b>HTML</b>
     <div class="codebox"><pre>{{ $html }}</pre><button class="copy" data-copy="{{ $html }}">Copy</button></div>
     <b>Markdown</b>
