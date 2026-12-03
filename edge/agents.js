@@ -16,6 +16,8 @@
  *   blob9   country
  *   blob10  signals    perché è stato classificato agente (ua, accept-md, agent-path, oauth, web-bot-auth…)
  *   blob11  client     agente identificato con OAuth/auth.md: "nome#agt_…" (vuoto se anonimo)
+ *   blob12  src        canale da cui arriva: ?src= dell'URL (es. "mcp-registry", "smithery"), altrimenti
+ *                      "ref:<host>" del Referer esterno, altrimenti vuoto
  *   double1 1 (conteggio)   double2 status HTTP   double3 byte della risposta (se noti)
  */
 
@@ -73,7 +75,18 @@ export function classify(req, url) {
   if (kind === "human" && signals.some((s) => ["web-bot-auth", "accept-md", "agent-path", "no-ua", "non-browser-ua"].includes(s) || s.startsWith("cf-verified"))) {
     kind = "agent"; agent = vb ? "verified-bot" : "unknown-agent"; operator = operator || "unknown";
   }
-  return { kind, agent, operator, signals: signals.join(",") };
+  return { kind, agent, operator, signals: signals.join(","), src: sourceOf(req, url) };
+}
+
+/** Canale di provenienza: ?src= (solo [a-z0-9._-], max 40), altrimenti l'host di un Referer esterno. */
+export function sourceOf(req, url) {
+  const q = (url.searchParams.get("src") || "").toLowerCase();
+  if (/^[a-z0-9._-]{1,40}$/.test(q)) return q;
+  try {
+    const ref = new URL(req.headers.get("Referer") || "");
+    if (ref.host && ref.host !== url.host && !ref.host.endsWith("." + url.host)) return "ref:" + ref.host.slice(0, 60);
+  } catch { /* nessun Referer o non valido */ }
+  return "";
 }
 
 /** Tipo di risorsa e dettaglio (es. nome dell'istruzione letta). */
@@ -97,7 +110,7 @@ export function logEvent(env, site, who, { resource, path, detail = "", method =
   try {
     env.AGENT_LOG.writeDataPoint({
       indexes: [who.agent.slice(0, 96)],
-      blobs: [site, who.kind, who.agent, who.operator, resource, path.slice(0, 200), String(detail).slice(0, 200), method, country, who.signals, who.client || ""],
+      blobs: [site, who.kind, who.agent, who.operator, resource, path.slice(0, 200), String(detail).slice(0, 200), method, country, who.signals, who.client || "", who.src || ""],
       doubles: [1, status, bytes],
     });
   } catch { /* il registro non deve mai rompere una risposta */ }

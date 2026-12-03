@@ -175,3 +175,16 @@ metodo fino al demolish del capitolo 1 (autore simulato). Correzioni alle istruz
 - `ask-before-writing` / `write`: la scrittura rapida solo se la chiede l'Autore, e il riassunto va comunque confermato.
 - Home e footer: "no sign-up" vale per le istruzioni; il KDP Ready Pack è a pagamento.
 Aperti: la gallery non è citata nelle istruzioni per agenti; rapporto tra token `auth.md` e `job_token` non spiegato.
+
+## Farsi trovare dagli agenti autonomi (decisione 2026-12-03)
+
+Canali, misurati con `src` (blob12 del registro `agent_activity`: `?src=` dell'URL, altrimenti `ref:<host>` del
+Referer esterno; sezione "Da dove arrivano" di `edge/agent_report.py`). Ogni canale linka il sito con il suo `src`.
+
+- **Registro MCP ufficiale**: `agent/registry/server.json`, nome `com.claudeghostwriter/ghost-writer`, remote
+  `https://claudeghostwriter.com/mcp?src=mcp-registry`. Proprietà del dominio verificata via HTTP
+  (`static/.well-known/mcp-registry-auth`, chiave pubblica ed25519; il token Cloudflare non ha permessi DNS).
+  Pubblicare: `MCP_REGISTRY_KEY=<hex> python scripts/publish_mcp_registry.py` (alzare `version` a ogni modifica).
+  La chiave privata non è nel repo: se persa, generarne una nuova e sostituire il file pubblico.
+- Da fare: aggregatori (Smithery, Glama, PulseMCP, mcp.so) con `src` proprio, directory llms.txt, ClawHub, topic GitHub.
+- Mai testi nascosti o prompt injection su siti altrui.

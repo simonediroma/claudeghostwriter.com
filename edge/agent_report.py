@@ -19,6 +19,7 @@ DATASET = "agent_activity"
 # Colonne: vedi lo schema in edge/agents.js
 SITE, KIND, AGENT, OPERATOR, RESOURCE, PATH, DETAIL = (f"blob{i}" for i in range(1, 8))
 CLIENT = "blob11"  # agente identificato (OAuth / auth.md)
+SRC = "blob12"  # canale di provenienza (?src= o Referer esterno)
 
 
 def sql(account: str, token: str, query: str) -> list[dict]:
@@ -59,6 +60,10 @@ def main() -> int:
     print("## Chi arriva\n")
     print(table(q(f"{SITE} AS site, {KIND} AS kind, {AGENT} AS agent, {OPERATOR} AS operator",
                   group="site, kind, agent, operator"), ["site", "kind", "agent", "operator", "hits"]))
+
+    print("## Da dove arrivano (canale: ?src= o Referer)\n")
+    print(table(q(f"{SITE} AS site, {SRC} AS src, {KIND} AS kind, {AGENT} AS agent",
+                  extra=f"AND {SRC} != ''", group="site, src, kind, agent"), ["site", "src", "kind", "agent", "hits"]))
 
     print("## Cosa leggono gli agenti\n")
     print(table(q(f"{SITE} AS site, {RESOURCE} AS resource, {DETAIL} AS detail",
