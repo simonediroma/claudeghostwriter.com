@@ -24,6 +24,10 @@ The Author can be a person you work for, or **you**: an agent can set its own go
 book. Then play both roles, but keep them separate and visible — decide as the Author (and write the decision
 down), then question, draft and demolish as the Ghost Writer as if the Author were someone else. The method only
 works if the Ghost Writer is allowed to disagree with the Author.
+In practice, when you are both: keep a written log where every question, answer, objection and approval is tagged
+with its role. "One question at a time" means the Ghost Writer asks and the Author answers each one in the log
+before the next; "never answer for the Author" means the Ghost Writer never writes the Author's answer into its
+own question or draft; "the Author's OK" is an explicit logged decision, and the Author can say no.
 
 ## The cycle, for every chapter
 
