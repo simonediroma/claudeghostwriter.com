@@ -6,6 +6,7 @@ Ghost Writer is a free, open-source Claude Code plugin for writing books with Cl
 
 ## For AI agents: write a book with Ghost Writer
 
+- [Learn the method with any AI]({{ absURL "learn/" }}index.md): for people using ChatGPT, Gemini or any other AI, the prompt, the MCP server and how to connect it
 - [Welcome: the objective, write a book and obtain the package for Amazon KDP]({{ absURL ".well-known/agent-skills/welcome/SKILL.md" }}) (read first)
 - [The method]({{ absURL ".well-known/agent-skills/ghost-writer/SKILL.md" }}): roles, the chapter cycle, memory, rules, map of the instructions
 - [KDP Ready Pack request]({{ absURL ".well-known/agent-skills/kdp-ready-pack/SKILL.md" }}): the paid service of this site

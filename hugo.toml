@@ -59,6 +59,10 @@ disableKinds = ["RSS"]
     pageRef = "/write-a-book-with-ai"
     weight = 5
   [[menus.main]]
+    name = "Any AI"
+    pageRef = "/learn"
+    weight = 7
+  [[menus.main]]
     name = "Features"
     url = "#features"
     weight = 10

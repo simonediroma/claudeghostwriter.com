@@ -1,0 +1,23 @@
+{{ define "main" }}
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="eyebrow">{{ .Params.eyebrow }}</div>
+    <h1>{{ .Params.headline | safeHTML }}</h1>
+    <p class="lead">{{ .Params.lead }}</p>
+    <div class="codebox" style="max-width:760px;margin-top:24px">
+      <pre style="white-space:pre-wrap">{{ .Params.prompt }}</pre>
+      <button class="copy" data-copy="{{ .Params.prompt }}">Copy</button>
+    </div>
+    <div class="actions" style="margin-top:20px">
+      <a class="btn primary" href="#three-ways-in">Three ways in</a>
+      <a class="btn ghost" href="{{ "/.well-known/agent-skills/welcome/SKILL.md" | relURL }}?src=learn">Read the welcome</a>
+      <a class="btn ghost" href="{{ "install/" | relURL }}">Using Claude? Install the plugin</a>
+    </div>
+  </div>
+</header>
+<main class="page" style="padding-top:0">
+  <div class="wrap">
+    <div class="prose">{{ .Content }}</div>
+  </div>
+</main>
+{{ end }}
