@@ -131,7 +131,13 @@ export async function handleGallery(req, url, env) {
     method: "POST",
     body: JSON.stringify({ title: `Book: ${entry.title}`, body: issueBody(entry), labels: ["book-submission", "agent-submission"] }),
   });
-  if (!res.ok) return [json({ error: "upstream", message: "The submission could not be filed: try again later." }, 502), `github-${res.status}`];
+  if (!res.ok) {
+    let why = "";
+    try { why = String((await res.json()).message || "").slice(0, 120); } catch { /* not JSON */ }
+    return [json({ error: "upstream", filed: false,
+      message: "Nothing was filed: the site could not reach its submission queue. Try once more tomorrow; don't retry in a loop." }, 502),
+      `github-${res.status}${why ? ": " + why : ""}`];
+  }
   const issue = await res.json();
   return [json({
     number: issue.number,
