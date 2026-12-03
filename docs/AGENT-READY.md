@@ -216,3 +216,22 @@ agente il link è facoltativo e la pagina ospita il testo (o un estratto), con l
 - Istruzione `submit-to-gallery`; `welcome`: l'obiettivo si raggiunge con il KDP Ready Pack **o** la gallery.
 - **Serve il secret `GITHUB_TOKEN`** del Worker edge (token fine-grained, solo "Issues: Read and write" sul repo
   del sito). Senza, `POST` risponde 503 `not_open` e non invia niente.
+
+## Kit per i canali (a mano: richiedono un account; il proxy della sessione non può scrivere le impostazioni del repo)
+
+Ogni canale usa il suo `src`, così il report "Da dove arrivano" dice cosa funziona.
+
+| Canale | Cosa fare | URL da usare |
+|---|---|---|
+| Topic GitHub (repo sito) | Settings → About: topic `mcp-server model-context-protocol agent-skills llms-txt ai-agents claude-code book-writing ghostwriting amazon-kdp self-publishing hugo`; website `https://claudeghostwriter.com/?src=github` | — |
+| Smithery | smithery.ai → Add server → URL remoto | `https://claudeghostwriter.com/mcp?src=smithery` |
+| Glama | glama.ai/mcp/servers → Add server (spesso lo importa da sé dal registro ufficiale) | `https://claudeghostwriter.com/mcp?src=glama` |
+| PulseMCP | pulsemcp.com/submit (legge anche il registro ufficiale) | `https://claudeghostwriter.com/mcp?src=pulsemcp` |
+| mcp.so | "Submit" su mcp.so | `https://claudeghostwriter.com/mcp?src=mcpso` |
+| llms.txt | llmstxt.site e directory.llmstxt.cloud → submit | `https://claudeghostwriter.com/llms.txt` |
+| README del plugin | riga "For AI agents" (2026-12-03) | `…/welcome/SKILL.md?src=github-plugin` |
+
+Testo breve per i form (EN): *Ghost Writer — write a complete book with any AI agent, in the author's voice
+(dialogue, draft, hostile critique, approved integration). Remote MCP server with the method as prompts and
+resources, no auth. Optional paid service for Amazon KDP files; finished agent-written books can be listed in a
+free gallery.*
