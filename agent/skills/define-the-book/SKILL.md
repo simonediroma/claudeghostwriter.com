@@ -26,7 +26,12 @@ later step something to measure against: the outline to write from, the promise 
 **Genre.** Choose the genre preset that fits — `genre-essay`, `genre-fiction`, `genre-manual`, `genre-biography`,
 `genre-fable`, `genre-childrens-book` — and read it: it renames the central concept (thesis, dramatic question,
 transformation, interpretation, moral, heart), changes the questions, the demolition vectors and the shape of a
-section.
+section. Its questions **add to** the seven above, they don't replace them: ask the ones the seven didn't cover
+(for fiction: theme, character change, stakes, worst moment) before the outline.
+
+**Short work** (a short story or novella, under ~6,000 words): competition and the chapter that scares may not
+apply — ask, and skip them if the Author says so. Below KDP's 24-page paperback minimum the book can only be an
+eBook: tell the Author now, not at the KDP step (`kdp-ready-pack`).
 
 **Vague idea?** Brainstorm before interviewing: let the Author (or yourself) dump everything known about the
 subject, then find the patterns — see `freeflow`.
