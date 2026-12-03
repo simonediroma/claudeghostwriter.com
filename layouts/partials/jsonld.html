@@ -1,0 +1,35 @@
+{{- $author := dict "@type" "Person" "name" site.Params.author "url" site.Params.authorUrl }}
+{{- $graph := slice }}
+{{- if .IsHome }}
+  {{- $graph = $graph | append (dict "@type" "WebSite" "name" "Ghost Writer" "url" site.Home.Permalink) }}
+{{- end }}
+{{- if or .IsHome (eq .Type "install") }}
+  {{- $app := dict "@type" "SoftwareApplication" "name" "Ghost Writer" "alternateName" "Claude Ghost Writer"
+      "description" site.Params.description "url" site.Home.Permalink "applicationCategory" "BusinessApplication"
+      "applicationSubCategory" "Claude plugin" "operatingSystem" "Windows, macOS, Linux"
+      "offers" (dict "@type" "Offer" "price" "0" "priceCurrency" "USD")
+      "license" "https://opensource.org/licenses/MIT" "author" $author
+      "image" ("images/og.png" | absURL) "softwareHelp" ("guides/" | absURL) "sameAs" (slice site.Params.repo site.Params.installUrl) }}
+  {{- with site.Params.downloadUrl }}{{ $app = merge $app (dict "downloadUrl" .) }}{{ end }}
+  {{- $graph = $graph | append $app }}
+{{- end }}
+{{- if .IsHome }}
+  {{- $qs := slice }}
+  {{- range site.Data.faq }}{{ $qs = $qs | append (dict "@type" "Question" "name" .q "acceptedAnswer" (dict "@type" "Answer" "text" (.a | markdownify | plainify))) }}{{ end }}
+  {{- $graph = $graph | append (dict "@type" "FAQPage" "mainEntity" $qs) }}
+{{- end }}
+{{- if and .IsPage (eq .Section "books") }}
+  {{- $b := dict "@type" "Book" "name" .Title "author" (dict "@type" "Person" "name" .Params.author) "description" .Description "url" .Permalink }}
+  {{- with .Params.language }}{{ $b = merge $b (dict "inLanguage" .) }}{{ end }}
+  {{- with .Params.year }}{{ $b = merge $b (dict "datePublished" (string .)) }}{{ end }}
+  {{- with .Params.genres }}{{ $b = merge $b (dict "genre" .) }}{{ end }}
+  {{- with .Resources.GetMatch "cover.*" }}{{ $b = merge $b (dict "image" (.Fill "720x1080 webp").Permalink) }}{{ end }}
+  {{- $graph = $graph | append $b }}
+{{- end }}
+{{- if and .IsPage (eq .Section "guides") }}
+  {{- $graph = $graph | append (dict "@type" "Article" "headline" .Title "description" .Description "url" .Permalink
+      "datePublished" (.Date.Format "2006-01-02") "dateModified" (.Lastmod.Format "2006-01-02") "author" $author "image" ("images/og.png" | absURL)) }}
+{{- end }}
+{{- with $graph }}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" . | jsonify | safeJS }}</script>
+{{- end }}

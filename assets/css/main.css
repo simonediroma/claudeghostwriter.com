@@ -161,3 +161,12 @@ body>nav ul a.cta:hover{background:var(--accent);opacity:.9}
 .method .copy{position:static;flex:none}
 .badge{font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
 @media (max-width:400px){body>nav ul a{padding:8px 7px;font-size:14px}.brand{font-size:0;gap:0}}
+
+/* faq */
+.faq{max-width:760px;margin-top:24px}
+.faq details{border-bottom:1px solid var(--line);padding:4px 0}
+.faq summary{cursor:pointer;font:500 20px/1.4 var(--serif);padding:14px 28px 14px 0;list-style:none;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:4px;top:12px;color:var(--accent);font:400 24px var(--sans)}
+.faq details[open] summary::after{content:"−"}
+.faq p{color:var(--muted);margin:0 0 16px}

@@ -1,0 +1,16 @@
+- q: Is Ghost Writer free?
+  a: Yes. The plugin is free and open source (MIT license). You only need your own Claude account.
+- q: What do I need to use it?
+  a: A Claude account with access to Claude Code — in the terminal, the desktop app or an IDE extension — and a folder on your computer for the book.
+- q: Do I need to know how to code?
+  a: No. Install it from the Claude plugin directory, then talk to Claude. `/ghost-writer:wizard` sets up your book through a conversation.
+- q: Does Claude write the book for me?
+  a: It writes with you. It asks before it writes, drafts in your voice, then critiques the draft hard. Nothing in your text changes without your explicit approval.
+- q: What kinds of books can I write?
+  a: Essays, fiction, manuals, biographies and memoirs, fables and children's books. Each genre preset changes the questions Claude asks and how it critiques the draft.
+- q: In which language can I write?
+  a: In any language Claude writes well. Several books in the gallery are written in Italian.
+- q: Where is my book stored?
+  a: In your own folder, as plain text files — chapters, outline and book memory. Nothing is locked into a proprietary format.
+- q: Can I publish the book?
+  a: Yes. Export to PDF, EPUB and DOCX, and follow the guide to publishing on Amazon KDP. The optional, paid KDP Ready Pack prepares every file Amazon asks for.

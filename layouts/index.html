@@ -92,6 +92,18 @@
   </div>
 </section>
 
+<section id="faq">
+  <div class="wrap">
+    <div class="eyebrow">FAQ</div>
+    <h2>Questions before you start.</h2>
+    <div class="faq">
+      {{- range site.Data.faq }}
+      <details><summary>{{ .q }}</summary><p>{{ .a | markdownify }}</p></details>
+      {{- end }}
+    </div>
+  </div>
+</section>
+
 <section id="install">
   <div class="wrap">
     <div class="eyebrow">Install</div>
