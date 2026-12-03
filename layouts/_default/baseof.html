@@ -15,6 +15,10 @@
 {{- end }}
 <link rel="help" type="text/plain" href="{{ "llms.txt" | absURL }}">
 <link rel="ai-catalog" href="{{ ".well-known/ai-catalog.json" | absURL }}">
+<meta name="agent:instructions" content="Use this search API to find relevant content across this site (the Ghost Writer method as instructions for agents, guides and books) with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.">
+<meta name="agent:endpoint" content="https://claudeghostwriter.com/.well-known/search?q={query}">
+<meta name="agent:method" content="GET">
+<meta name="agent:documentation" content="https://claudeghostwriter.com/.well-known/agent-skills/welcome/SKILL.md">
 <link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ "images/favicon-32.png" | relURL }}">
 <link rel="icon" type="image/png" sizes="192x192" href="{{ "images/icon-192.png" | relURL }}">

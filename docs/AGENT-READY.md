@@ -130,6 +130,19 @@ token in un passo, senza login né consenso umano; chi non lo fa è accettato ug
   (token con "Account Analytics: Read") → chi arriva, cosa legge, chiamate MCP, azioni, percorso
   welcome → istruzioni → azione per agente.
 
+## A2A e ricerca per agenti (implementato 2026-12-03)
+
+- **A2A** (`edge/a2a.js`): Agent Card in `/.well-known/agent-card.json` (skill = istruzioni del sito) ed endpoint
+  JSON-RPC `/a2a` (`message/send` 0.3, `SendMessage` 1.0). Il messaggio che nomina un'istruzione (o `metadata.skillId`)
+  riceve il suo testo; ogni altro messaggio riceve il benvenuto e l'elenco. Nessun task, nessuno stream.
+- **Search for Agents** (`edge/search.js`): `GET https://claudeghostwriter.com/.well-known/search?q={query}[&limit=N]` → Markdown
+  (`# Search results for: "…"`, `Accept-Query`), BM25 su titolo/descrizione/testo, senza accenti, con prefissi.
+  Indice generato in pipeline: `scripts/build_search_index.py public` (in `hugo.yml` e `check-pr.yml`, dopo `hugo`) legge i Markdown generati da Hugo e le istruzioni e scrive `public/search-index.json`.
+  Annunciato con i `<meta name="agent:…">` nelle pagine HTML e con il blocco `agent:` nel front-matter Markdown.
+  Le query finiscono nel registro (risorsa `search`) → sezione "Ricerche degli agenti" del report.
+- **DNS-AID** (manuale, DNS Cloudflare): record SVCB `_a2a._agents` e `_mcp._agents` →
+  `1 claudeghostwriter.com. alpn="a2a"|"mcp" port=443 mandatory=alpn,port`, più DNSSEC attivo (DS dal registrar).
+
 ## Fasi
 
 1. **Livello 3** – proxy Cloudflare + Worker edge, robots.txt con regole AI e Content Signals, output format markdown + llms.txt.
