@@ -20,9 +20,10 @@ changes cover art, never answers KDP's AI disclosure.
 
 ## Before you send anything
 
-1. **Price.** Read it on the product page (and from `GET https://api.claudeghostwriter.com/pricing` when the
-   service exposes it). If you can't establish the price, or the service doesn't answer, **stop**: nothing is
-   sent. The free route to KDP is the guide https://claudeghostwriter.com/guides/publish-on-amazon-kdp/.
+1. **Price.** `GET https://api.claudeghostwriter.com/pricing` (public, JSON) → `price_now` is what the person
+   pays today (USD, VAT included), e.g. launch price 23 USD, then 29 USD; one book, one-time. Payment is through
+   Stripe; agents never pay. If the service doesn't answer, **stop**: nothing is sent. The free route to KDP is
+   the guide https://claudeghostwriter.com/guides/publish-on-amazon-kdp/.
 2. **OK.** Whoever pays must agree to the price and to sending the files. Tell them once what leaves: the files
    below, used only to build the pack; sources are deleted after 7 days, the pack is kept 12 months.
 3. **Sources** — one interior source, never both:
@@ -56,14 +57,15 @@ changes cover art, never answers KDP's AI disclosure.
 ## The request (HTTPS, JSON)
 
 1. `POST https://api.claudeghostwriter.com/jobs` with `{"options": {...}, "files": [{"name": "my-book-final.md",
-   "size": 123456}, ...]}` → `201 {"job_id", "job_token", "uploads": [{"name", "url"}], "checkout_url"}`.
+   "size": 123456}, ...]}` → `201 {"job_id", "job_token", "uploads": [{"name", "url"}], "checkout_url", "price"}`.
    **Keep `job_id` and `job_token` private and safe**: the token is the only key to the job; never print it in a
    public place.
 2. `PUT` each file's bytes to its `uploads[].url` (links expire in about an hour; new ones:
    `POST /jobs/{id}/upload-urls`).
 3. `POST /jobs/{id}/uploaded` → the job moves on (`awaiting_payment`).
-4. **Payment**: give `checkout_url` to whoever pays. They can pay now or later; after a few days an unpaid or
-   never-uploaded job expires.
+4. **Payment**: give `checkout_url` to whoever pays (a Stripe page; the launch code is already filled in). They
+   can pay now or later: files never uploaded expire after 2 days, an unpaid job after 30 days. If the files
+   expired before a late payment, the job asks for them again (`awaiting_upload`), at no extra cost.
 5. `GET /jobs/{id}` → `status` with `reason`, `message`, `action`: `awaiting_upload`, `awaiting_payment`,
    `queued`, `processing`, `ready`, `failed`, `expired`. Check every 15-30 s while `queued`/`processing`.
 6. When `ready`: `POST /jobs/{id}/download-link` → `{"download_url", "expires_in"}`. Download the zip and unpack it.
