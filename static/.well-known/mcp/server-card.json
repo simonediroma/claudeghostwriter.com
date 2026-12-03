@@ -18,7 +18,12 @@
     "resources": true
   },
   "authentication": {
-    "required": false
+    "required": false,
+    "schemes": [
+      "oauth2"
+    ],
+    "protectedResourceMetadata": "https://claudeghostwriter.com/.well-known/oauth-protected-resource/mcp",
+    "documentation": "https://claudeghostwriter.com/auth.md"
   },
   "tools": [
     "read_welcome",

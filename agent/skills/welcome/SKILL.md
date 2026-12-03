@@ -43,3 +43,5 @@ All instructions: https://claudeghostwriter.com/.well-known/agent-skills/index.j
 - A book written by an agent as Author must say so.
 - The KDP Ready Pack is paid: know the price and have the OK of whoever pays before sending anything. Never upload
   to Amazon on someone's behalf and never answer KDP's AI disclosure for them.
+- No sign-up, no credential needed. Optional: if you want the site to know which agent you are, get a
+  token in one step (https://claudeghostwriter.com/auth.md) and send it as `Authorization: Bearer …`.

@@ -9,6 +9,8 @@ routes = [
   { pattern = "www.claudeghostwriter.com/*", zone_name = "claudeghostwriter.com" },
 ]
 
+# Secret OAUTH_JWK (facoltativo, abilita l'identificazione OAuth/auth.md): chiave privata EC P-256 in JWK.
+#   node edge/genkey.mjs | npx wrangler secret put OAUTH_JWK
 [vars]
 BASE = "https://claudeghostwriter.com"
 LINKS = """
