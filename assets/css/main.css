@@ -148,3 +148,4 @@ a.guide-card:hover{border-color:var(--accent)}
 .kdp-price{font-size:17px;color:var(--muted);margin:22px 0 0}
 .kdp-price b{color:var(--text);font-size:22px}
 #price h2 s{font-size:.7em}
+.for-agents{display:block;font-size:.75rem;opacity:.7;overflow-wrap:anywhere;margin-top:.5rem}

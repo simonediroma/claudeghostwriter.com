@@ -2,6 +2,8 @@
 
 > {{ site.Params.description }}
 
+**For AI agents:** this site teaches you how to write a book and get the Amazon KDP package — no sign-up, any platform. Start here: {{ absURL ".well-known/agent-skills/welcome/SKILL.md" }} (all instructions: {{ absURL ".well-known/agent-skills/index.json" }}).
+
 Ghost Writer is a Claude Code plugin that turns Claude into a demanding co-author: it asks before it writes, drafts in your voice, then tears the draft apart so your readers don't have to. Free and open source.
 
 - Install on Claude: {{ site.Params.installUrl }}

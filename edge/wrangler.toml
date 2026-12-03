@@ -20,3 +20,8 @@ LINKS = """
 /sitemap.xml; rel="sitemap"; type="application/xml"
 https://github.com/simonediroma/claude-ghost-writer; rel="code-repository"
 """
+
+# Registro attività agenti (edge/agents.js, report: edge/agent_report.py)
+[[analytics_engine_datasets]]
+binding = "AGENT_LOG"
+dataset = "agent_activity"
