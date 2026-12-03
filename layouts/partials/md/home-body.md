@@ -8,8 +8,9 @@ Ghost Writer is a Claude Code plugin that turns Claude into a demanding co-autho
 
 - Install on Claude: {{ site.Params.installUrl }}
 - Repository and docs: {{ site.Params.repo }}
-{{- with site.Params.pluginVersion }}
-- Manual install package: {{ absURL (printf "downloads/ghost-writer-%s.plugin" .) }}
+- All install options: {{ absURL "install/" }}
+{{- with site.Params.downloadUrl }}
+- Manual install package (latest release): {{ . }}
 {{- end }}
 
 ## The method

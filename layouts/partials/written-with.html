@@ -1,0 +1,22 @@
+{{- /* Book page: install CTA + badge snippets for the author. */ -}}
+{{- $img := "badge/written-with-ghost-writer.svg" | absURL }}
+{{- $html := printf `<a href="%s"><img src="%s" alt="Written with Ghost Writer" width="200" height="40"></a>` site.Home.Permalink $img }}
+{{- $md := printf `[![Written with Ghost Writer](%s)](%s)` $img site.Home.Permalink }}
+<aside class="card written-with">
+  <img src="{{ "badge/written-with-ghost-writer.svg" | relURL }}" alt="Written with Ghost Writer" width="200" height="40">
+  <h3>Write yours with Ghost Writer</h3>
+  <p class="muted">This book was written with Ghost Writer, a free plugin that turns Claude into a demanding co-author: it asks before it writes, drafts in your voice, then critiques every draft.</p>
+  <div class="actions">
+    <a class="btn primary" href="{{ "install/" | relURL }}">Install the plugin</a>
+    <a class="btn ghost" href="{{ site.Home.RelPermalink }}">How it works</a>
+  </div>
+  <details class="badge-snippets">
+    <summary>Are you the author? Add the badge to your site</summary>
+    <p class="muted">It links to the Ghost Writer home page. Paste it on your book's website, README or newsletter.</p>
+    <b>HTML</b>
+    <div class="codebox"><pre>{{ $html }}</pre><button class="copy" data-copy="{{ $html }}">Copy</button></div>
+    <b>Markdown</b>
+    <div class="codebox"><pre>{{ $md }}</pre><button class="copy" data-copy="{{ $md }}">Copy</button></div>
+    <p class="muted" style="font-size:14px;margin-top:12px">Dark background? Use <a href="{{ "badge/written-with-ghost-writer-dark.svg" | relURL }}">the dark version</a>: same address ending in <code>-dark.svg</code>.</p>
+  </details>
+</aside>

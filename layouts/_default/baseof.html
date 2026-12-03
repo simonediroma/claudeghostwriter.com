@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-{{- $title := cond .IsHome site.Title (printf "%s · %s" .Title site.Title) }}
+{{- $title := cond .IsHome (site.Params.homeTitle | default site.Title) (printf "%s · %s" .Title site.Title) }}
 {{- $desc := .Description | default site.Params.description }}
-{{- $og := "images/icon.png" | absURL }}
-{{- with .Resources.GetMatch "cover.*" }}{{ $og = (.Fill "720x1080 webp").Permalink }}{{ end }}
+{{- $og := "images/og.png" | absURL }}{{ $ogw := 1200 }}{{ $ogh := 630 }}{{ $card := "summary_large_image" }}
+{{- with .Resources.GetMatch "cover.*" }}{{ $og = (.Fill "720x1080 jpg").Permalink }}{{ $ogw = 720 }}{{ $ogh = 1080 }}{{ $card = "summary" }}{{ end }}
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $desc }}">
 <link rel="canonical" href="{{ .Permalink }}">
@@ -28,7 +28,18 @@
 <meta property="og:description" content="{{ $desc }}">
 <meta property="og:url" content="{{ .Permalink }}">
 <meta property="og:image" content="{{ $og }}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image:width" content="{{ $ogw }}">
+<meta property="og:image:height" content="{{ $ogh }}">
+<meta property="og:site_name" content="Ghost Writer">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="{{ $card }}">
+<meta name="twitter:title" content="{{ $title }}">
+<meta name="twitter:description" content="{{ $desc }}">
+<meta name="twitter:image" content="{{ $og }}">
+{{- with .Params.robots }}
+<meta name="robots" content="{{ . }}">
+{{- end }}
+{{ partial "jsonld.html" . }}
 {{- $css := resources.Get "css/main.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 </head>
@@ -38,7 +49,7 @@
     <a class="brand" href="{{ site.Home.RelPermalink }}"><img src="{{ "images/logo-64.png" | relURL }}" width="32" height="32" alt="">Ghost Writer</a>
     <ul>
       {{- range site.Menus.main }}
-      <li{{ if .Params.keep }} class="keep"{{ end }}><a href="{{ if .PageRef }}{{ .URL }}{{ else }}{{ site.Home.RelPermalink }}{{ .URL }}{{ end }}">{{ .Name }}</a></li>
+      <li{{ if .Params.keep }} class="keep"{{ end }}><a{{ if .Params.cta }} class="cta"{{ end }} href="{{ if .PageRef }}{{ .URL }}{{ else }}{{ site.Home.RelPermalink }}{{ .URL }}{{ end }}">{{ .Name }}</a></li>
       {{- end }}
     </ul>
   </div>
@@ -52,6 +63,11 @@
   </div>
 </footer>
 {{ block "scripts" . }}{{ end }}
+<script>
+document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500); } catch {}
+}));
+</script>
 {{ partial "analytics.html" . }}
 <script type="module" src="{{ "agent-tools.js" | relURL }}"></script>
 </body>

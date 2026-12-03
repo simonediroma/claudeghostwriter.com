@@ -6,7 +6,7 @@ Build the agent instructions catalog (Agent Skills Discovery v0.2.0) into static
 The site exposes instructions, not tools: the Ghost Writer method explained so that any capable agent can apply
 it on any platform. Sources:
   agent/skills/<name>/SKILL.md          hand-written instructions (welcome, method, every non-service step, KDP)
-  static/downloads/ghost-writer-<v>.plugin
+  static/downloads/ghost-writer-<v>.plugin  (newest version found)
     presets/<genre>.md (+ -dialogue.md)  → genre-<genre>     genre presets, platform-neutral already
     personas/<persona>.md                → reader-<persona>  reader personas for reader-review
 The plugin's own service skills (check, help, status, resume, macros, exports, podcast, site…) are not published:
@@ -20,7 +20,6 @@ import hashlib
 import json
 import re
 import shutil
-import tomllib
 import zipfile
 from pathlib import Path
 
@@ -55,8 +54,13 @@ def skill(name: str, description: str, body: str, version: str) -> str:
 
 
 def main() -> None:
-    version = tomllib.loads((ROOT / "hugo.toml").read_text(encoding="utf-8"))["params"]["pluginVersion"]
-    package = ROOT / "static" / "downloads" / f"ghost-writer-{version}.plugin"
+    # Newest package in static/downloads/ (the site links /download/ to the latest GitHub release instead).
+    packages = sorted((ROOT / "static" / "downloads").glob("ghost-writer-*.plugin"),
+                      key=lambda p: tuple(int(n) for n in re.findall(r"\d+", p.stem)))
+    if not packages:
+        raise SystemExit("No static/downloads/ghost-writer-<version>.plugin found")
+    package = packages[-1]
+    version = package.stem.removeprefix("ghost-writer-")
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)

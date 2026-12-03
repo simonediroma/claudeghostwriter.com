@@ -16,7 +16,15 @@ Ghost Writer is a plugin: a set of commands that teach Claude a writing method �
 
 The quickest way: open the [Ghost Writer page in the Claude plugin directory](https://claude.ai/customize/plugins/id/4b831b3b-c718-4a20-b786-598ed6566696%40anthropic-plugin-directory) and install it from there.
 
-## Option B — With two commands in Claude Code
+## Option B — Download the .plugin file
+
+No marketplace, or you use the Claude desktop app? Download the plugin as a single file:
+
+**[Download ghost-writer.plugin](/download/)** — always the latest version.
+
+Then drag it into the Claude app, or upload it from **Settings → Plugins**. To update later, download it again from the same link and install it the same way. What changed in each version is in the [changelog]({{< param "repo" >}}/blob/main/CHANGELOG.md).
+
+## Option C — With two commands in Claude Code
 
 Open Claude Code and type:
 
@@ -26,14 +34,6 @@ Open Claude Code and type:
 ```
 
 The first command adds the plugin's repository as a marketplace; the second installs the plugin from it.
-
-## Option C — Download the .plugin file
-
-No marketplace, or you use the Claude desktop app? Download the plugin as a single file:
-
-**[Download ghost-writer-{{< param "pluginVersion" >}}.plugin](/downloads/ghost-writer-{{< param "pluginVersion" >}}.plugin)**
-
-Then drag it into the Claude app, or upload it from **Settings → Plugins**. To update later, download the new version from this page and install it the same way. What changed in each version is in the [changelog]({{< param "repo" >}}/blob/main/CHANGELOG.md).
 
 ## Check that it works
 

@@ -1,17 +1,13 @@
 {{ define "main" }}
 <header class="hero" id="top">
   <div class="wrap">
-    <div class="eyebrow">Claude Code plugin · free &amp; open source</div>
+    <div class="eyebrow">AI ghostwriter for Claude · free &amp; open source</div>
     <h1>Write your book with Claude. <em>In your voice.</em></h1>
-    <p class="lead">Ghost Writer turns Claude into a demanding co-author: it asks before it writes, drafts in your voice, then tears the draft apart so your readers don't have to.</p>
+    <p class="lead">Ghost Writer is an AI ghostwriting agent that turns Claude into a demanding co-author: it asks before it writes, drafts in your voice, then tears the draft apart so your readers don't have to.</p>
     <div class="actions">
-      {{- with site.Params.installUrl }}
-      <a class="btn primary" href="{{ . }}" rel="noopener">Install on Claude</a>
-      {{- else }}
-      <a class="btn primary" href="#install">Install the plugin</a>
-      {{- end }}
-      {{- with site.Params.pluginVersion }}
-      <a class="btn ghost" href="{{ printf "downloads/ghost-writer-%s.plugin" . | relURL }}" download>Download .plugin ({{ . }})</a>
+      <a class="btn primary" href="{{ "install/" | relURL }}">Install the plugin</a>
+      {{- if site.Params.downloadUrl }}
+      <a class="btn ghost" href="{{ "download/" | relURL }}">Download .plugin</a>
       {{- end }}
       <a class="btn ghost" href="{{ site.Params.repo }}">View on GitHub</a>
     </div>
@@ -22,7 +18,7 @@
   <div class="wrap">
     <div class="eyebrow">The method</div>
     <h2>Claude formalizes. You invent.</h2>
-    <p class="muted" style="max-width:60ch">Born writing <a href="{{ "books/quantum-fatalism/" | relURL }}">Quantum Fatalism</a>, a philosophical essay written in explicit collaboration between a human author and Claude. Every chapter goes through the same four-step cycle, built on the <a href="{{ "guides/constructive-demolition-protocol/" | relURL }}">Constructive Demolition Protocol</a>.</p>
+    <p class="muted" style="max-width:60ch">Born writing <a href="{{ "books/quantum-fatalism/" | relURL }}">Quantum Fatalism</a>, a philosophical essay written in explicit collaboration between a human author and Claude. Every chapter goes through the same four-step cycle, built on the <a href="{{ "guides/constructive-demolition-protocol/" | relURL }}">Constructive Demolition Protocol</a>. New to it? See <a href="{{ "write-a-book-with-ai/" | relURL }}">how to write a book with AI</a>, genre by genre.</p>
     <div class="steps">
       {{- range site.Data.method }}
       <div class="step"><h3>{{ .title }}</h3><p>{{ .text }}</p></div>
@@ -96,44 +92,25 @@
   </div>
 </section>
 
-<section id="install">
+<section id="faq">
   <div class="wrap">
-    <div class="eyebrow">Install</div>
-    <h2>Ready in two commands.</h2>
-    <p class="muted">{{ with site.Params.installUrl }}Install it from <a href="{{ . }}" rel="noopener">its page on Claude</a>, or add{{ else }}Add{{ end }} the repository as a marketplace, then install the plugin.</p>
-    {{- $c1 := printf "/plugin marketplace add %s" site.Params.marketplaceRepo }}
-    {{- $c2 := printf "/plugin install %s" site.Params.pluginId }}
-    <div class="codebox" style="margin:20px 0">
-<pre><span class="c"># 1 — add the repo as marketplace</span>
-{{ $c1 }}
-
-<span class="c"># 2 — install the plugin</span>
-{{ $c2 }}</pre>
-      <button class="copy" data-copy="{{ $c1 }}&#10;{{ $c2 }}">Copy</button>
-    </div>
-    <p>Then verify the setup and start:</p>
-    <div class="codebox" style="margin:20px 0">
-<pre>/ghost-writer:check   <span class="c"># verifies installation in 60 seconds</span>
-/ghost-writer:wizard  <span class="c"># conversational setup from scratch</span></pre>
-    </div>
-    {{- with site.Params.pluginVersion }}
-    <p class="muted">No marketplace? Download <a href="{{ printf "downloads/ghost-writer-%s.plugin" . | relURL }}" download>ghost-writer-{{ . }}.plugin</a> and drag it into the Claude app (or upload it from Settings → Plugins).</p>
-    {{- end }}
-    <div class="actions">
-      {{- with site.Params.installUrl }}<a class="btn primary" href="{{ . }}" rel="noopener">Install on Claude</a>{{ end }}
-      <a class="btn {{ if site.Params.installUrl }}ghost{{ else }}primary{{ end }}" href="{{ site.Params.repo }}">Repository &amp; docs</a>
-      {{- with site.Params.pluginVersion }}
-      <a class="btn ghost" href="{{ printf "downloads/ghost-writer-%s.plugin" . | relURL }}" download>Download .plugin ({{ . }})</a>
+    <div class="eyebrow">FAQ</div>
+    <h2>Questions before you start.</h2>
+    <div class="faq">
+      {{- range site.Data.faq }}
+      <details><summary>{{ .q }}</summary><p>{{ .a | markdownify }}</p></details>
       {{- end }}
-      <a class="btn ghost" href="{{ site.Params.repo }}/blob/main/CHANGELOG.md">Changelog</a>
     </div>
   </div>
 </section>
-{{ end }}
-{{ define "scripts" }}
-<script>
-document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500); } catch {}
-}));
-</script>
+
+<section id="install">
+  <div class="wrap">
+    <div class="eyebrow">Install</div>
+    <h2>Ready in a minute.</h2>
+    <p class="muted">Three ways, from the simplest to the most technical.</p>
+    {{ partial "install-methods.html" . }}
+    <p class="muted" style="margin-top:20px">Then type <code>/ghost-writer:wizard</code> to set up your book. <a href="{{ "install/" | relURL }}">Install page</a> · <a href="{{ site.Params.repo }}/blob/main/CHANGELOG.md">Changelog</a></p>
+  </div>
+</section>
 {{ end }}

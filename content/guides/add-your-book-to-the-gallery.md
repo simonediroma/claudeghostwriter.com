@@ -49,6 +49,14 @@ Nothing is sent until you say so. Then:
 
 Every submission is checked automatically and reviewed by the maintainer. Once it's merged, your book appears in the gallery within a few minutes. The command saves the link to your pull request or request in the project. Run `/ghost-writer:gallery` again to update the entry later, for example with a new store link.
 
+## Add the badge to your site
+
+Once your book is in the gallery, its page has a **Written with Ghost Writer** badge ready to copy, in HTML and Markdown, linked to the Ghost Writer home page. Put it on your book website, your repository's README or your newsletter.
+
+![Written with Ghost Writer](/badge/written-with-ghost-writer.svg)
+
+There is a light version and a [dark version](/badge/written-with-ghost-writer-dark.svg) for dark backgrounds.
+
 ## Without the plugin
 
 You can also add a book by hand: open the [Add my book form]({{< param "siteRepo" >}}/issues/new?template=add-book.yml), or follow the [contributing guide]({{< param "siteRepo" >}}/blob/main/CONTRIBUTING.md) to open a pull request yourself.

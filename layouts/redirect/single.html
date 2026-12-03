@@ -1,0 +1,20 @@
+{{- /* Stable short link that sends the visitor elsewhere. The page view is counted by
+       Cloudflare Web Analytics before leaving. `target` = a key of site.Params or a full URL. */ -}}
+{{- $to := index site.Params .Params.target | default .Params.target -}}
+<!doctype html>
+<html lang="{{ site.LanguageCode }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{ .Title }} · {{ site.Title }}</title>
+<noscript><meta http-equiv="refresh" content="0;url={{ $to }}"></noscript>
+<style>body{font:17px/1.6 system-ui,sans-serif;max-width:36em;margin:15vh auto;padding:0 16px;color:#1f1b16;background:#f7f3ec}a{color:#c2552d}@media(prefers-color-scheme:dark){body{color:#ece5da;background:#14110e}a{color:#e7794f}}</style>
+</head>
+<body>
+<p>{{ .Params.message | default "Redirecting…" }}</p>
+<p>If nothing happens, <a href="{{ $to }}">click here</a>. Then see <a href="{{ "install/" | relURL }}">how to install it</a>.</p>
+<script>setTimeout(function(){location.replace({{ $to }})},700)</script>
+{{ partial "analytics.html" . }}
+</body>
+</html>

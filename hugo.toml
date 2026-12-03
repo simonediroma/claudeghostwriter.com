@@ -38,7 +38,8 @@ disableKinds = ["RSS"]
   genre = "genres"
 
 [params]
-  description = "A Claude Code plugin to write books with Claude — in your own voice. Dialogue, drafting, hostile critique, integration. Free and open source."
+  homeTitle = "Ghost Writer · The AI ghostwriter for Claude. Write a book in your voice"
+  description = "Ghost Writer is a free AI ghostwriter for Claude: an open-source plugin that asks before it writes, drafts your book in your voice and critiques every draft."
   repo = "https://github.com/simonediroma/claude-ghost-writer"
   siteRepo = "https://github.com/simonediroma/claudeghostwriter.com"
   marketplaceRepo = "simonediroma/claude-ghost-writer"
@@ -48,11 +49,15 @@ disableKinds = ["RSS"]
   # Plugin page on claude.ai — main "Install" button. Leave empty to point to the install section.
   # Cloudflare Web Analytics token (Web Analytics → site → JS snippet). Empty = no analytics.
   cloudflareAnalyticsToken = "b5e121389bbd4dae9abb0637cb2e92bd"
-  # Manual-install package served from static/downloads/ghost-writer-<version>.plugin. Empty = no download button.
-  pluginVersion = "1.9.1"
+  # Manual-install package: /download/ redirects here (latest GitHub release, fixed asset name). Empty = no download option.
+  downloadUrl = "https://github.com/simonediroma/claude-ghost-writer/releases/latest/download/ghost-writer.plugin"
   installUrl = "https://claude.ai/customize/plugins/id/4b831b3b-c718-4a20-b786-598ed6566696%40anthropic-plugin-directory"
 
 [menus]
+  [[menus.main]]
+    name = "Write a book"
+    pageRef = "/write-a-book-with-ai"
+    weight = 5
   [[menus.main]]
     name = "Features"
     url = "#features"
@@ -77,10 +82,11 @@ disableKinds = ["RSS"]
       keep = true
   [[menus.main]]
     name = "Install"
-    url = "#install"
+    pageRef = "/install"
     weight = 40
     [menus.main.params]
       keep = true
+      cta = true
 
 [markup.goldmark.renderer]
   unsafe = false

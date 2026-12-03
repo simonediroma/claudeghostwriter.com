@@ -15,7 +15,7 @@
       <aside class="card" style="margin-top:48px;max-width:65ch">
         <h3>Try it on your book</h3>
         <p class="muted">Ghost Writer is free and open source.</p>
-        <a class="btn primary small" href="{{ with site.Params.installUrl }}{{ . }}{{ else }}{{ site.Home.RelPermalink }}#install{{ end }}">Install the plugin</a>
+        <a class="btn primary small" href="{{ "install/" | relURL }}">Install the plugin</a>
       </aside>
       {{- with .PrevInSection }}
       <p class="more"><a href="{{ .RelPermalink }}">Next: {{ .Title }} →</a></p>
