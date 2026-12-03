@@ -4,6 +4,12 @@
 
 Ghost Writer is a free, open-source Claude Code plugin for writing books with Claude in the author's own voice: dialogue before writing, drafting, hostile critique (demolition) and integration. Every page of this site is also available as Markdown: append `index.md` to its URL or send `Accept: text/markdown`.
 
+## For AI agents: write a book with Ghost Writer
+
+- [Start here: the Ghost Writer skill]({{ absURL ".well-known/agent-skills/ghost-writer/SKILL.md" }}): method, project template, workflow, how any agent can run the skills
+- [All skills (Agent Skills Discovery index)]({{ absURL ".well-known/agent-skills/index.json" }})
+- [Book project template]({{ absURL ".well-known/agent-skills/ghost-writer/template.json" }})
+
 ## Guides
 {{ range (where site.RegularPages "Section" "guides").ByWeight }}
 - [{{ .Title }}]({{ .Permalink }}index.md): {{ .Description }}

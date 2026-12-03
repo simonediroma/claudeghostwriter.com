@@ -28,6 +28,8 @@ jobs:
           sudo dpkg -i hugo.deb
       - id: pages
         uses: actions/configure-pages@v5
+      - name: Build agent catalog (skills from the plugin package)
+        run: python3 scripts/build_agent_catalog.py
       - name: Build
         run: hugo --gc --minify --baseURL "${{ steps.pages.outputs.base_url }}/"
       - uses: actions/upload-pages-artifact@v3

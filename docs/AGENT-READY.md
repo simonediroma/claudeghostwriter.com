@@ -56,6 +56,21 @@ precompilata → l'autore non ha bisogno della GitHub CLI.
 **Decisione (2026-12-02):** approvazione manuale. L'agente crea solo l'issue `book-submission`; la label
 `approved` la mette sempre il maintainer.
 
+## Catalogo per agenti (implementato)
+
+Obiettivo: insegnare a qualsiasi LLM/agente il metodo Ghost Writer, come se avesse il plugin installato.
+
+- `scripts/build_agent_catalog.py` (in CI prima di `hugo`) legge `static/downloads/ghost-writer-<versione>.plugin` e
+  pubblica in `/.well-known/agent-skills/`:
+  - `ghost-writer` — skill d'ingresso (sorgente `agent/ghost-writer/SKILL.md`): metodo, regole, flusso, come tradurre
+    le convenzioni di Claude Code, modalità senza autore umano (con dichiarazione di paternità AI);
+  - `ghost-writer-<skill>` — tutte le 38 skill del plugin, con `name` Agent Skills e un preambolo;
+  - `ghost-writer/template.json` + `template/` — i file del progetto libro (config, outline, preset, personas…);
+  - `index.json` — indice Agent Skills Discovery v0.2.0 con digest sha256.
+- `static/.well-known/api-catalog` (RFC 9727): skill, template, invio alla gallery (skill `ghost-writer-gallery`,
+  revisione manuale), llms.txt.
+- Aggiornare la versione del plugin (`pluginVersion` + file in `static/downloads/`) aggiorna da solo le skill pubblicate.
+
 ## Fasi
 
 1. **Livello 3** – proxy Cloudflare + Worker edge, robots.txt con regole AI e Content Signals, output format markdown + llms.txt.
