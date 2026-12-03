@@ -25,3 +25,4 @@ Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
 Sitemap: {{ "sitemap.xml" | absURL }}
+Agentmap: {{ ".well-known/ai-catalog.json" | absURL }}

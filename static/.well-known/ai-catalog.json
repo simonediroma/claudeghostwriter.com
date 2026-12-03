@@ -1,0 +1,33 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Claude Ghost Writer",
+    "identifier": "did:web:claudeghostwriter.com"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:claudeghostwriter.com:server:ghost-writer",
+      "displayName": "Ghost Writer MCP server",
+      "type": "application/mcp-server-card+json",
+      "url": "https://claudeghostwriter.com/.well-known/mcp/server-card.json",
+      "representativeQueries": [
+        "help me write a book in my own voice",
+        "how do I structure and draft a novel chapter by chapter",
+        "critique my book chapter like a hostile reader",
+        "turn my idea into a book outline"
+      ]
+    },
+    {
+      "identifier": "urn:air:claudeghostwriter.com:skills:ghost-writer",
+      "displayName": "Ghost Writer skills (Agent Skills)",
+      "type": "application/agent-skills-index+json",
+      "url": "https://claudeghostwriter.com/.well-known/agent-skills/index.json",
+      "representativeQueries": [
+        "skills for writing a book with an AI agent",
+        "constructive demolition protocol for a manuscript",
+        "export a manuscript to EPUB, PDF or DOCX",
+        "prepare a book for Amazon KDP"
+      ]
+    }
+  ]
+}

@@ -14,6 +14,7 @@
 <link rel="alternate" type="text/markdown" href="{{ .Permalink }}">
 {{- end }}
 <link rel="help" type="text/plain" href="{{ "llms.txt" | absURL }}">
+<link rel="ai-catalog" href="{{ ".well-known/ai-catalog.json" | absURL }}">
 <link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ "images/favicon-32.png" | relURL }}">
 <link rel="icon" type="image/png" sizes="192x192" href="{{ "images/icon-192.png" | relURL }}">
@@ -47,5 +48,6 @@
 </footer>
 {{ block "scripts" . }}{{ end }}
 {{ partial "analytics.html" . }}
+<script type="module" src="{{ "agent-tools.js" | relURL }}"></script>
 </body>
 </html>

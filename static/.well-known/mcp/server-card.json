@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+  "serverInfo": {
+    "name": "claude-ghost-writer",
+    "title": "Ghost Writer — write a book with any agent",
+    "version": "1.0.0"
+  },
+  "description": "The Ghost Writer method for writing a whole book with an LLM in the author's voice (ask, write, demolish, integrate), as skills any agent can follow: exposed as MCP prompts, resources and tools, with the book project template and the site's guides.",
+  "websiteUrl": "https://claudeghostwriter.com/",
+  "url": "https://claudeghostwriter.com/mcp",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://claudeghostwriter.com/mcp"
+  },
+  "capabilities": {
+    "tools": true,
+    "prompts": true,
+    "resources": true
+  },
+  "authentication": {
+    "required": false
+  },
+  "tools": ["list_skills", "get_skill", "get_project_template", "search_site", "get_page"],
+  "documentation": "https://claudeghostwriter.com/.well-known/agent-skills/ghost-writer/SKILL.md"
+}
