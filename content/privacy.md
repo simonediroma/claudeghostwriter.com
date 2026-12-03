@@ -26,10 +26,11 @@ When you pay, **Stripe** sends us the **email address** you paid with and the ch
 
 ### What we use it for
 
+- **To show you a free preview** before you pay: low-resolution, watermarked images of your covers and pages, plus a report of every check we ran.
 - **To build your pack.** Your files are processed automatically on our servers to produce the interior PDF, cover, EPUB, listing and checklist. They are not sent to any AI model and are not used for anything else.
 - **To deliver your pack by email:** a "your pack is ready" email with a download link, and a reminder before the pack is deleted.
 - **To let you recover your packs:** enter the email you paid with at [api.claudeghostwriter.com/recover](https://api.claudeghostwriter.com/recover) and we send that address the download links of every pack paid with it. The answer is the same whether or not we know the address.
-- **For support,** if something goes wrong with your order.
+- **For support,** if something goes wrong with your order: write to [support@claudeghostwriter.com](mailto:support@claudeghostwriter.com).
 
 We send **no newsletters or marketing emails**. We will never use your email for marketing unless you separately agree to it.
 
@@ -37,11 +38,12 @@ We send **no newsletters or marketing emails**. We will never use your email for
 
 | What | Kept for |
 |---|---|
-| Your uploaded book files | Deleted automatically **7 days after upload**, paid or not. If you pay later, Claude asks you to upload them again, at no extra cost. |
+| Your uploaded book files and the free preview (images and report) | Deleted automatically **7 days after upload**, paid or not. If you pay later, Claude asks you to upload them again, at no extra cost. |
 | Your finished pack | **12 months** after it is built, then deleted automatically. We email you before that. |
 | Download links | Each click gives a fresh link valid for 24 hours. |
-| The order record (request id, options and listing, file names, status, payment reference, email) | Kept so download links, recovery and support keep working. Ask us and we delete it. |
-| Recovery requests | The email and IP address are used only to limit requests to a few per hour, against abuse. |
+| The order record (request id, options and listing, file names, status, payment reference, email) | Anonymized automatically **13 months after the pack is ready** (30 days after the pack is deleted), so download links, recovery and support keep working until then. Requests never paid: anonymized 30 days after they expire. We keep only anonymous figures for statistics. |
+| Payment and tax records | Kept by Stripe, as merchant of record, under its own policy. |
+| Abuse-limit counters | For recovery requests, new requests and free previews we count requests per email or IP address, only to limit abuse. The counters are deleted within a day. |
 
 The API also writes requests to the same agent activity log as the website (no IP addresses, no emails, no tokens; the request id is in the path).
 
@@ -67,7 +69,7 @@ You can ask us for a copy of the data we hold about you, to correct it or to del
 
 ## Contact
 
-Privacy questions and requests: open an issue at [https://github.com/simonediroma/claudeghostwriter.com/issues](https://github.com/simonediroma/claudeghostwriter.com/issues) asking for a private channel (please don't post personal data there). For an order, include the request id (job id) from your email.
+Privacy questions, requests and support: [support@claudeghostwriter.com](mailto:support@claudeghostwriter.com). For an order, include the request id (job id) from your email.
 
 ## Changes
 
