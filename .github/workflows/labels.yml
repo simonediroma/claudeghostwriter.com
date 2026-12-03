@@ -19,3 +19,4 @@ jobs:
         run: |
           gh label create book-submission --color c2552d --description "Gallery submission from the form" --force
           gh label create approved --color 2f7d4f --description "Approved: create the pull request" --force
+          gh label create agent-submission --color 5b4b8a --description "Gallery submission sent by an AI agent (POST /agent/gallery)" --force

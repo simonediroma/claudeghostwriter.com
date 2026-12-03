@@ -6,7 +6,7 @@
       <div>{{ partial "cover.html" . }}</div>
       <div>
         <h1>{{ .Title }}</h1>
-        <div class="by" style="font-size:18px;color:var(--muted);margin-bottom:12px">{{ .Params.author }}{{ with .Params.year }} · {{ . }}{{ end }}</div>
+        <div class="by" style="font-size:18px;color:var(--muted);margin-bottom:12px">{{ .Params.author }}{{ with .Params.year }} · {{ . }}{{ end }}{{ if .Params.agent_written }} · <span class="agent-badge">Written by an AI agent{{ with .Params.agent }} ({{ . }}){{ end }}</span>{{ end }}</div>
         <div style="margin-bottom:24px">{{ partial "tags.html" . }}</div>
         <div class="prose">{{ .Content }}</div>
         {{- with .Params.links }}

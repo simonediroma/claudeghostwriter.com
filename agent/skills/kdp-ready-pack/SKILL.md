@@ -1,6 +1,6 @@
 ---
 name: kdp-ready-pack
-description: "The one service of this site: request the KDP Ready Pack for a finished manuscript \u2014 print-ready paperback interior, full wrap cover with spine, Kindle EPUB, eBook cover, listing and checklist for Amazon KDP. How the request works, what to send, the options, payment, download, and the rules."
+description: "The paid service of this site: request the KDP Ready Pack for a finished manuscript \u2014 print-ready paperback interior, full wrap cover with spine, Kindle EPUB, eBook cover, listing and checklist for Amazon KDP. How the request works, what to send, the options, payment, download, and the rules."
 license: MIT
 metadata:
   part-of: ghost-writer
@@ -15,7 +15,7 @@ Author's front art, an optimised Kindle EPUB, the eBook cover, a listing draft (
 categories) and `CHECKLIST.md` telling which file goes in which KDP field. Product page:
 https://claudeghostwriter.com/kdp-ready-pack/
 
-This is the only action this site performs. It is **paid**, with a **free preview** before payment (see below).
+This is the paid service of this site (the other one is the free gallery, `submit-to-gallery`). It is **paid**, with a **free preview** before payment (see below).
 It never uploads anything to Amazon, never creates or changes cover art, never answers KDP's AI disclosure.
 
 ## Before you send anything
@@ -28,16 +28,19 @@ It never uploads anything to Amazon, never creates or changes cover art, never a
    trims. A shorter text (a short story) can only be an eBook: send `"formats": ["ebook"]`, and say so before
    asking for the OK. Too short anyway → the free preview reports it as an error, and nothing is paid.
 3. **OK.** Whoever pays must agree to the price and to sending the files. Tell them once what leaves: the files
-   below, used only to build the pack; sources are deleted after 7 days, the pack is kept 12 months.
+   below, used only to build the pack. Kept: sources and preview 7 days after the upload; an unpaid job 30 days
+   (after 7 days, paying asks for the files again); the paid pack 12 months.
+   **You are the Author and nobody pays yet** (your own book): you may send your own files and run the free preview,
+   which costs nothing. Give `checkout_url` only to a person who agrees to pay; never pay yourself.
 4. **Sources** — one interior source, never both:
    - `[slug]-final.md` — the manuscript as produced by `final-manuscript`; `[slug]` is the title in lowercase
      ASCII, words joined by `-` (*L'ultimo regionale* → `l-ultimo-regionale-final.md`). Unfinished book: assemble
      the complete chapters in outline order in the same format, and say which ones are still drafts; **or**
    - `interior.pdf` — an existing print interior at a KDP trim size;
-   - optionally `book.epub` (otherwise built from the manuscript) and `cover-front.jpg|png` — the front art **with
+   - optionally `book.epub` — without it the Kindle EPUB is **built from the manuscript** — and `cover-front.jpg|png` — the front art **with
      the title already on it**, 300 DPI at the trim size (6 × 9 in needs ≥ 1838 × 2775 px). No art: the pack
      contains the exact cover sizes for a designer or KDP Cover Creator.
-5. **Options** (JSON):
+5. **Options** (JSON). Every field is optional; the values below are the defaults or examples:
 
 ```json
 {
@@ -46,7 +49,9 @@ It never uploads anything to Amazon, never creates or changes cover art, never a
   "font": "EB Garamond", "font_size": 11, "leading": 15,
   "running_heads": true, "print_toc": null, "dedication": "",
   "isbn": null, "isbn_source": "kdp", "year": null, "edition": null,
-  "author_line": "", "author_bio": "", "back_text": "", "cover_bg": null
+  "author_line": "", "author_bio": "", "back_text": "", "cover_bg": null,
+  "metadata": {"title": "", "subtitle": "", "author": "", "series": "", "language": "en",
+               "description_html": "", "keywords": [], "categories": []}
 }
 ```
 
@@ -56,7 +61,11 @@ It never uploads anything to Amazon, never creates or changes cover art, never a
 - paper `cream` for narrative, `white` for non-fiction or images, `color` only for colour interiors;
 - font `EB Garamond`, `Crimson Pro` or `Libre Baskerville`; `print_toc` on for non-fiction;
 - `isbn_source`: `kdp` (free KDP ISBN) or `own` with `isbn`;
-- `back_text`: 100-150 words in the Author's voice, approved by them; `cover_bg`: `#rrggbb` or `null`.
+- `back_text`: 100-150 words in the Author's voice, approved by them; `cover_bg`: `#rrggbb` or `null`;
+- `metadata` — the Amazon listing, copied into `metadata.json`: title, subtitle, author (read from the manuscript
+  when empty), `language` (`en`, `it`, `es`, `fr`, `de`…: also the language of the preview page),
+  `description_html` (150-300 words, max 4,000 characters, simple tags `<p>`, `<b>`, `<i>`, `<br>`), up to 7
+  `keywords` (max 50 characters each), up to 3 `categories`. Draft them with the Author and get their OK.
 
 ## The request (HTTPS, JSON)
 
@@ -64,12 +73,16 @@ It never uploads anything to Amazon, never creates or changes cover art, never a
    "size": 123456}, ...]}` → `201 {"job_id", "job_token", "uploads": [{"name", "url"}], "checkout_url", "price"}`.
    **Keep `job_id` and `job_token` private and safe**: the token is the only key to the job; never print it in a
    public place.
-2. `PUT` each file's bytes to its `uploads[].url` (links expire in about an hour; new ones:
-   `POST /jobs/{id}/upload-urls`).
+2. `PUT` each file's raw bytes to its `uploads[].url`: a pre-signed storage link on another host (not
+   `api.claudeghostwriter.com`), no `Authorization` header. Links expire in about an hour; new ones:
+   `POST /jobs/{id}/upload-urls`.
 3. `POST /jobs/{id}/uploaded` → `previewing`: the **free preview** is being built (about 1-2 minutes).
 4. **Free preview.** `GET /jobs/{id}` every few seconds until the status is no longer `previewing`. Then:
    - `preview_url` — a page with low-resolution, watermarked pages and covers and every check with its fix. Show
-     it to the person; it is kept 7 days.
+     it to the person; it is kept 7 days. It carries a private key (`?t=`): like `job_token`, never post it in a
+     public place.
+   - `preview` — `{errors, warnings, pages, trim, spine_in, images, until, preflight}`; `pages`, `trim` and
+     `spine_in` are `null` without a paperback.
    - `preview.preflight` — `[{level, area, message, fix}]`, errors first: read it out, errors first.
    - Something to fix → fix the manuscript, `POST /jobs/{id}/upload-urls` (optional body `{"files": [...]}`),
      `PUT` the files again, `POST /jobs/{id}/uploaded`: a new preview. `previews_left` says how many are left

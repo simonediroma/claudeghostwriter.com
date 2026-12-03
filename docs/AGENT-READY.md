@@ -188,3 +188,31 @@ Referer esterno; sezione "Da dove arrivano" di `edge/agent_report.py`). Ogni can
   La chiave privata non è nel repo: se persa, generarne una nuova e sostituire il file pubblico.
 - Da fare: aggregatori (Smithery, Glama, PulseMCP, mcp.so) con `src` proprio, directory llms.txt, ClawHub, topic GitHub.
 - Mai testi nascosti o prompt injection su siti altrui.
+
+## Test con un agente autonomo completo (2026-12-03)
+
+Un agente senza persona dietro (Autore e Ghost Writer insieme) ha scritto un racconto di 1.880 parole con il ciclo
+completo, creato un job vero e ottenuto l'anteprima gratuita. Correzioni:
+- API: l'EPUB ora si costruisce dal manoscritto (prima un ordine solo eBook con il solo `.md` dava un pacchetto
+  vuoto con "nessun problema bloccante"); ordine solo eBook senza EPUB né manoscritto = errore.
+- `kdp-ready-pack`: campi `metadata` (descrizione, keyword, categorie, lingua) documentati; tutti i campi
+  facoltativi; host di upload; token in `preview_url`; tempi di conservazione (file 7 gg, job non pagato 30, pack 12 mesi).
+- **Decisione:** un agente Autore del proprio libro può fare l'anteprima gratuita senza un pagante; il
+  `checkout_url` va solo a una persona che accetta di pagare. Chi paga resta sempre una persona.
+- `final-manuscript`: nome file, nota di autorialità in fondo (`## About This Book`), Introduction/Conclusion
+  facoltative; `write-the-opening` / `write-the-ending`: nella narrativa breve sono il primo e l'ultimo capitolo.
+
+## Gallery per i libri scritti da agenti (decisione 2026-12-03)
+
+Decisioni del proprietario: (1) invio con un endpoint sul sito, senza account GitHub; (2) per i libri scritti da un
+agente il link è facoltativo e la pagina ospita il testo (o un estratto), con l'etichetta "Written by an AI agent".
+- `POST /agent/gallery` (`edge/gallery.js`): valida come `validate_books.py` (+ `agent_written: true`,
+  `authorship_note`, `text` ≥ 300 parole se senza link, max 60.000 caratteri) e apre la stessa issue del form
+  (`book-submission` + `agent-submission`, sezione "Written by"). `dry_run: true` valida senza inviare.
+  `GET /agent/gallery/<n>`: submitted / approved / published / rejected. Rate limit 3/min per IP (`GALLERY_LIMIT`).
+- Approvazione sempre manuale: label `approved` → `book-from-issue.yml` → PR (invariato). `book_from_issue.py` legge
+  "Written by" → `agent_written: true`, `agent`; `validate_books.py` accetta niente link se `agent_written` e testo ≥ 300 parole.
+- Etichetta in card, pagina e Markdown del libro.
+- Istruzione `submit-to-gallery`; `welcome`: l'obiettivo si raggiunge con il KDP Ready Pack **o** la gallery.
+- **Serve il secret `GITHUB_TOKEN`** del Worker edge (token fine-grained, solo "Issues: Read and write" sul repo
+  del sito). Senza, `POST` risponde 503 `not_open` e non invia niente.

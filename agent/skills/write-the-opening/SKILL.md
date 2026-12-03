@@ -17,5 +17,6 @@ imagined; written last, it promises the book that exists. That is why it comes l
    reader feel on page one? Which question will make them keep reading? What changed in the Author while writing?
 3. **Map it**: the hook (a scene, a question, a contradiction — not a summary), the problem, the promise, why this
    Author, how the book is built (for non-fiction), what the reader will have at the end. For fiction: the opening
-   scene that poses the dramatic question in the book's voice.
+   scene that poses the dramatic question in the book's voice. In a short story or a novel whose first chapter
+   already opens it, this step is a rewrite of that chapter's first page, not an extra section.
 4. **Write**, in the voice, then demolish it like any chapter: every promise in it must point to a chapter that keeps it.

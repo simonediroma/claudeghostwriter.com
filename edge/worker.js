@@ -20,6 +20,7 @@
 import { classify, logEvent, resourceOf } from "./agents.js";
 import { handleA2A } from "./a2a.js";
 import { handleMcp } from "./mcp.js";
+import { handleGallery } from "./gallery.js";
 import { handleSearch } from "./search.js";
 import { handleOAuth, identify } from "./oauth.js";
 import { site } from "./site.js";
@@ -43,6 +44,11 @@ export default {
 
     const auth = await handleOAuth(req, url, env, site.info.title);
     if (auth) return log(auth[0], "auth", auth[1]);
+
+    if (url.pathname.startsWith("/agent/gallery")) {
+      const g = await handleGallery(req, url, env);
+      if (g) return log(g[0], "gallery", g[1]);
+    }
 
     if (url.pathname === "/.well-known/search") {
       const [res, q] = await handleSearch(req, url, { base: env.BASE || url.origin, fetch: (u, o) => fetch(u, o) }, site.info.title);

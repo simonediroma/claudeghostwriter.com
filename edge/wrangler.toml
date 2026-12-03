@@ -20,6 +20,13 @@ LINKS = """
 https://github.com/simonediroma/claude-ghost-writer; rel="code-repository"
 """
 
+# Invio alla gallery dagli agenti (edge/gallery.js). Secret GITHUB_TOKEN: token fine-grained, solo
+# "Issues: Read and write" sul repo del sito: npx wrangler secret put GITHUB_TOKEN. Senza, POST risponde 503.
+[[ratelimits]]
+name = "GALLERY_LIMIT"
+namespace_id = "1101"
+simple = { limit = 3, period = 60 }
+
 # Registro attività agenti (edge/agents.js, report: edge/agent_report.py)
 [[analytics_engine_datasets]]
 binding = "AGENT_LOG"

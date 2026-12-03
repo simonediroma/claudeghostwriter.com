@@ -96,6 +96,7 @@ th{font-weight:600;color:var(--muted);font-size:13px;text-transform:uppercase;le
 .cover.gen span{font-size:13px;opacity:.85;letter-spacing:.04em}
 .book h3{font-size:19px;margin-bottom:2px}
 .book .by{font-size:14px;color:var(--muted);margin-bottom:8px}
+.agent-badge{white-space:nowrap;font-weight:600}
 .tag{display:inline-block;font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:2px 8px;margin-right:6px}
 .book p{font-size:15px;margin:10px 0 12px}
 .book .links{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}

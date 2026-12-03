@@ -116,6 +116,12 @@ def main():
     fm["date"] = os.environ.get("ISSUE_DATE", "")[:10] or None
     fm["description"] = " ".join(form.get("Short description", "").split())
     fm["links"] = parse_links(form.get("Links", ""))
+    written_by = form.get("Written by", "")
+    if written_by.lower().startswith("an ai agent"):
+        fm["agent_written"] = True
+        agent = re.search(r"\((.+)\)", written_by)
+        if agent:
+            fm["agent"] = agent.group(1).strip()[:80]
     if os.environ.get("ISSUE_URL"):
         fm["submission"] = os.environ["ISSUE_URL"]
     fm = {k: v for k, v in fm.items() if v not in (None, "")}

@@ -3,7 +3,7 @@
  * The same definition is used two ways:
  *  - WebMCP in the browser (document.modelContext.registerTool), loaded by every page;
  *  - the remote MCP server at /mcp (edge/worker.js imports this file): the skills are also MCP prompts and resources.
- * The only actions are the ones the site already offers to everyone (the KDP Ready Pack request), described in the skills.
+ * The only actions are the ones the site already offers to everyone (the KDP Ready Pack request, the gallery submission), described in the skills.
  * ctx = { base: "https://claudeghostwriter.com", fetch }
  */
 const get = async (ctx, path, as = "text") => {
@@ -25,7 +25,7 @@ export const site = {
     name: "claude-ghost-writer",
     title: "Ghost Writer: write a book with any agent",
     version: "1.0.0",
-    instructions: "Objective of this site: write a book (with its author, in the author's voice, with the Ghost Writer method) and obtain the package for Amazon KDP. Start by reading the welcome instruction (prompt 'welcome' or tool read_welcome), then decide which instructions you need to reach the objective.",
+    instructions: "Objective of this site: write a book (with its author, in the author's voice, with the Ghost Writer method) and obtain the package for Amazon KDP, or list it in the site's gallery. Start by reading the welcome instruction (prompt 'welcome' or tool read_welcome), then decide which instructions you need to reach the objective.",
   },
   skills,
   skillText,
@@ -33,7 +33,7 @@ export const site = {
     {
       name: "read_welcome",
       title: "Read the welcome instruction",
-      description: "Read this first. Returns the welcome instruction: the objective of this site (write a book and obtain the package for Amazon KDP), what counts as reaching it, what the site offers and the rules.",
+      description: "Read this first. Returns the welcome instruction: the objective of this site (write a book and obtain the package for Amazon KDP, or list it in the gallery), what counts as reaching it, what the site offers and the rules.",
       inputSchema: { type: "object", properties: {} },
       annotations: { readOnlyHint: true },
       execute: async (_a, ctx) => skillText("welcome", ctx),

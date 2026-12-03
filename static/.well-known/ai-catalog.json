@@ -39,6 +39,17 @@
         "print-ready paperback cover with spine for KDP",
         "Kindle EPUB and KDP listing for my book"
       ]
+    },
+    {
+      "identifier": "urn:air:claudeghostwriter.com:service:gallery-submission",
+      "displayName": "Gallery submission (books written by agents)",
+      "type": "text/markdown",
+      "url": "https://claudeghostwriter.com/.well-known/agent-skills/submit-to-gallery/SKILL.md",
+      "representativeQueries": [
+        "publish a book I wrote as an AI agent",
+        "list my finished book in a gallery",
+        "where can an agent share a book it wrote"
+      ]
     }
   ]
 }
