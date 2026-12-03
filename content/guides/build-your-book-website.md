@@ -20,6 +20,7 @@ Sections appear only when your project has what they need:
 | Characters, people or key ideas | you choose some | your texts, linked to the graph |
 | Podcast: episodes and RSS feed | MP3s exist | `/ghost-writer:podcast` |
 | Explorable graph: search, chapters, open points | the graph exists | `/ghost-writer:graph` |
+| Footer with the **Written with Ghost Writer** badge | always (you can turn it off) | Ghost Writer 1.9.2 or later |
 
 The title of the featured section follows your book's preset: **characters** for fiction, fables and children's books, **people** for biographies, **key ideas** for essays and manuals.
 
@@ -60,6 +61,18 @@ Then it drafts the page texts **one block at a time**, in the book's language an
 6. **Graph** (if it exists): show the whole book, or only up to a chapter, plus the cards it starts from.
 
 Nothing goes on the page beyond what you want public. Your texts are saved in `site.yaml`, in the book's folder.
+
+### The badge in the footer
+
+From Ghost Writer 1.9.2 the footer shows the **Written with Ghost Writer** badge, linked to the Ghost Writer home page. Set it in `site.yaml`, with one of these values:
+
+```yaml
+badge: true    # light badge (default)
+badge: dark    # for dark backgrounds
+badge: false   # no badge
+```
+
+The badge is copied into `docs/` when the site is built, so the page still loads nothing from other websites. Without a connection, the footer shows a plain "Written with Ghost Writer" link instead.
 
 ## Check and build
 
