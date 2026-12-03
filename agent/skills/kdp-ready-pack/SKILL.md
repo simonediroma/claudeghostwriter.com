@@ -1,0 +1,79 @@
+---
+name: kdp-ready-pack
+description: "The one service of this site: request the KDP Ready Pack for a finished manuscript \u2014 print-ready paperback interior, full wrap cover with spine, Kindle EPUB, eBook cover, listing and checklist for Amazon KDP. How the request works, what to send, the options, payment, download, and the rules."
+license: MIT
+metadata:
+  part-of: ghost-writer
+  service: https://api.claudeghostwriter.com
+---
+
+# KDP Ready Pack request
+
+**What it's for.** Turning a finished manuscript into everything Amazon KDP asks for, without learning KDP's
+formatting rules: a print-ready paperback interior, the full wrap cover (back, spine, front) built around the
+Author's front art, an optimised Kindle EPUB, the eBook cover, a listing draft (description, keywords,
+categories) and `CHECKLIST.md` telling which file goes in which KDP field. Product page:
+https://claudeghostwriter.com/kdp-ready-pack/
+
+This is the only action this site performs. It is **paid**. It never uploads anything to Amazon, never creates or
+changes cover art, never answers KDP's AI disclosure.
+
+## Before you send anything
+
+1. **Price.** Read it on the product page (and from `GET https://api.claudeghostwriter.com/pricing` when the
+   service exposes it). If you can't establish the price, or the service doesn't answer, **stop**: nothing is
+   sent. The free route to KDP is the guide https://claudeghostwriter.com/guides/publish-on-amazon-kdp/.
+2. **OK.** Whoever pays must agree to the price and to sending the files. Tell them once what leaves: the files
+   below, used only to build the pack; sources are deleted after 7 days, the pack is kept 12 months.
+3. **Sources** — one interior source, never both:
+   - `[slug]-final.md` — the manuscript as produced by `final-manuscript` (unfinished book: assemble the complete
+     chapters in outline order in the same format, and say which ones are still drafts); **or**
+   - `interior.pdf` — an existing print interior at a KDP trim size;
+   - optionally `book.epub` (otherwise built from the manuscript) and `cover-front.jpg|png` — the front art **with
+     the title already on it**, 300 DPI at the trim size (6 × 9 in needs ≥ 1838 × 2775 px). No art: the pack
+     contains the exact cover sizes for a designer or KDP Cover Creator.
+4. **Options** (JSON):
+
+```json
+{
+  "formats": ["ebook", "paperback"],
+  "trim": "6x9", "paper": "cream", "bleed": false, "finish": "matte",
+  "font": "EB Garamond", "font_size": 11, "leading": 15,
+  "running_heads": true, "print_toc": null, "dedication": "",
+  "isbn": null, "isbn_source": "kdp", "year": null, "edition": null,
+  "author_line": "", "author_bio": "", "back_text": "", "cover_bg": null
+}
+```
+
+- trim: `5x8`, `5.25x8`, `5.5x8.5`, `6x9`, `6.14x9.21`, `7x10`, `8.25x8.25`, `8.5x8.5`, `8.5x11`, `8.27x11.69`
+  (fiction, essay, biography `6x9` or `5.5x8.5` under ~200 pages; manual `6x9`/`7x10`; fable, children's book
+  `8.5x8.5`/`8.25x8.25`);
+- paper `cream` for narrative, `white` for non-fiction or images, `color` only for colour interiors;
+- font `EB Garamond`, `Crimson Pro` or `Libre Baskerville`; `print_toc` on for non-fiction;
+- `isbn_source`: `kdp` (free KDP ISBN) or `own` with `isbn`;
+- `back_text`: 100-150 words in the Author's voice, approved by them; `cover_bg`: `#rrggbb` or `null`.
+
+## The request (HTTPS, JSON)
+
+1. `POST https://api.claudeghostwriter.com/jobs` with `{"options": {...}, "files": [{"name": "my-book-final.md",
+   "size": 123456}, ...]}` → `201 {"job_id", "job_token", "uploads": [{"name", "url"}], "checkout_url"}`.
+   **Keep `job_id` and `job_token` private and safe**: the token is the only key to the job; never print it in a
+   public place.
+2. `PUT` each file's bytes to its `uploads[].url` (links expire in about an hour; new ones:
+   `POST /jobs/{id}/upload-urls`).
+3. `POST /jobs/{id}/uploaded` → the job moves on (`awaiting_payment`).
+4. **Payment**: give `checkout_url` to whoever pays. They can pay now or later; after a few days an unpaid or
+   never-uploaded job expires.
+5. `GET /jobs/{id}` → `status` with `reason`, `message`, `action`: `awaiting_upload`, `awaiting_payment`,
+   `queued`, `processing`, `ready`, `failed`, `expired`. Check every 15-30 s while `queued`/`processing`.
+6. When `ready`: `POST /jobs/{id}/download-link` → `{"download_url", "expires_in"}`. Download the zip and unpack it.
+
+Every call on a job sends `Authorization: Bearer <job_token>`. Errors: `404 not_found` (unknown job or wrong
+token), `409 status_<s>` (the job is in status `<s>`: check it), `400 missing_upload:<name>` (that file didn't
+arrive: upload again), `400 bad_file_size:<name>`. Show `message` and `action` to the person; don't hide them.
+
+## After the download
+
+Walk through `CHECKLIST.md` and `report.json → preflight`: every problem found, errors first, each with its fix.
+Something to fix → fix it in the manuscript and send a new request. Then the person publishes on KDP themselves —
+and orders a printed proof first.

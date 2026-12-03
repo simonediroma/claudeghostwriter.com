@@ -58,27 +58,24 @@ precompilata → l'autore non ha bisogno della GitHub CLI.
 
 ## Catalogo per agenti (implementato)
 
-Obiettivo: insegnare a qualsiasi LLM/agente il metodo Ghost Writer, come se avesse il plugin installato.
+Istruzioni che un agente qualsiasi può capire e applicare da solo (anche facendo lui da Autore, con obiettivi e
+trama propri), non le skill di Claude Code copiate:
 
-- `scripts/build_agent_catalog.py` (in CI prima di `hugo`) legge `static/downloads/ghost-writer-<versione>.plugin` e
-  pubblica in `/.well-known/agent-skills/`:
-  - `ghost-writer` — skill d'ingresso (sorgente `agent/ghost-writer/SKILL.md`): metodo, regole, flusso, come tradurre
-    le convenzioni di Claude Code, modalità senza autore umano (con dichiarazione di paternità AI);
-  - `ghost-writer-<skill>` — tutte le 38 skill del plugin, con `name` Agent Skills e un preambolo;
-  - `ghost-writer/template.json` + `template/` — i file del progetto libro (config, outline, preset, personas…);
-  - `index.json` — indice Agent Skills Discovery v0.2.0 con digest sha256.
-- `static/.well-known/api-catalog` (RFC 9727): skill, template, invio alla gallery (skill `ghost-writer-gallery`,
-  revisione manuale), llms.txt.
-- Aggiornare la versione del plugin (`pluginVersion` + file in `static/downloads/`) aggiorna da solo le skill pubblicate.
+- `agent/skills/*/SKILL.md` — scritte a mano: `welcome` (obiettivo), `ghost-writer` (metodo, ruoli, regole, mappa),
+  una per ogni skill non di servizio (`define-the-book`, `author-and-voice`, `freeflow`, `characters`,
+  `ask-before-writing`, `write`, `demolish`, `reader-review`, `integrate`, `retune-voice`, `revise`, `continuity`,
+  `write-the-opening`, `write-the-ending`, `final-manuscript`) e `kdp-ready-pack` (l'unico servizio, API così com'è).
+- `genre-*` e `reader-*` — preset di genere e personas presi dal pacchetto del plugin (già neutri rispetto alla
+  piattaforma) da `scripts/build_agent_catalog.py`.
+- Escluse le skill di servizio del plugin: check, help, status, resume, session-start, macro (start, chapter,
+  finish, review), longform-upgrade, graph, corrections, export-*, podcast, site, gallery.
 
 ## Principio: istruzioni, non funzionalità (decisione 2026-12-03)
 
 Il sito espone **istruzioni**: la skill `welcome` (sorgente `agent/welcome/SKILL.md`) dichiara lo scopo — scrivere un
 libro con l'autore, con il metodo Ghost Writer, e portarlo su KDP — e il percorso. L'unica funzionalità è la
-**richiesta del KDP Ready Pack**, che funziona così com'è (skill `export-kdp` del plugin + `api.claudeghostwriter.com`).
-Finché il pacchetto del plugin non contiene `skills/export-kdp`, lo script di build fa puntare il passo 5 del
-welcome alla pagina `/kdp-ready-pack/` e alla strada gratuita; quando la release la include, la skill compare nel
-catalogo e il welcome la cita, senza altre modifiche.
+**richiesta del KDP Ready Pack**, che funziona così com'è (`api.claudeghostwriter.com`, descritta dall'istruzione `kdp-ready-pack`).
+L'istruzione `kdp-ready-pack` descrive l'API attuale di `api.claudeghostwriter.com` (job, upload, pagamento, download).
 
 Il `welcome` dichiara **l'obiettivo**, cosa vuol dire averlo raggiunto, cosa offre il sito e le regole; **come
 raggiungerlo lo decide l'agente** (nessun percorso obbligato).

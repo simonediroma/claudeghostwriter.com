@@ -4,6 +4,11 @@
       "anchor": "https://api.claudeghostwriter.com/",
       "service-doc": [
         {
+          "href": "https://claudeghostwriter.com/.well-known/agent-skills/kdp-ready-pack/SKILL.md",
+          "type": "text/markdown",
+          "title": "KDP Ready Pack request: how it works (instruction for agents)"
+        },
+        {
           "href": "https://claudeghostwriter.com/kdp-ready-pack/",
           "type": "text/html",
           "title": "KDP Ready Pack request: what it is and how it works"
@@ -33,14 +38,7 @@
         {
           "href": "https://claudeghostwriter.com/.well-known/agent-skills/ghost-writer/SKILL.md",
           "type": "text/markdown",
-          "title": "The method, project template and workflow"
-        }
-      ],
-      "item": [
-        {
-          "href": "https://claudeghostwriter.com/.well-known/agent-skills/ghost-writer/template.json",
-          "type": "application/json",
-          "title": "Book project template"
+          "title": "The method: roles, cycle, memory, rules, map of the instructions"
         }
       ]
     }
