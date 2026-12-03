@@ -48,13 +48,25 @@ Fill in `title`, `description`, `weight` (order) and an optional `level` label, 
 
 Set `installUrl` in `hugo.toml → [params]` to the plugin page on claude.ai: the main buttons point there. Empty = they point to the install section with the `/plugin` commands.
 
+## Write-a-book landing
+
+`/write-a-book-with-ai/` (`content/write-a-book-with-ai.md`, layout `layouts/landing/single.html`): steps, genre cards, "why" cards and FAQ all live in the page's front matter. Genre cards link to a gallery book via `book: <folder>`.
+
+## SEO
+
+Share image: `static/images/og.png` (1200×630; book pages use their cover). Structured data (JSON-LD) is in `layouts/partials/jsonld.html`: SoftwareApplication, FAQ, Book, Article. `robots.txt` points to the sitemap; `/download/` is excluded from it.
+
+## Download link
+
+`/download/` redirects to `downloadUrl` in `hugo.toml` (the latest GitHub release asset), so new plugin versions need no site change. Its page views in Cloudflare Web Analytics count downloads started from the site. `static/downloads/ghost-writer-<version>.plugin` stays in the repo only as the source of the agent catalog (`scripts/build_agent_catalog.py` uses the newest one): replace it when presets or personas change.
+
 ## Analytics
 
 Cloudflare Web Analytics, cookieless (no consent banner). Set `cloudflareAnalyticsToken` in `hugo.toml → [params]`; the script is added only to production builds, never with `hugo server`.
 
 ## Edit the home page
 
-Texts that change often live in `data/`: `features.yaml`, `presets.yaml`, `method.yaml`, `principles.yaml`. Install commands and links are in `hugo.toml → [params]`. Layout: `layouts/index.html`; style: `assets/css/main.css`.
+Texts that change often live in `data/`: `features.yaml`, `presets.yaml`, `method.yaml`, `principles.yaml`, `faq.yaml` (also published as FAQ structured data). Install commands and links are in `hugo.toml → [params]`. Layout: `layouts/index.html`; style: `assets/css/main.css`.
 
 ## Run locally
 

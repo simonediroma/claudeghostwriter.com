@@ -20,7 +20,7 @@ h3{font-size:21px}
 p{margin:0 0 1em}
 .wrap{max-width:1080px;margin:0 auto;padding:0 var(--gutter)}
 .muted{color:var(--muted)}
-.eyebrow{font:600 13px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.eyebrow{font:600 13px/1.5 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
 section{padding:72px 0;border-top:1px solid var(--line)}
 
 /* nav */
@@ -149,3 +149,38 @@ a.guide-card:hover{border-color:var(--accent)}
 .kdp-price b{color:var(--text);font-size:22px}
 #price h2 s{font-size:.7em}
 .for-agents{display:block;font-size:.75rem;opacity:.7;overflow-wrap:anywhere;margin-top:.5rem}
+
+/* install */
+body>nav ul a.cta{background:var(--accent);color:var(--accent-ink);font-weight:600}
+body>nav ul a.cta:hover{background:var(--accent);opacity:.9}
+.methods{display:grid;gap:16px;margin-top:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.method{display:flex;flex-direction:column;align-items:flex-start}
+.method .btn{margin-top:auto}
+.method .codebox{width:100%;margin-top:8px}
+.method .codebox,.badge-snippets .codebox{display:flex;align-items:center;gap:8px;background:var(--code);border-radius:12px;padding-right:10px}
+.method pre,.badge-snippets pre{flex:1;min-width:0;padding:14px 16px;font-size:13px;background:none}
+.method .copy,.badge-snippets .copy{position:static;flex:none}
+.badge{font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+@media (max-width:400px){body>nav ul a{padding:8px 7px;font-size:14px}.brand{font-size:0;gap:0}}
+
+/* faq */
+.faq{max-width:760px;margin-top:24px}
+.faq details{border-bottom:1px solid var(--line);padding:4px 0}
+.faq summary{cursor:pointer;font:500 20px/1.4 var(--serif);padding:14px 28px 14px 0;list-style:none;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:4px;top:12px;color:var(--accent);font:400 24px var(--sans)}
+.faq details[open] summary::after{content:"−"}
+.faq p{color:var(--muted);margin:0 0 16px}
+
+/* written with ghost writer (book pages) */
+.written-with{margin-top:56px;max-width:760px}
+.written-with>img{display:block;margin-bottom:16px}
+.badge-snippets{margin-top:24px;border-top:1px solid var(--line);padding-top:16px}
+.badge-snippets summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.badge-snippets b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px}
+
+/* write-a-book landing */
+.genre{display:flex;flex-direction:column;scroll-margin-top:72px}
+.genre blockquote{margin:0 0 12px;padding:2px 0 2px 14px;border-left:3px solid var(--accent);font:italic 17px/1.45 var(--serif)}
+.steps.five{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}

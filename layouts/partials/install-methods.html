@@ -1,0 +1,27 @@
+{{- $c1 := printf "/plugin marketplace add %s" site.Params.marketplaceRepo }}
+{{- $c2 := printf "/plugin install %s" site.Params.pluginId }}
+<div class="methods">
+  {{- with site.Params.installUrl }}
+  <div class="card method">
+    <span class="badge">Easiest · no terminal</span>
+    <h3>1. From the Claude plugin directory</h3>
+    <p class="muted">Open Ghost Writer's page on Claude and click <b>Install</b>. Works on claude.ai and in the Claude desktop app.</p>
+    <a class="btn primary" href="{{ . }}" rel="noopener">Open in Claude</a>
+  </div>
+  {{- end }}
+  {{- if site.Params.downloadUrl }}
+  <div class="card method">
+    <span class="badge">Claude desktop app</span>
+    <h3>2. Download the .plugin file</h3>
+    <p class="muted">Drag the file into the Claude app, or upload it from <b>Settings → Plugins</b>. The link always gives you the latest version.</p>
+    <a class="btn ghost" href="{{ "download/" | relURL }}">Download ghost-writer.plugin</a>
+  </div>
+  {{- end }}
+  <div class="card method">
+    <span class="badge">Claude Code · terminal</span>
+    <h3>3. Two commands in Claude Code</h3>
+    <p class="muted">Add the repository as a marketplace, then install the plugin.</p>
+    <div class="codebox"><pre>{{ $c1 }}</pre><button class="copy" data-copy="{{ $c1 }}">Copy</button></div>
+    <div class="codebox"><pre>{{ $c2 }}</pre><button class="copy" data-copy="{{ $c2 }}">Copy</button></div>
+  </div>
+</div>
