@@ -9,7 +9,7 @@ The [gallery](/books/) collects books and long-form projects written with Ghost 
 
 ## Before you start
 
-- **Ghost Writer 1.8.0 or later.** The command is `/ghost-writer:gallery`.
+- **Ghost Writer 1.8.0 or later.** The command is `/ghost-writer:gallery`. 1.9.2 or later also offers the badge for your README.
 - **At least one public link to the book.** The gallery points readers somewhere: a store page, a website, a repository, a podcast. If the book isn't online yet, `/ghost-writer:site` builds a free website for it on GitHub Pages: see [Build your book website](/guides/build-your-book-website/).
 - **A cover (optional).** JPG, PNG or WebP, up to 2 MB. 2:3 fills the card; a square cover (like a podcast cover) works too and is shown whole, never cropped. Without one, the site draws a typographic cover from the title.
 
@@ -49,13 +49,17 @@ Nothing is sent until you say so. Then:
 
 Every submission is checked automatically and reviewed by the maintainer. Once it's merged, your book appears in the gallery within a few minutes. The command saves the link to your pull request or request in the project. Run `/ghost-writer:gallery` again to update the entry later, for example with a new store link.
 
-## Add the badge to your site
-
-Once your book is in the gallery, its page has a **Written with Ghost Writer** badge ready to copy, in HTML and Markdown, linked to the Ghost Writer home page. Put it on your book website, your repository's README or your newsletter.
+## Add the badge
 
 ![Written with Ghost Writer](/badge/written-with-ghost-writer.svg)
 
-There is a light version and a [dark version](/badge/written-with-ghost-writer-dark.svg) for dark backgrounds.
+The **Written with Ghost Writer** badge links to the Ghost Writer home page. From Ghost Writer 1.9.2 you rarely need to add it by hand:
+
+- **Your repository's README.** After sending the entry, `/ghost-writer:gallery` offers to add the badge right under the README's title. It shows you the exact change first and applies it only if you say yes; it never commits or pushes it for you. No README and a public repository? It offers to write a short one.
+- **Your book website.** A site built with `/ghost-writer:site` already shows the badge in its footer. See [Build your book website](/guides/build-your-book-website/#the-badge-in-the-footer).
+- **Anywhere else** (store page, blog, newsletter): your book's page in the gallery has the badge ready to copy, in HTML and Markdown.
+
+Your answer is saved in the project, so updating the entry later doesn't ask again. There is a light version and a [dark version](/badge/written-with-ghost-writer-dark.svg) for dark backgrounds.
 
 ## Without the plugin
 
