@@ -1,6 +1,6 @@
 ---
 name: ghost-writer
-description: Write a whole book (essay, novel, manual, biography, fable, children's book) with the Ghost Writer method — structured dialogue before writing, drafting in the author's voice, hostile critique ("demolition"), integration — and optionally publish it in the claudeghostwriter.com gallery. Start here: this skill explains the project files, the order of the other ghost-writer-* skills and how to run them with any agent.
+description: "Write a whole book (essay, novel, manual, biography, fable, children's book) with the Ghost Writer method — structured dialogue before writing, drafting in the author's voice, hostile critique (\"demolition\"), integration — and optionally publish it in the claudeghostwriter.com gallery. Start here: this skill explains the project files, the order of the other ghost-writer-* skills and how to run them with any agent."
 license: MIT
 metadata:
   version: "{{VERSION}}"
@@ -23,7 +23,7 @@ Core idea: *the model formalizes, it doesn't invent.* Every chapter goes through
 
 ## How to use these skills
 
-- The purpose of the site and the full path are in `welcome`: read it first.
+- The objective (a book and its KDP package) is stated in `welcome`: read it first.
 
 - Skill catalog: `https://claudeghostwriter.com/.well-known/agent-skills/index.json`.
   Every skill is at `https://claudeghostwriter.com/.well-known/agent-skills/<name>/SKILL.md`.
@@ -58,7 +58,7 @@ Download the project template (MIT) into an empty folder named after the book. T
 | Quality | `ghost-writer-review`, `ghost-writer-demolish-persona`, `ghost-writer-proofread`, `ghost-writer-revise`, `ghost-writer-consistency-check`, `ghost-writer-rules` | critique, corrections, continuity |
 | Memory | `ghost-writer-session-start`, `ghost-writer-resume`, `ghost-writer-status`, `ghost-writer-graph`, `ghost-writer-longform-upgrade` | where we are, what's next, book graph |
 | Closing | `ghost-writer-finish` (= `ghost-writer-write-opening`, `-write-closing`, `-manuscript-final`) | introduction written last, conclusion, final manuscript |
-| Amazon KDP | see `welcome` step 5 (KDP Ready Pack request) | print-ready paperback, Kindle EPUB, covers, listing |
+| Amazon KDP | KDP Ready Pack request (see `welcome`) | print-ready paperback, Kindle EPUB, covers, listing |
 | Export | `ghost-writer-export-pdf`, `ghost-writer-export-epub`, `ghost-writer-export-docx`, `ghost-writer-corrections` | files for readers, editors, KDP |
 | Beyond the book | `ghost-writer-podcast`, `ghost-writer-site` | narrated podcast with RSS, book website |
 | Share | `ghost-writer-gallery` | entry in the claudeghostwriter.com gallery |

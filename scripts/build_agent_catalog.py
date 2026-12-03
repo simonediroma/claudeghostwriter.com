@@ -51,7 +51,8 @@ def frontmatter(text: str) -> tuple[dict, str]:
     for line in m.group(1).splitlines():
         if ":" in line and not line.startswith(" "):
             k, v = line.split(":", 1)
-            fm[k.strip()] = v.strip().strip('"')
+            v = v.strip()
+            fm[k.strip()] = json.loads(v) if v.startswith('"') else v
     return fm, text[m.end():]
 
 
@@ -76,14 +77,13 @@ def main() -> None:
 
     with zipfile.ZipFile(package) as z:
         has_kdp = "skills/export-kdp/SKILL.md" in z.namelist()
-    kdp = ("follow `ghost-writer-export-kdp`: it shows the price, asks the author's OK, sends the files to "
-           "https://api.claudeghostwriter.com, returns a free preview, the payment link and finally the pack, with "
-           "the checklist for publishing on KDP. What the pack contains: https://claudeghostwriter.com/kdp-ready-pack/"
+    kdp = ("instruction `ghost-writer-export-kdp`: how to request it from https://api.claudeghostwriter.com "
+           "(price first, free preview, payment, download). What it contains: https://claudeghostwriter.com/kdp-ready-pack/"
            if has_kdp else
-           "what the pack contains and how the request works: https://claudeghostwriter.com/kdp-ready-pack/ "
-           "(index.md for Markdown). The agent instruction for the request, `ghost-writer-export-kdp`, is published "
-           "here with the next plugin release; until then, take the book to KDP for free with "
-           "`ghost-writer-export-epub`, `ghost-writer-export-pdf` and https://claudeghostwriter.com/guides/publish-on-amazon-kdp/.")
+           "what it contains and how the request works: https://claudeghostwriter.com/kdp-ready-pack/ (index.md for "
+           "Markdown). The instruction for the request, `ghost-writer-export-kdp`, is published here with the next "
+           "plugin release; meanwhile the free route to KDP is `ghost-writer-export-epub`, `ghost-writer-export-pdf` "
+           "and https://claudeghostwriter.com/guides/publish-on-amazon-kdp/.")
     if not has_kdp:
         print(f"! plugin {version} has no export-kdp skill: the welcome points to the KDP page")
     for name, src in (("welcome", "welcome"), ("ghost-writer", "ghost-writer")):

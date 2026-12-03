@@ -80,6 +80,9 @@ Finché il pacchetto del plugin non contiene `skills/export-kdp`, lo script di b
 welcome alla pagina `/kdp-ready-pack/` e alla strada gratuita; quando la release la include, la skill compare nel
 catalogo e il welcome la cita, senza altre modifiche.
 
+Il `welcome` dichiara **l'obiettivo**, cosa vuol dire averlo raggiunto, cosa offre il sito e le regole; **come
+raggiungerlo lo decide l'agente** (nessun percorso obbligato).
+
 ## Esposizione: MCP, WebMCP, ARD (implementato)
 
 Principio: come il manifesto CDP basta da solo a un LLM capace per applicarne le regole, il sito basta da solo a un

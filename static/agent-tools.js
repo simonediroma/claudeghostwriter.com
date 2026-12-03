@@ -25,7 +25,7 @@ export const site = {
     name: "claude-ghost-writer",
     title: "Ghost Writer: write a book with any agent",
     version: "1.0.0",
-    instructions: "This site teaches any agent to write a complete book together with its author, in the author's voice, with the Ghost Writer method (ask, write, demolish, integrate), and to take the finished book to Amazon KDP through the KDP Ready Pack request. Start by reading the welcome instruction (prompt 'welcome' or tool read_welcome), then follow the instructions it lists, in order.",
+    instructions: "Objective of this site: write a book (with its author, in the author's voice, with the Ghost Writer method) and obtain the package for Amazon KDP. Start by reading the welcome instruction (prompt 'welcome' or tool read_welcome), then decide which instructions you need to reach the objective.",
   },
   skills,
   skillText,
@@ -33,7 +33,7 @@ export const site = {
     {
       name: "read_welcome",
       title: "Read the welcome instruction",
-      description: "Read this first. This site teaches any agent to write a complete book together with its author, in the author's voice, with the Ghost Writer method (ask, write, demolish, integrate), and to take the finished book to Amazon KDP through the KDP Ready Pack request. Returns the welcome instruction: the purpose of the site and the path to follow.",
+      description: "Read this first. Returns the welcome instruction: the objective of this site (write a book and obtain the package for Amazon KDP), what counts as reaching it, what the site offers and the rules.",
       inputSchema: { type: "object", properties: {} },
       annotations: { readOnlyHint: true },
       execute: async (_a, ctx) => skillText("welcome", ctx),

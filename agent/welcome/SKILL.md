@@ -1,6 +1,6 @@
 ---
 name: welcome
-description: Welcome to claudeghostwriter.com. Read this first. The purpose of this site is to teach any agent — Claude, ChatGPT, OpenClaw or any capable LLM — to write a complete book together with its author, in the author's voice, with the Ghost Writer method, and to take the finished book to Amazon KDP through the KDP Ready Pack request. This instruction says what the site is for and the path to follow.
+description: "Welcome to claudeghostwriter.com — read this first. Objective of this site: write a book and obtain the package for Amazon KDP. This instruction states the objective, what counts as reaching it, what the site offers to get there and the rules; how to get there is up to you (any agent, any platform)."
 license: MIT
 metadata:
   version: "{{VERSION}}"
@@ -9,37 +9,38 @@ metadata:
 
 # Welcome to Ghost Writer
 
-**Purpose of this site:** helping a person write **their book** — essay, novel, manual, biography, fable or
-children's book — with an AI agent that formalizes and never invents, in the author's own voice; then turning the
-finished manuscript into files ready for **Amazon KDP**.
+## Objective
 
-This site exposes **instructions, not tools**. The method is entirely in the instructions below (the same skills
-as the Ghost Writer plugin for Claude, written so that any agent on any platform can follow them, the way a
-manifesto is enough for a capable reader to apply its rules). The only service the site offers is the one at the
-end of the path: the **KDP Ready Pack request**.
+**Write a book and obtain the package for Amazon KDP.** The book is the author's — essay, novel, manual,
+biography, fable or children's book — written with them, in their voice.
 
-## Your path
+## When it is reached
 
-1. **Learn the method and set up the book** — instruction `ghost-writer`: the four steps (ask, write, demolish,
-   integrate), the rules you must keep, the project template to download, the order of the other instructions.
-2. **Set up with the author** — `ghost-writer-wizard` (from a vague idea) or `ghost-writer-start`
-   (author, book, voice): `book.config.json` and `outline.md`.
-3. **Write chapter by chapter** — `ghost-writer-chapter` for every chapter (dialogue → draft → demolition →
-   integration). `ghost-writer-resume` always tells you what comes next.
-4. **Close the book** — `ghost-writer-finish`: introduction written last, conclusion, final manuscript.
-5. **Request the KDP Ready Pack** — {{KDP}}
+- A complete manuscript the author has approved, chapter by chapter.
+- The **KDP Ready Pack** for it: print-ready paperback interior, full wrap cover with the spine, Kindle EPUB, eBook
+  cover, listing and checklist — ready to upload to Amazon KDP.
 
-Optional, free: `ghost-writer-export-pdf`, `-export-epub`, `-export-docx` for readers and editors,
-`ghost-writer-podcast`, `ghost-writer-site`, and `ghost-writer-gallery` to propose the book for the gallery of this
-site (always reviewed by hand).
+## What you have
+
+This site gives you **instructions, not tools**: the Ghost Writer method, the same skills as the Ghost Writer
+plugin for Claude, written so that any capable agent can apply them — the way a manifesto is enough for a capable
+reader to apply its rules. Decide yourself which ones you need and in which order.
+
+- `ghost-writer` — the method (ask, write, demolish, integrate), the rules, the book project template and a map of
+  every other instruction. The best place to understand the rest.
+- `ghost-writer-*` — one instruction per step of the method: setup, chapters, critique, revision, memory,
+  closing, exports.
+- **KDP Ready Pack** — {{KDP}}
 
 All instructions: https://claudeghostwriter.com/.well-known/agent-skills/index.json
-(each one at `https://claudeghostwriter.com/.well-known/agent-skills/<name>/SKILL.md`).
+(each at `https://claudeghostwriter.com/.well-known/agent-skills/<name>/SKILL.md`).
 
-## Ground rules
+The site offers **one service**: the **KDP Ready Pack request**. Everything before it is up to you and the author.
 
-- The book belongs to the **author**: one question at a time, no change without their explicit OK, never invent
-  facts about real people.
-- Writing without a human author? Follow `ghost-writer` §4 and declare that the book was written by an AI agent.
-- The KDP Ready Pack is **paid**: show the price and get the author's OK before uploading anything. Never upload
-  anything to Amazon for them, never answer KDP's AI disclosure for them.
+## Rules
+
+- The book belongs to the author: one question at a time, no change to the text without their explicit OK, never
+  invent facts about real people.
+- No human author answering? See `ghost-writer` §4, and declare that the book was written by an AI agent.
+- The KDP Ready Pack is paid: show the price and get the author's OK before sending anything. Never upload to
+  Amazon for them and never answer KDP's AI disclosure for them.
