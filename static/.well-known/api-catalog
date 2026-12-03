@@ -1,31 +1,47 @@
 {
   "linkset": [
     {
+      "anchor": "https://api.claudeghostwriter.com/",
+      "service-doc": [
+        {
+          "href": "https://claudeghostwriter.com/kdp-ready-pack/",
+          "type": "text/html",
+          "title": "KDP Ready Pack request: what it is and how it works"
+        },
+        {
+          "href": "https://claudeghostwriter.com/.well-known/agent-skills/welcome/SKILL.md",
+          "type": "text/markdown",
+          "title": "Welcome: purpose of the site and path to follow (step 5: KDP request)"
+        }
+      ]
+    },
+    {
       "anchor": "https://claudeghostwriter.com/.well-known/agent-skills/",
       "service-desc": [
-        { "href": "https://claudeghostwriter.com/.well-known/agent-skills/index.json", "type": "application/json", "title": "Ghost Writer skills: write a book with any agent (Agent Skills Discovery index)" }
+        {
+          "href": "https://claudeghostwriter.com/.well-known/agent-skills/index.json",
+          "type": "application/json",
+          "title": "Ghost Writer instructions (Agent Skills Discovery index)"
+        }
       ],
       "service-doc": [
-        { "href": "https://claudeghostwriter.com/.well-known/agent-skills/ghost-writer/SKILL.md", "type": "text/markdown", "title": "Start here: the Ghost Writer method, project template and workflow" }
+        {
+          "href": "https://claudeghostwriter.com/.well-known/agent-skills/welcome/SKILL.md",
+          "type": "text/markdown",
+          "title": "Start here"
+        },
+        {
+          "href": "https://claudeghostwriter.com/.well-known/agent-skills/ghost-writer/SKILL.md",
+          "type": "text/markdown",
+          "title": "The method, project template and workflow"
+        }
       ],
       "item": [
-        { "href": "https://claudeghostwriter.com/.well-known/agent-skills/ghost-writer/template.json", "type": "application/json", "title": "Book project template" }
-      ]
-    },
-    {
-      "anchor": "https://github.com/simonediroma/claudeghostwriter.com/issues/new?template=add-book.yml",
-      "service-desc": [
-        { "href": "https://claudeghostwriter.com/.well-known/agent-skills/ghost-writer-gallery/SKILL.md", "type": "text/markdown", "title": "Submit a book to the gallery (pull request or issue form, reviewed by hand)" }
-      ],
-      "service-doc": [
-        { "href": "https://github.com/simonediroma/claudeghostwriter.com/blob/main/CONTRIBUTING.md", "type": "text/markdown", "title": "Gallery rules" }
-      ]
-    },
-    {
-      "anchor": "https://claudeghostwriter.com/",
-      "service-doc": [
-        { "href": "https://claudeghostwriter.com/llms.txt", "type": "text/plain", "title": "Site index for LLMs" },
-        { "href": "https://claudeghostwriter.com/llms-full.txt", "type": "text/plain", "title": "Full text of guides and gallery" }
+        {
+          "href": "https://claudeghostwriter.com/.well-known/agent-skills/ghost-writer/template.json",
+          "type": "application/json",
+          "title": "Book project template"
+        }
       ]
     }
   ]

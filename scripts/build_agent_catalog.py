@@ -4,6 +4,7 @@ Build the agent catalog from the plugin package (static/downloads/ghost-writer-<
 
 Writes into static/.well-known/ (git-ignored, rebuilt by CI before `hugo`):
   agent-skills/index.json                      Agent Skills Discovery index (RFC v0.2.0)
+  agent-skills/welcome/SKILL.md                welcome: purpose of the site and path (from agent/welcome/SKILL.md)
   agent-skills/ghost-writer/SKILL.md           entry skill (from agent/ghost-writer/SKILL.md)
   agent-skills/ghost-writer/template.json      project template manifest
   agent-skills/ghost-writer/template/...       project template files (book.config.json, presets/, ...)
@@ -30,7 +31,8 @@ TEMPLATE = re.compile(r"^(book\.config\.json|outline\.md|book-memory\.md|style-r
                       r"demolition-history\.md|voice-sample\.md|(presets|personas|memory|sessions|chapters)/[^/]+\.(md|json))$")
 
 PREAMBLE = """> **Ghost Writer skill `{name}`** (v{version}, MIT). Part of the Ghost Writer method for writing books with
-> any agent. Read the entry skill first: {base}/.well-known/agent-skills/ghost-writer/SKILL.md (project
+> any agent. Start from the welcome ({base}/.well-known/agent-skills/welcome/SKILL.md) and the method:
+> {base}/.well-known/agent-skills/ghost-writer/SKILL.md (project
 > template, workflow, how to translate Claude Code conventions). `/ghost-writer:<x>` below means skill
 > `ghost-writer-<x>` at {base}/.well-known/agent-skills/ghost-writer-<x>/SKILL.md.
 
@@ -72,8 +74,21 @@ def main() -> None:
         skills.append({"name": name, "type": "skill-md", "description": description,
                        "url": f"/.well-known/agent-skills/{name}/SKILL.md", "digest": sha(data)})
 
-    entry = (ROOT / "agent" / "ghost-writer" / "SKILL.md").read_text(encoding="utf-8").replace("{{VERSION}}", version)
-    add("ghost-writer", frontmatter(entry)[0]["description"], entry.encode())
+    with zipfile.ZipFile(package) as z:
+        has_kdp = "skills/export-kdp/SKILL.md" in z.namelist()
+    kdp = ("follow `ghost-writer-export-kdp`: it shows the price, asks the author's OK, sends the files to "
+           "https://api.claudeghostwriter.com, returns a free preview, the payment link and finally the pack, with "
+           "the checklist for publishing on KDP. What the pack contains: https://claudeghostwriter.com/kdp-ready-pack/"
+           if has_kdp else
+           "what the pack contains and how the request works: https://claudeghostwriter.com/kdp-ready-pack/ "
+           "(index.md for Markdown). The agent instruction for the request, `ghost-writer-export-kdp`, is published "
+           "here with the next plugin release; until then, take the book to KDP for free with "
+           "`ghost-writer-export-epub`, `ghost-writer-export-pdf` and https://claudeghostwriter.com/guides/publish-on-amazon-kdp/.")
+    if not has_kdp:
+        print(f"! plugin {version} has no export-kdp skill: the welcome points to the KDP page")
+    for name, src in (("welcome", "welcome"), ("ghost-writer", "ghost-writer")):
+        text = (ROOT / "agent" / src / "SKILL.md").read_text(encoding="utf-8").replace("{{VERSION}}", version).replace("{{KDP}}", kdp)
+        add(name, frontmatter(text)[0]["description"], text.encode())
 
     template = []
     with zipfile.ZipFile(package) as z:
@@ -102,7 +117,7 @@ def main() -> None:
                        "folder named after the book, then run the ghost-writer-wizard or ghost-writer-start skill.",
         "files": template}, indent=2) + "\n", encoding="utf-8")
 
-    skills.sort(key=lambda s: (s["name"] != "ghost-writer", s["name"]))
+    skills.sort(key=lambda s: ({"welcome": 0, "ghost-writer": 1}.get(s["name"], 2), s["name"]))
     (OUT / "index.json").write_text(json.dumps({"$schema": SCHEMA, "skills": skills}, indent=2, ensure_ascii=False)
                                     + "\n", encoding="utf-8")
     print(f"✓ agent catalog: {len(skills)} skills, {len(template)} template files (plugin {version})")

@@ -5,7 +5,7 @@
     "title": "Ghost Writer — write a book with any agent",
     "version": "1.0.0"
   },
-  "description": "The Ghost Writer method for writing a whole book with an LLM in the author's voice (ask, write, demolish, integrate), as skills any agent can follow: exposed as MCP prompts, resources and tools, with the book project template and the site's guides.",
+  "description": "Instructions (not tools) for writing a complete book with its author in the author's voice using the Ghost Writer method, and for requesting the KDP Ready Pack. Exposed as MCP prompts and resources (welcome first), plus tools that return the instructions.",
   "websiteUrl": "https://claudeghostwriter.com/",
   "url": "https://claudeghostwriter.com/mcp",
   "transport": {
@@ -20,6 +20,10 @@
   "authentication": {
     "required": false
   },
-  "tools": ["list_skills", "get_skill", "get_project_template", "search_site", "get_page"],
-  "documentation": "https://claudeghostwriter.com/.well-known/agent-skills/ghost-writer/SKILL.md"
+  "tools": [
+    "read_welcome",
+    "list_instructions",
+    "read_instruction"
+  ],
+  "documentation": "https://claudeghostwriter.com/.well-known/agent-skills/welcome/SKILL.md"
 }

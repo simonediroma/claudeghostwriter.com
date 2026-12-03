@@ -19,7 +19,7 @@
     },
     {
       "identifier": "urn:air:claudeghostwriter.com:skills:ghost-writer",
-      "displayName": "Ghost Writer skills (Agent Skills)",
+      "displayName": "Ghost Writer instructions (Agent Skills), start from 'welcome'",
       "type": "application/agent-skills-index+json",
       "url": "https://claudeghostwriter.com/.well-known/agent-skills/index.json",
       "representativeQueries": [
@@ -27,6 +27,17 @@
         "constructive demolition protocol for a manuscript",
         "export a manuscript to EPUB, PDF or DOCX",
         "prepare a book for Amazon KDP"
+      ]
+    },
+    {
+      "identifier": "urn:air:claudeghostwriter.com:service:kdp-ready-pack",
+      "displayName": "KDP Ready Pack request",
+      "type": "text/html",
+      "url": "https://claudeghostwriter.com/kdp-ready-pack/",
+      "representativeQueries": [
+        "prepare my finished book for Amazon KDP",
+        "print-ready paperback cover with spine for KDP",
+        "Kindle EPUB and KDP listing for my book"
       ]
     }
   ]
