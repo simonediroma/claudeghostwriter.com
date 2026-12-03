@@ -1,3 +1,5 @@
+- q: Is Ghost Writer an AI ghostwriter?
+  a: Yes, but one that doesn't write in your place. A ghostwriter turns an author's ideas into a book in the author's voice. Ghost Writer (also spelled ghostwriter or ghost-writer) does that with Claude, as an agent in Claude Code. The ideas stay yours; Claude asks, drafts and critiques.
 - q: Is Ghost Writer free?
   a: Yes. The plugin is free and open source (MIT license). You only need your own Claude account.
 - q: What do I need to use it?

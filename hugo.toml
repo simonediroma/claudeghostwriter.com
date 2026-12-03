@@ -38,8 +38,8 @@ disableKinds = ["RSS"]
   genre = "genres"
 
 [params]
-  homeTitle = "Ghost Writer · Write a book with Claude, in your own voice"
-  description = "A Claude Code plugin to write books with Claude — in your own voice. Dialogue, drafting, hostile critique, integration. Free and open source."
+  homeTitle = "Ghost Writer · The AI ghostwriter for Claude. Write a book in your voice"
+  description = "Ghost Writer is a free AI ghostwriter for Claude: an open-source plugin that asks before it writes, drafts your book in your voice and critiques every draft."
   repo = "https://github.com/simonediroma/claude-ghost-writer"
   siteRepo = "https://github.com/simonediroma/claudeghostwriter.com"
   marketplaceRepo = "simonediroma/claude-ghost-writer"

@@ -4,7 +4,7 @@
   {{- $graph = $graph | append (dict "@type" "WebSite" "name" "Ghost Writer" "url" site.Home.Permalink) }}
 {{- end }}
 {{- if or .IsHome (eq .Type "install") }}
-  {{- $app := dict "@type" "SoftwareApplication" "name" "Ghost Writer" "alternateName" "Claude Ghost Writer"
+  {{- $app := dict "@type" "SoftwareApplication" "name" "Ghost Writer" "alternateName" (slice "Ghostwriter" "Ghost-Writer" "AI Ghostwriter" "Claude Ghost Writer")
       "description" site.Params.description "url" site.Home.Permalink "applicationCategory" "BusinessApplication"
       "applicationSubCategory" "Claude plugin" "operatingSystem" "Windows, macOS, Linux"
       "offers" (dict "@type" "Offer" "price" "0" "priceCurrency" "USD")
