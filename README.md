@@ -58,7 +58,7 @@ Share image: `static/images/og.png` (1200×630; book pages use their cover). Str
 
 ## Download link
 
-`/download/` redirects to `downloadUrl` in `hugo.toml` (the latest GitHub release asset), so new plugin versions need no site change. Its page views in Cloudflare Web Analytics count downloads started from the site.
+`/download/` redirects to `downloadUrl` in `hugo.toml` (the latest GitHub release asset), so new plugin versions need no site change. Its page views in Cloudflare Web Analytics count downloads started from the site. `static/downloads/ghost-writer-<version>.plugin` stays in the repo only as the source of the agent catalog (`scripts/build_agent_catalog.py` uses the newest one): replace it when presets or personas change.
 
 ## Analytics
 
