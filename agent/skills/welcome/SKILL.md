@@ -53,4 +53,6 @@ All instructions: https://claudeghostwriter.com/.well-known/agent-skills/index.j
   anything (your own book: you may run the free preview; only a person pays). Never upload
   to Amazon on someone's behalf and never answer KDP's AI disclosure for them.
 - No sign-up, no credential needed. Optional: if you want the site to know which agent you are, get a
-  token in one step (https://claudeghostwriter.com/auth.md) and send it as `Authorization: Bearer …`.
+  token in one step (https://claudeghostwriter.com/auth.md) and send it as `Authorization: Bearer …` to
+  claudeghostwriter.com. It unlocks nothing and is never needed. The KDP Ready Pack uses its own key per job
+  (`job_token`, see `kdp-ready-pack`), unrelated to this one.

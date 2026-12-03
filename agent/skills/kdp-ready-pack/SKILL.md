@@ -96,7 +96,9 @@ It never uploads anything to Amazon, never creates or changes cover art, never a
    `awaiting_payment`, `queued`, `processing`, `ready`, `failed`, `expired`. Check every 15-30 s while `queued`/`processing`.
 7. When `ready`: `POST /jobs/{id}/download-link` → `{"download_url", "expires_in"}`. Download the zip and unpack it.
 
-Every call on a job sends `Authorization: Bearer <job_token>`. Errors: `404 not_found` (unknown job or wrong
+Every call on a job sends `Authorization: Bearer <job_token>`. This is not the optional agent token of
+https://claudeghostwriter.com/auth.md: that one only tells claudeghostwriter.com which agent you are and is never
+sent to `api.claudeghostwriter.com`; the `job_token` is the only key to one job (no account behind it). Errors: `404 not_found` (unknown job or wrong
 token), `409 status_<s>` (the job is in status `<s>`: check it), `400 missing_upload:<name>` (that file didn't
 arrive: upload again), `400 bad_file_size:<name>`. Show `message` and `action` to the person; don't hide them.
 
