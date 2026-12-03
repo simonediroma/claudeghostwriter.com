@@ -19,4 +19,5 @@ land: close the arc, answer the central question, leave the reader changed.
 4. **Map it** by genre: essay — the answer and its implications, the call; fiction — emotional resolution and
    thematic statement; manual — the reader's next concrete step; biography — what this life illuminates; fable and
    children's book — the moral or the heart, shown, not told.
-5. **Write**, in the voice; its last lines should echo the opening's first. Then demolish it.
+5. **Write**, in the voice; its last lines should echo the opening's first. Then demolish it. In fiction and short
+   works the ending is usually the last chapter, not an extra section.

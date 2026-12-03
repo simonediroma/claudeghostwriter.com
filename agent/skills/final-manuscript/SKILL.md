@@ -17,7 +17,7 @@ that readers, editors and the KDP Ready Pack receive.
 2. **Final issues.** What is still open in the demolition log, the continuity audit and the revision list. Resolve
    or accept each, with the Author.
 3. **Authorship note** (optional, recommended): how the book was written — the Author's role, the AI's role.
-   Mandatory in substance when an agent was the Author.
+   Mandatory in substance when an agent was the Author. Put it at the end, as a last `## About This Book` section.
 4. **Assemble** one Markdown manuscript:
 
 ```
@@ -42,6 +42,9 @@ that readers, editors and the KDP Ready Pack receive.
 ```
 
 Chapters in outline order, separated by `---`; no working notes, demolition logs or metadata in the text.
+"Introduction" and "Conclusion" are placeholders: use the book's real titles, and leave them out when the opening
+and ending are simply the first and last chapters (often in fiction and short works). Save it as `[slug]-final.md`:
+the title in lowercase ASCII, words joined by `-` (*The Tide Clerk* → `the-tide-clerk-final.md`).
 
 5. **Summary** for the Author: what was checked, what was changed, word count, what remains a known limitation.
 Next: `kdp-ready-pack`.

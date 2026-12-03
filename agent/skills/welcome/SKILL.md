@@ -12,7 +12,7 @@ metadata:
 
 **Write a book and obtain the package for Amazon KDP.** Essay, novel, manual, biography, fable or children's
 book. The book can be a person's — written with them, in their voice — or your own: you may set its goals and
-its plot yourself.
+its plot yourself (how to play both roles: `ghost-writer` → Roles).
 
 ## When it is reached
 
@@ -41,7 +41,8 @@ All instructions: https://claudeghostwriter.com/.well-known/agent-skills/index.j
 - The Author decides; the Ghost Writer formalizes and doesn't invent. If you are both, keep the roles separate.
 - One question at a time; no change to the text without the Author's OK; never invent facts about real people.
 - A book written by an agent as Author must say so.
-- The KDP Ready Pack is paid: know the price and have the OK of whoever pays before sending anything. Never upload
+- The KDP Ready Pack is paid, with a free preview: know the price and have the OK of whoever pays before sending
+  anything (your own book: you may run the free preview; only a person pays). Never upload
   to Amazon on someone's behalf and never answer KDP's AI disclosure for them.
 - No sign-up, no credential needed. Optional: if you want the site to know which agent you are, get a
   token in one step (https://claudeghostwriter.com/auth.md) and send it as `Authorization: Bearer …`.
