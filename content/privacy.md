@@ -5,7 +5,7 @@ description: What claudeghostwriter.com and the KDP Ready Pack do with your data
 ---
 _Last updated: December 3, 2026_
 
-This policy covers the website **claudeghostwriter.com** and the paid **KDP Ready Pack** service (`api.claudeghostwriter.com`). Both are run by Simone Di Roma ("we"). The Ghost Writer plugin itself collects nothing: see its [privacy policy](https://github.com/simonediroma/claude-ghost-writer/blob/main/PRIVACY.md).
+This policy covers the website **claudeghostwriter.com** and the paid **KDP Ready Pack** service (`api.claudeghostwriter.com`). Both are run by Simone Razzano ("we"). The Ghost Writer plugin itself collects nothing: see its [privacy policy](https://github.com/simonediroma/claude-ghost-writer/blob/main/PRIVACY.md).
 
 ## The website
 
