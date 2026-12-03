@@ -74,7 +74,7 @@ Save it as manuscript/[title]-kdp-paperback.pdf.
 
 **Fonts must be embedded.** KDP rejects PDFs with non-embedded fonts, and the base PDF fonts (Times, Helvetica) are not embedded. Use a free TTF font such as EB Garamond, Crimson Pro or Libre Baskerville. Watch out for ReportLab: unless told otherwise it quietly adds an unembedded Helvetica to every page, even if you never use it — that's what the last two lines of the prompt are for.
 
-**4. Note the final page count.** You need it for the cover. A paperback must have at least 24 pages.
+**4. Note the final page count.** You need it for the cover. A paperback must have at least 24 pages and at most 828 on white paper (776 on cream) for trim sizes up to 7 × 10 in; large square and letter sizes allow fewer (8.5 × 8.5 and 8.5 × 11 in: 590 white, 550 cream).
 
 > **Prefer a visual tool?** You can also upload the DOCX to [Kindle Create](https://www.amazon.com/Kindle-Create/b?node=18292298011) (free, by Amazon) or a paid layout tool like Vellum or Atticus. Note that `/ghost-writer:export-docx` produces a double-spaced *submission* manuscript, not a print layout: reformat it before printing.
 
@@ -84,8 +84,9 @@ Covers sell books, and this is the step most worth paying a designer for. You ne
 
 **eBook cover** — a single front image:
 
-- JPG or TIFF, RGB;
-- ideal size **2560 × 1600 px** (height × width, ratio 1.6:1);
+- JPG (preferred), PNG or TIFF, RGB;
+- ideal size **2560 × 1600 px** (height × width, ratio 1.6:1), at least 300 DPI; KDP doesn't show covers smaller
+  than 500 px on the longest side;
 - the title must be readable at thumbnail size.
 
 **Paperback cover** — one PDF with back, spine and front together:
@@ -177,9 +178,9 @@ With Ghost Writer, it depends on how you worked. If Claude drafted the chapters 
 
 | Format | Royalty | Conditions |
 |---|---|---|
-| eBook | 70% | price between $2.99 and $9.99, minus a small delivery fee per MB |
+| eBook | 70% | price between $2.99 and $12.99 on Amazon.com, minus a delivery fee ($0.15 per MB in the US) |
 | eBook | 35% | any other price |
-| Paperback | 60% / 50% of list price, minus printing cost | 50% below about $9.99 |
+| Paperback | 60% / 50% of list price, minus printing cost | 60% from $9.99, 50% below |
 
 KDP shows the printing cost and your royalty for each marketplace as you type the price.
 
@@ -208,4 +209,4 @@ KDP shows the printing cost and your royalty for each marketplace as you type th
 | epubcheck reports errors | Paste them to Claude: it fixes `export_epub.py` and re-exports |
 | Book "in review" for more than 72 hours | Usually rights or content checks: reply quickly to any KDP email |
 | Book blocked for "rights" | Prove you own the content, or remove quotes and images you don't have permission for |
-| Royalty only 35% | Price is outside $2.99–$9.99, or the marketplace isn't eligible for 70% |
+| Royalty only 35% | Price is outside $2.99–$12.99, or the marketplace isn't eligible for 70% |
