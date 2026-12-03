@@ -13,9 +13,10 @@
   {{- with site.Params.downloadUrl }}{{ $app = merge $app (dict "downloadUrl" .) }}{{ end }}
   {{- $graph = $graph | append $app }}
 {{- end }}
-{{- if .IsHome }}
+{{- $faq := cond .IsHome site.Data.faq .Params.faq }}
+{{- with $faq }}
   {{- $qs := slice }}
-  {{- range site.Data.faq }}{{ $qs = $qs | append (dict "@type" "Question" "name" .q "acceptedAnswer" (dict "@type" "Answer" "text" (.a | markdownify | plainify))) }}{{ end }}
+  {{- range . }}{{ $qs = $qs | append (dict "@type" "Question" "name" .q "acceptedAnswer" (dict "@type" "Answer" "text" (.a | markdownify | plainify))) }}{{ end }}
   {{- $graph = $graph | append (dict "@type" "FAQPage" "mainEntity" $qs) }}
 {{- end }}
 {{- if and .IsPage (eq .Section "books") }}

@@ -48,6 +48,10 @@ Fill in `title`, `description`, `weight` (order) and an optional `level` label, 
 
 Set `installUrl` in `hugo.toml → [params]` to the plugin page on claude.ai: the main buttons point there. Empty = they point to the install section with the `/plugin` commands.
 
+## Write-a-book landing
+
+`/write-a-book-with-ai/` (`content/write-a-book-with-ai.md`, layout `layouts/landing/single.html`): steps, genre cards, "why" cards and FAQ all live in the page's front matter. Genre cards link to a gallery book via `book: <folder>`.
+
 ## SEO
 
 Share image: `static/images/og.png` (1200×630; book pages use their cover). Structured data (JSON-LD) is in `layouts/partials/jsonld.html`: SoftwareApplication, FAQ, Book, Article. `robots.txt` points to the sitemap; `/download/` is excluded from it.

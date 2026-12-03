@@ -178,3 +178,9 @@ body>nav ul a.cta:hover{background:var(--accent);opacity:.9}
 .badge-snippets{margin-top:24px;border-top:1px solid var(--line);padding-top:16px}
 .badge-snippets summary{cursor:pointer;font-weight:600;color:var(--accent)}
 .badge-snippets b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px}
+
+/* write-a-book landing */
+.genre{display:flex;flex-direction:column;scroll-margin-top:72px}
+.genre blockquote{margin:0 0 12px;padding:2px 0 2px 14px;border-left:3px solid var(--accent);font:italic 17px/1.45 var(--serif)}
+.steps.five{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}

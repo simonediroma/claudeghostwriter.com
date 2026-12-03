@@ -1,0 +1,84 @@
+{{ define "main" }}
+{{- $presets := dict }}{{ range site.Data.presets }}{{ $presets = merge $presets (dict .name .) }}{{ end }}
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="eyebrow">{{ .Params.eyebrow }}</div>
+    <h1>{{ .Params.headline | safeHTML }}</h1>
+    <p class="lead">{{ .Params.lead }}</p>
+    <div class="actions">
+      <a class="btn primary" href="{{ "install/" | relURL }}">Start free with Ghost Writer</a>
+      <a class="btn ghost" href="#genres">Pick your genre</a>
+    </div>
+  </div>
+</header>
+
+<section id="steps">
+  <div class="wrap">
+    <div class="eyebrow">How it works</div>
+    <h2>From first idea to finished book.</h2>
+    <div class="steps five">
+      {{- range .Params.steps }}
+      <div class="step"><h3>{{ .title }}</h3><p>{{ .text | markdownify }}</p></div>
+      {{- end }}
+    </div>
+  </div>
+</section>
+
+<section id="genres">
+  <div class="wrap">
+    <div class="eyebrow">Whatever you're writing</div>
+    <h2>Questions and critique that fit your book.</h2>
+    <p class="muted" style="max-width:62ch">Six genre presets change what Claude asks you and what it attacks in every draft.</p>
+    <div class="grid" style="margin-top:28px">
+      {{- range .Params.genres }}
+      {{- $p := index $presets .preset }}
+      <div class="card genre" id="{{ .id }}">
+        <h3>{{ .name }}</h3>
+        <p>{{ .text }}</p>
+        <blockquote>“{{ .asks }}”</blockquote>
+        {{- with $p }}<p class="muted" style="font-size:14px"><b>Critique focus:</b> {{ .focus }}</p>{{ end }}
+        {{- with .book }}{{ with site.GetPage (printf "/books/%s" .) }}
+        <p style="font-size:15px;margin-top:auto">Example: <a href="{{ .RelPermalink }}">{{ .Title }}</a></p>
+        {{- end }}{{ end }}
+      </div>
+      {{- end }}
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <div class="eyebrow">Why not just ask a chatbot?</div>
+    <h2>An AI ghostwriter that doesn't replace you.</h2>
+    <div class="grid two" style="margin-top:28px">
+      {{- range .Params.why }}
+      <div class="card"><h3>{{ .title }}</h3><p>{{ .text | markdownify }}</p></div>
+      {{- end }}
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="eyebrow">FAQ</div>
+    <h2>Writing a book with AI.</h2>
+    <div class="faq">
+      {{- range .Params.faq }}
+      <details><summary>{{ .q }}</summary><p>{{ .a | markdownify }}</p></details>
+      {{- end }}
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <div class="eyebrow">Start</div>
+    <h2>Your book, in your voice.</h2>
+    <p class="muted" style="max-width:60ch">Ghost Writer is free and open source. Install it, then type <code>/ghost-writer:wizard</code> and describe your idea.</p>
+    <div class="actions">
+      <a class="btn primary" href="{{ "install/" | relURL }}">Install the plugin</a>
+      <a class="btn ghost" href="{{ "books/" | relURL }}">See books written with it</a>
+    </div>
+  </div>
+</section>
+{{ end }}
