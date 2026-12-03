@@ -41,7 +41,7 @@ We send **no newsletters or marketing emails**. We will never use your email for
 | Your uploaded book files and the free preview (images and report) | Deleted automatically **7 days after upload**, paid or not. If you pay later, Claude asks you to upload them again, at no extra cost. |
 | Your finished pack | **12 months** after it is built, then deleted automatically. We email you before that. |
 | Download links | Each click gives a fresh link valid for 24 hours. |
-| The order record (request id, options and listing, file names, status, payment reference, email) | Anonymized automatically **13 months after the pack is ready** (30 days after the pack is deleted), so download links, recovery and support keep working until then. Requests never paid: anonymized 30 days after they expire. We keep only anonymous figures for statistics. |
+| The order record (request id, options and listing, file names, status, payment reference, email) | Kept with no fixed end date, so we can deliver and re-send your packs and help you with support. Ask for deletion at any time at [support@claudeghostwriter.com](mailto:support@claudeghostwriter.com) and we delete it. |
 | Payment and tax records | Kept by Stripe, as merchant of record, under its own policy. |
 | Abuse-limit counters | For recovery requests, new requests and free previews we count requests per email or IP address, only to limit abuse. The counters are deleted within a day. |
 
