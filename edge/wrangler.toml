@@ -3,11 +3,8 @@ main = "worker.js"
 compatibility_date = "2026-06-01"
 workers_dev = false
 
-# Attivo solo con il proxy Cloudflare (nuvola arancione) sui record del dominio.
-routes = [
-  { pattern = "claudeghostwriter.com/*", zone_name = "claudeghostwriter.com" },
-  { pattern = "www.claudeghostwriter.com/*", zone_name = "claudeghostwriter.com" },
-]
+# Route (dominio/* e www.dominio/*) configurate a mano nella dashboard Cloudflare: il deploy carica solo lo script
+# e non le tocca, così il token di CI serve solo con "Workers Scripts: Edit".
 
 # Secret OAUTH_JWK (facoltativo, abilita l'identificazione OAuth/auth.md): chiave privata EC P-256 in JWK.
 #   node edge/genkey.mjs | npx wrangler secret put OAUTH_JWK
