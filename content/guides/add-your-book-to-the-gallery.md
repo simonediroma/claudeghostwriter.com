@@ -63,4 +63,4 @@ Your answer is saved in the project, so updating the entry later doesn't ask aga
 
 ## Without the plugin
 
-You can also add a book by hand: open the [Add my book form]({{< param "siteRepo" >}}/issues/new?template=add-book.yml), or follow the [contributing guide]({{< param "siteRepo" >}}/blob/main/CONTRIBUTING.md) to open a pull request yourself.
+No plugin, no GitHub account? Use the [web form](/add-your-book/): it takes a few minutes and sends the same entry. If you have a GitHub account you can also use the [Add my book form]({{< param "siteRepo" >}}/issues/new?template=add-book.yml), or follow the [contributing guide]({{< param "siteRepo" >}}/blob/main/CONTRIBUTING.md) to open a pull request yourself.

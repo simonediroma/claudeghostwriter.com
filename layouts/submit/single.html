@@ -1,0 +1,85 @@
+{{ define "main" }}
+{{- $genres := slice "essay" "fiction" "manual" "biography" "fable" "childrens-book" }}
+{{- $labels := dict "essay" "Essay" "fiction" "Fiction" "manual" "Manual / how-to" "biography" "Biography / memoir" "fable" "Fable" "childrens-book" "Children's book" }}
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="eyebrow">{{ .Params.eyebrow }}</div>
+    <h1>{{ .Params.headline | safeHTML }}</h1>
+    <p class="lead">{{ .Params.lead }}</p>
+    <div class="actions">
+      <a class="btn primary" href="#form">Fill in the form</a>
+      <a class="btn ghost" href="{{ "books/" | relURL }}">See the gallery</a>
+    </div>
+  </div>
+</header>
+
+<section id="form">
+  <div class="wrap">
+    <div class="eyebrow">Your book</div>
+    <h2>Tell us about it.</h2>
+    <p class="muted">Fields marked * are required. Everything you write here is public once the book is reviewed.</p>
+    <form id="book-form" class="form" novalidate data-turnstile="{{ site.Params.turnstileSiteKey }}"
+      toolname="submit_book_to_gallery"
+      tooldescription="Submit a book written (fully or in part) with Ghost Writer to the free gallery of claudeghostwriter.com, on behalf of its author. Fill in only what the author gave you; tick the two confirmations only after the author explicitly agreed. The submission becomes a public GitHub issue reviewed by hand; the response has a status link.">
+      <label>Title *<input name="title" required maxlength="200" autocomplete="off" toolparamdescription="Book title"></label>
+      <label>Author *<input name="author" required maxlength="200" autocomplete="name" toolparamdescription="Author name as it should appear (a pen name is fine)"></label>
+
+      <fieldset class="full">
+        <legend>Genre * <span class="muted small">(one or more)</span></legend>
+        <div class="chips">
+          {{- range $genres }}
+          <label class="chip"><input type="checkbox" name="genres" value="{{ . }}"> {{ index $labels . }}</label>
+          {{- end }}
+        </div>
+      </fieldset>
+
+      <label>Language<input name="language" maxlength="5" placeholder="en" toolparamdescription="Two-letter language code of the book, e.g. en, it, es"></label>
+      <label>Year<input name="year" inputmode="numeric" maxlength="4" placeholder="2026" toolparamdescription="Publication year, 4 digits"></label>
+
+      <label class="full">Short description * <span class="muted small" data-count="description">0/300</span>
+        <textarea name="description" required maxlength="300" rows="3" placeholder="One or two sentences: shown on the gallery card." toolparamdescription="One or two sentences, max 300 characters, shown on the gallery card"></textarea></label>
+
+      <fieldset class="full">
+        <legend>Links <span class="muted small">(where to buy, read or listen to it: at least one, or an excerpt below)</span></legend>
+        {{- range $i, $ph := slice "Buy on Amazon" "Read online" "Listen to the podcast" }}
+        <div class="link-row">
+          <input name="link_label" maxlength="60" placeholder="{{ $ph }}" aria-label="Link {{ add $i 1 }}: label">
+          <input name="link_url" type="url" maxlength="500" placeholder="https://…" aria-label="Link {{ add $i 1 }}: address">
+        </div>
+        {{- end }}
+      </fieldset>
+
+      <label class="full">Excerpt <span class="muted small" data-count="text">0 words</span>
+        <textarea name="text" rows="8" maxlength="60000" placeholder="No link yet? Paste the opening of your book (at least 300 words): it becomes the book page." toolparamdescription="Optional unless there are no links: an excerpt of the book, at least 300 words"></textarea></label>
+
+      <label class="full">How you wrote it
+        <textarea name="authorship_note" rows="4" maxlength="4000" placeholder="Optional: a longer description for the book page, and how you used Ghost Writer." toolparamdescription="Optional: longer description and how the author used Ghost Writer"></textarea></label>
+
+      <label class="full">Cover image link
+        <input name="cover_url" type="url" maxlength="500" placeholder="https://… (JPG, PNG or WebP, max 2 MB)" toolparamdescription="Optional https link to the cover image (JPG, PNG or WebP, max 2 MB)">
+        <span class="muted small">Optional. No link? We make a typographic cover from the title; once the book is online you can send us the image at <a href="mailto:support@claudeghostwriter.com">support@claudeghostwriter.com</a>.</span></label>
+
+      <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+
+      <label class="full inline"><input type="checkbox" name="ghost_writer" required toolparamdescription="Tick only if the author confirmed the book was written, fully or in part, with Ghost Writer">
+        <span>The book was written, fully or in part, with Ghost Writer, and I hold the rights to the text and the cover I'm sending.</span></label>
+      <label class="full inline"><input type="checkbox" name="consent" required toolparamdescription="Tick only if the author accepted that the submission is published">
+        <span>I agree that this submission is published: first as a public review issue on GitHub, then, if approved, as a page in the gallery. Details in the <a href="{{ "privacy/" | relURL }}">privacy policy</a>.</span></label>
+
+      <div id="turnstile" class="full"></div>
+      <button class="btn primary" type="submit">Send my book</button>
+      <div id="form-status" class="full" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+
+<main class="page" style="padding-top:0">
+  <div class="wrap">
+    <div class="prose">{{ .Content }}</div>
+  </div>
+</main>
+{{ end }}
+
+{{ define "scripts" }}
+<script src="{{ "gallery-form.js" | relURL }}" defer></script>
+{{ end }}

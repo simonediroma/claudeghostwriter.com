@@ -6,10 +6,10 @@
  * Schema del data point (per le query SQL di edge/agent_report.py):
  *   index1  agent      nome dell'agente ("Claude-User", "ChatGPT-User", "unknown-agent", "human"…)
  *   blob1   site       es. "elchucharon.com"
- *   blob2   kind       "agent" | "crawler" | "human"
+ *   blob2   kind       "agent" | "crawler" | "human" | "scanner" (vulnerability probes: .env, wp-*, backups…)
  *   blob3   agent      come index1
  *   blob4   operator   "Anthropic", "OpenAI"…
- *   blob5   resource   "welcome" | "instruction" | "catalog" | "mcp" | "markdown" | "llms" | "page" | "action" | "file" | "auth" | "a2a" | "search" | "gallery"
+ *   blob5   resource   "welcome" | "instruction" | "catalog" | "mcp" | "markdown" | "llms" | "page" | "action" | "file" | "auth" | "a2a" | "search" | "gallery" | "badge"
  *   blob6   path
  *   blob7   detail     query di ricerca, nome dell'istruzione, metodo MCP + tool/prompt, nome dell'azione
  *   blob8   method
@@ -99,14 +99,26 @@ export function resourceOf(url, req) {
   if (/^\/mcp\/?$/.test(p)) return ["mcp", ""];
   if (/^\/llms(-full)?\.txt$/.test(p)) return ["llms", p.slice(1)];
   if (/\.md$/.test(p) || /text\/markdown/i.test(req.headers.get("Accept") || "")) return ["markdown", ""];
+  if ((m = p.match(/^\/badge\/([a-z0-9-]+)\.svg$/))) return ["badge", m[1]]; // il badge "Written with Ghost Writer": src = sito che lo mostra
   if (/\.(pdf|epub|zip|plugin)$/i.test(p)) return ["file", p.split("/").pop()];
   if (/\.[a-z0-9]{2,5}$/i.test(p) && !/\.html?$/i.test(p)) return [null, ""]; // asset statici: non registrati
   return ["page", ""];
 }
 
+// Sonde di vulnerabilità: cercano file e pannelli che un sito statico non ha. Sempre scanner, qualunque sia la risposta.
+const SCANNER_PATHS = /(\/\.env|\/wp-|xmlrpc\.php|wlwmanifest\.xml|\/\.git\/|\/\.aws\/|\/\.ssh\/|\.php\d?$|\.(sql|key|pem|bak|old|swp)$|\/(secrets|credentials)\.json$|\/\.(pypirc|npmrc|DS_Store|htaccess|htpasswd)$|\/(phpmyadmin|cgi-bin|actuator|server-status)\b)/i;
+// Archivi e backup: scanner solo se il file non esiste (404), così un download vero non viene mai scartato.
+const SCANNER_404 = /\.(zip|tar|gz|tgz|rar|7z)$/i;
+
+/** true se la richiesta è una sonda di vulnerabilità (vedi SCANNER_PATHS / SCANNER_404). */
+export function isScanner(path, status = 0) {
+  return SCANNER_PATHS.test(path) || (status === 404 && SCANNER_404.test(path));
+}
+
 /** Scrive un evento. Silenzioso se il binding non c'è (es. sviluppo locale). */
 export function logEvent(env, site, who, { resource, path, detail = "", method = "GET", status = 0, bytes = 0, country = "" }) {
   if (!env || !env.AGENT_LOG || !resource) return;
+  if (who.kind !== "crawler" && isScanner(path, status)) who = { ...who, kind: "scanner", agent: "scanner", operator: "unknown" };
   try {
     env.AGENT_LOG.writeDataPoint({
       indexes: [who.agent.slice(0, 96)],

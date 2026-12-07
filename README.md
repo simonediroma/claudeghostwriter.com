@@ -4,7 +4,7 @@ Website of [Ghost Writer](https://github.com/simonediroma/claude-ghost-writer), 
 
 ## Add a book to the gallery
 
-Books are added by pull request — see [CONTRIBUTING.md](CONTRIBUTING.md). Authors usually submit the **Add my book** issue form; adding the `approved` label runs `.github/workflows/book-from-issue.yml`, which creates the book folder (downloading the cover) and opens the pull request. Every PR is checked by `.github/workflows/check-pr.yml` (`scripts/validate_books.py` + Hugo build); merging to `main` deploys.
+Books are added by pull request — see [CONTRIBUTING.md](CONTRIBUTING.md). Authors without a GitHub account use the web form at `/add-your-book/` (`content/add-your-book.md`, `layouts/submit/single.html`, `static/gallery-form.js`), which posts to the edge Worker (`POST /gallery/submit`, `edge/gallery.js`) and opens the same issue, labelled `web-submission`; optional anti-spam with Cloudflare Turnstile (`params.turnstileSiteKey` + Worker secret `TURNSTILE_SECRET`). Authors with an account can submit the **Add my book** issue form; adding the `approved` label runs `.github/workflows/book-from-issue.yml`, which creates the book folder (downloading the cover) and opens the pull request. Every PR is checked by `.github/workflows/check-pr.yml` (`scripts/validate_books.py` + Hugo build); merging to `main` deploys.
 
 ### Format
 

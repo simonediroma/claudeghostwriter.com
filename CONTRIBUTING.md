@@ -20,7 +20,7 @@ It drafts the entry with you (title, genres, short description, links, cover), c
 
 ## With the form
 
-1. Click **Submit your project** on [claudeghostwriter.com/books](https://claudeghostwriter.com/books/), or open a new issue with the **Add my book to the gallery** template.
+1. Fill in the web form at [claudeghostwriter.com/add-your-book](https://claudeghostwriter.com/add-your-book/) (no GitHub account needed: the site opens the issue for you, labelled `web-submission`), or open a new issue with the **Add my book to the gallery** template.
 2. Fill in the fields and drag the cover image into the *Cover image* field.
 3. The maintainer reviews the request and adds the `approved` label: a pull request with your book is created automatically (`.github/workflows/book-from-issue.yml`).
 4. When the pull request is merged, the site updates within a few minutes and the issue is closed.

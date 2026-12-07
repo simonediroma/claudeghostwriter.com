@@ -3,15 +3,18 @@ title: Privacy policy
 url: /privacy/
 description: What claudeghostwriter.com and the KDP Ready Pack do with your data — buyer email, uploaded book files, retention, Stripe, Resend and Cloudflare.
 ---
-_Last updated: December 3, 2026_
+_Last updated: December 7, 2026_
 
 This policy covers the website **claudeghostwriter.com** and the paid **KDP Ready Pack** service (`api.claudeghostwriter.com`). Both are run by Simone Razzano ("we"). The Ghost Writer plugin itself collects nothing: see its [privacy policy](https://github.com/simonediroma/claude-ghost-writer/blob/main/PRIVACY.md).
 
 ## The website
 
-- **No accounts, no cookies, no forms.** You can read everything without signing up.
+- **No accounts, no cookies.** You can read everything without signing up.
+- **Gallery form** (`/add-your-book/`): what you type in it (title, author name, description, links, excerpt, cover link) becomes a **public** review issue on GitHub, and, if approved, a public page in the gallery. We ask for no email and keep nothing else. The form is protected by a per-IP rate limit (counters deleted within minutes) and may use Cloudflare Turnstile against spam.
+- **Scanners:** requests probing for files a static site doesn't have (`.env`, WordPress, backups) are marked as scanners in the activity log below.
 - **Analytics:** Cloudflare Web Analytics, which is cookieless and doesn't track you across sites. It counts page views, referrers, countries and browser types.
 - **Agent activity log:** our server classifies each request as coming from an AI agent, a crawler or a person and records the agent's name (from the user agent), its operator, the page or resource requested, the search query or instruction name where there is one, the HTTP method and the country. It records **no IP addresses and no personal data**, and it never blocks anyone.
+- **Ghost Writer progress pings (opt-in, off unless you turn them on in the plugin):** if you allow it, the plugin sends a short ping when you reach a step of the book (for example "chapter 3 complete"): the step, the plugin version, a random id created for that book project, and optionally the genre preset and the book's language. Never the text, the title, your name or your IP address. We use it only to count how many books reach each step.
 - **Optional agent sign-in:** AI agents can get an anonymous token to identify themselves. No email or other personal data is collected for it.
 
 ## The KDP Ready Pack

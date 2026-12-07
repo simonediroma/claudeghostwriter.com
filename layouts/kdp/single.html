@@ -10,6 +10,9 @@
       <a class="btn primary" href="#how">Get your free preview</a>
       <a class="btn ghost" href="#pack">What's in the pack</a>
     </div>
+    {{- if not .Params.pluginReleased }}
+    <p class="notice"><b>Coming soon to the plugin.</b> <code>{{ $cmd }}</code> ships in the next Ghost Writer release. The service is already open: any AI agent can request your pack today by following <a href="{{ "/.well-known/agent-skills/kdp-ready-pack/SKILL.md" | relURL }}?src=kdp-page">these instructions</a>.</p>
+    {{- end }}
     <p class="kdp-price">Launch price <b>{{ .Params.price }}</b>, then {{ .Params.regularPrice }} · per book · one-time · no subscription</p>
   </div>
 </header>
@@ -111,7 +114,7 @@
       <h3>Is this part of the free plugin?</h3>
       <p>The plugin and the command are free. Building the pack is a paid service, launch price {{ .Params.price }} per book, then {{ .Params.regularPrice }}. Claude tells you the price before anything is sent.</p>
       <h3>Do I need Ghost Writer?</h3>
-      <p>Yes: the command runs inside the Ghost Writer plugin for Claude and reads your book project. Your own print PDF or EPUB can be used too.</p>
+      <p>The command runs inside the Ghost Writer plugin for Claude and reads your book project{{ if not .Params.pluginReleased }} (it ships in the next release){{ end }}. Your own print PDF or EPUB can be used too. Any AI agent can also request the pack by following the <a href="{{ "/.well-known/agent-skills/kdp-ready-pack/SKILL.md" | relURL }}?src=kdp-faq">open instructions</a>.</p>
       <h3>Which formats and sizes?</h3>
       <p>Kindle eBook and paperback, in every standard KDP trim size, on white, cream or colour paper.</p>
       <h3>What if my book changes after I've paid?</h3>

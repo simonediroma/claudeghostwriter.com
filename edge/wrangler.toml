@@ -31,3 +31,8 @@ simple = { limit = 3, period = 60 }
 [[analytics_engine_datasets]]
 binding = "AGENT_LOG"
 dataset = "agent_activity"
+
+# Ping facoltativi del plugin (edge/telemetry.js, report: edge/agent_report.py --telemetry)
+[[analytics_engine_datasets]]
+binding = "TELEMETRY"
+dataset = "plugin_telemetry"

@@ -9,6 +9,8 @@
  *
  *  - /.well-known/search?q= → ricerca per agenti in Markdown (search.js) sull'indice generato in build.
  *  - /a2a e /.well-known/agent-card.json → A2A (a2a.js): le stesse istruzioni via Agent2Agent.
+ *  - /t → ping facoltativi del plugin (telemetry.js): solo eventi del percorso di scrittura, nessun testo.
+ *  - /gallery/submit → form web della gallery per le persone, senza account GitHub (gallery.js).
  *  - /mcp → server MCP (Streamable HTTP) con i tool del sito definiti in site.js (gli stessi di WebMCP).
  *  - Registro: ogni richiesta (tranne gli asset statici) viene classificata — agente, crawler o persona — e
  *    scritta in Analytics Engine (agents.js). Solo osservazione: nessun blocco.
@@ -21,6 +23,7 @@ import { classify, logEvent, resourceOf } from "./agents.js";
 import { handleA2A } from "./a2a.js";
 import { handleMcp } from "./mcp.js";
 import { handleGallery } from "./gallery.js";
+import { handleTelemetry } from "./telemetry.js";
 import { handleSearch } from "./search.js";
 import { handleOAuth, identify } from "./oauth.js";
 import { site } from "./site.js";
@@ -45,7 +48,12 @@ export default {
     const auth = await handleOAuth(req, url, env, site.info.title);
     if (auth) return log(auth[0], "auth", auth[1]);
 
-    if (url.pathname.startsWith("/agent/gallery")) {
+    if (url.pathname === "/t") {
+      const t = await handleTelemetry(req, url, env);
+      if (t) return log(t[0], "telemetry", t[1]);
+    }
+
+    if (url.pathname.startsWith("/agent/gallery") || url.pathname.startsWith("/gallery/submit")) {
       const g = await handleGallery(req, url, env);
       if (g) return log(g[0], "gallery", g[1]);
     }

@@ -7,6 +7,9 @@ description: From your finished Ghost Writer book to Amazon KDP in minutes — p
 price: "$23"
 regularPrice: "$29"
 command: /ghost-writer:export-kdp
+# false while /ghost-writer:export-kdp is not in a released plugin version: the page says "coming soon"
+# and points to the agent route (the service itself is open). Set to true on the release.
+pluginReleased: false
 ---
 ## How it works, step by step
 
@@ -14,7 +17,9 @@ Everything happens inside Claude, in your book's folder. Claude asks, you answer
 
 ### 1. Update the plugin
 
-You need the latest version of Ghost Writer. If you don't have it yet, see [Install Claude Ghost Writer](/guides/install-claude-ghost-writer/).
+`/ghost-writer:export-kdp` arrives in the **next release of Ghost Writer** (coming soon). Until then, any AI agent that can read web pages and send files can request the pack for you: ask it to follow the [KDP Ready Pack instructions](/.well-known/agent-skills/kdp-ready-pack/SKILL.md?src=kdp-page). The service, the free preview and the price are the same.
+
+Once the release is out, update the plugin: see [Install Claude Ghost Writer](/guides/install-claude-ghost-writer/).
 
 ### 2. Start the request
 

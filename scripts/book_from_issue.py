@@ -40,7 +40,8 @@ def parse_form(body):
             fields[current].append(line)
     out = {}
     for k, v in fields.items():
-        text = "\n".join(v).strip()
+        # the web form defuses @mentions with a zero-width space (edge/gallery.js): drop it from the page
+        text = "\n".join(v).strip().replace("\u200b", "")
         out[k] = "" if text == NO_RESPONSE else text
     return out
 
@@ -68,11 +69,14 @@ def parse_links(text):
 
 
 def find_cover_url(text):
-    for url in re.findall(r"https://[^\s)\"'>]+", text or ""):
+    """An image uploaded to the issue (GitHub form) first; otherwise the https link given in the web form.
+    Either way download_cover() accepts only a real JPG/PNG/WebP under 2 MB, and the maintainer approves first."""
+    urls = re.findall(r"https://[^\s)\"'>]+", text or "")
+    for url in urls:
         host = urlparse(url).netloc
         if host in COVER_HOSTS and ("/user-attachments/" in url or "githubusercontent" in host):
             return url
-    return None
+    return urls[0] if urls else None
 
 
 def sniff_ext(data):
@@ -134,7 +138,7 @@ def main():
 
     cover_url = find_cover_url(form.get("Cover image", ""))
     if form.get("Cover image") and not cover_url:
-        fail("Could not find an uploaded image in the Cover image field. Drag and drop the file into the field.")
+        fail("Could not find an image in the Cover image field: drag and drop the file into the field, or give an https link.")
     if cover_url:
         data, ext = download_cover(cover_url)
         (folder / f"cover{ext}").write_bytes(data)

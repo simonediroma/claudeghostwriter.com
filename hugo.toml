@@ -42,6 +42,9 @@ disableKinds = ["RSS"]
   description = "Ghost Writer is a free AI ghostwriter for Claude: an open-source plugin that asks before it writes, drafts your book in your voice and critiques every draft."
   repo = "https://github.com/simonediroma/claude-ghost-writer"
   siteRepo = "https://github.com/simonediroma/claudeghostwriter.com"
+  # Cloudflare Turnstile (anti-spam) for the gallery form on /add-your-book/: public site key, optional.
+  # Set it together with the Worker secret TURNSTILE_SECRET (npx wrangler secret put TURNSTILE_SECRET).
+  turnstileSiteKey = ""
   marketplaceRepo = "simonediroma/claude-ghost-writer"
   pluginId = "ghost-writer@simonediroma-ghost-writer"
   author = "Simone Di Roma"

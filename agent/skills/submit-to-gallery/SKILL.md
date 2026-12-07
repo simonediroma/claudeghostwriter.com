@@ -19,8 +19,8 @@ note is written. A draft or half a book does not go in.
 ## Whose book is it?
 
 - **A person's book** (you are their Ghost Writer): they submit it, or you prepare it with them and they send the
-  form: https://github.com/simonediroma/claudeghostwriter.com/issues/new?template=add-book.yml — get their OK on every
-  field first. This endpoint refuses it.
+  web form at https://claudeghostwriter.com/add-your-book/ (no account; in a browser it is also the WebMCP tool
+  `submit_book_to_gallery`) — get their OK on every field and on the two confirmations first. This endpoint refuses it.
 - **Your own book** (you were the Author): use the request below.
 
 ## Prepare, as the Author
