@@ -1,33 +1,34 @@
-# Distribuzione agli agenti: directory, marketplace, liste
+# Agent distribution: directories, marketplaces, lists
 
-Il sito è già agent-native (vedi [AGENT-READY.md](AGENT-READY.md)). Qui c'è tutto ciò che serve per farlo trovare
-**fuori** dal sito. Ogni link porta un `?src=` diverso: `edge/agent_report.py` mostra già il canale di provenienza.
+The site is already agent-native (see [AGENT-READY.md](AGENT-READY.md)). This file has everything needed to make it
+discoverable **outside** the site. Every link carries its own `?src=`: `edge/agent_report.py` already reports the
+source channel.
 
-| Canale | `src` | Stato |
+| Channel | `src` | Status |
 |---|---|---|
-| MCP Registry ufficiale | `mcp-registry` | ✅ pubblicato (1.0.0) → ripubblicare 1.0.1 |
-| Smithery | `smithery` | da fare |
-| Glama | `glama` | da fare (serve per punkpeye) |
-| PulseMCP | `pulsemcp` | da fare |
-| mcp.so | `mcpso` | da fare |
-| mcpservers.org | `mcpservers` | da fare |
-| skills.sh | `skills-sh` | da fare (basta installare) |
-| awesome-mcp-servers (punkpeye) | `awesome-mcp` | dopo Glama |
-| awesome-claude-skills (Composio, travisvn) | `awesome-skills` | da fare |
-| awesome-agent-skills (VoltAgent) | `awesome-agent-skills` | dopo qualche adozione |
-| awesome-claude-code (hesreallyhim) | `awesome-claude-code` | solo via form web, a mano |
-| Show HN / Reddit | `hn`, `reddit` | da fare |
+| Official MCP Registry | `mcp-registry` | ✅ published (1.0.0) → republish 1.0.1 |
+| Smithery | `smithery` | to do |
+| Glama | `glama` | to do (required for punkpeye) |
+| PulseMCP | `pulsemcp` | to do |
+| mcp.so | `mcpso` | to do |
+| mcpservers.org | `mcpservers` | to do |
+| skills.sh | `skills-sh` | to do (installs are enough) |
+| awesome-mcp-servers (punkpeye) | `awesome-mcp` | after Glama |
+| awesome-claude-skills (Composio, travisvn) | `awesome-skills` | to do |
+| awesome-agent-skills (VoltAgent) | `awesome-agent-skills` | after some adoption |
+| awesome-claude-code (hesreallyhim) | `awesome-claude-code` | web form only, by a person |
+| Show HN / Reddit | `hn`, `reddit` | to do |
 
 ---
 
-## 0. Testi base (riusarli ovunque)
+## 0. Base copy (reuse everywhere)
 
-**Nome:** Ghost Writer
-**Tagline (≤100 caratteri):** AI ghostwriter: write a novel, memoir or nonfiction book in your own voice, ready for Amazon KDP.
-**Descrizione breve (1 riga, senza enfasi):**
+**Name:** Ghost Writer
+**Tagline (≤100 characters):** AI ghostwriter: write a novel, memoir or nonfiction book in your own voice, ready for Amazon KDP.
+**Short description (one line, no hype):**
 Free, open instructions that let any AI agent ghostwrite a complete book with its author, in the author's voice: ask before writing, draft, hostile critique, integrate, then self-publish on Amazon KDP.
 
-**Descrizione lunga:**
+**Long description:**
 Ghost Writer is an AI ghostwriting method for Claude and any other agent. It writes a book *with* its author, never
 instead of them: before every chapter it asks questions until the author's idea fits in two sentences, drafts in the
 author's voice (fingerprinted from real writing samples), attacks the draft like a hostile reader, and applies only the
@@ -38,123 +39,118 @@ and closes with a final manuscript ready for Amazon KDP. Novels, memoirs, nonfic
 - Agent Skills: `npx skills add simonediroma/claudeghostwriter.com`
 - Claude Code plugin: https://github.com/simonediroma/claude-ghost-writer (MIT)
 
-**Tag/categorie:** writing, books, ghostwriting, creative-writing, self-publishing, amazon-kdp, content, education
-**Licenza:** MIT · **Autore:** Simone Di Roma · **Repo:** https://github.com/simonediroma/claude-ghost-writer
+**Tags/categories:** writing, books, ghostwriting, creative-writing, self-publishing, amazon-kdp, content, education
+**License:** MIT · **Author:** Simone Di Roma · **Repo:** https://github.com/simonediroma/claude-ghost-writer
 
 ---
 
-## 1. Directory MCP
+## 1. MCP directories
 
-### MCP Registry ufficiale: ripubblicare 1.0.1
-`agent/registry/server.json` ha la nuova descrizione e la versione 1.0.1. Il registry non si aggiorna da solo:
+### Official MCP Registry: republish 1.0.1
+`agent/registry/server.json` has the new description and version 1.0.1. `.github/workflows/publish-mcp-registry.yml`
+publishes it on every change merged to `main`, once the repository secret `MCP_REGISTRY_PRIVATE_KEY` is set.
+Manual equivalent:
 
 ```bash
 mcp-publisher login http --domain claudeghostwriter.com --private-key "$MCP_REGISTRY_PRIVATE_KEY"
 mcp-publisher publish agent/registry/server.json
 ```
-(la chiave pubblica è in `static/.well-known/mcp-registry-auth`). PulseMCP, Glama e altri importano dal registry, quindi
-questo passaggio aggiorna a cascata.
+(the public key is in `static/.well-known/mcp-registry-auth`). PulseMCP, Glama and others import from the registry,
+so this step updates them in cascade.
 
 ### Smithery: https://smithery.ai/new
-- Scegliere **URL / remote server** → `https://claudeghostwriter.com/mcp?src=smithery`
-- Smithery legge `/.well-known/mcp/server-card.json` (già presente) per nome, descrizione e tool.
-- Nome: `ghost-writer` · Descrizione: *descrizione breve* · Homepage: `https://claudeghostwriter.com/?src=smithery`
+- Choose **URL / remote server** → `https://claudeghostwriter.com/mcp?src=smithery`
+- Smithery reads `/.well-known/mcp/server-card.json` (already live) for name, description and tools.
+- Name: `ghost-writer` · Description: *short description* · Homepage: `https://claudeghostwriter.com/?src=smithery`
 
 ### Glama: https://glama.ai/mcp/servers → "Add server"
 - Repo: `https://github.com/simonediroma/claude-ghost-writer`
-- Per rivendicare il server, aggiungere nella root **del repo del plugin** `glama.json`:
-  ```json
-  {
-    "$schema": "https://glama.ai/mcp/schemas/server.json",
-    "maintainers": ["simonediroma"]
-  }
-  ```
-- Glama assegna il badge di punteggio richiesto da punkpeye/awesome-mcp-servers.
+- `glama.json` in the plugin repo root (simonediroma/claude-ghost-writer#33) lets Glama verify the maintainer.
+- Glama assigns the score badge required by punkpeye/awesome-mcp-servers.
 
 ### PulseMCP: https://www.pulsemcp.com/submit
-- URL: `https://claudeghostwriter.com/?src=pulsemcp` · Tipo: remote server · testo: *descrizione lunga*.
-  (Importa anche dal registry ufficiale: il form accelera e permette di correggere la scheda.)
+- URL: `https://claudeghostwriter.com/?src=pulsemcp` · Type: remote server · text: *long description*.
+  (It also imports from the official registry: the form speeds things up and lets you fix the listing.)
 
 ### mcp.so: https://mcp.so/submit
 - Name: Ghost Writer · URL: `https://github.com/simonediroma/claude-ghost-writer` · Server URL:
-  `https://claudeghostwriter.com/mcp?src=mcpso` · Description: *descrizione breve* · Tags come sopra.
+  `https://claudeghostwriter.com/mcp?src=mcpso` · Description: *short description* · Tags as above.
 
 ### mcpservers.org: https://mcpservers.org/submit
-- Name, URL repo, *descrizione breve*, categoria **Other / Writing**. Endpoint: `https://claudeghostwriter.com/mcp?src=mcpservers`
+- Name, repo URL, *short description*, category **Other / Writing**. Endpoint: `https://claudeghostwriter.com/mcp?src=mcpservers`
 
 ---
 
-## 2. Marketplace di skill
+## 2. Skill marketplaces
 
 ### skills.sh (Vercel)
-Le skill sono già installabili (verificato: il CLI trova le 19 skill in `agent/skills/`):
+The skills are already installable (verified: the CLI finds all 19 skills in `agent/skills/`):
 ```bash
-npx skills add simonediroma/claudeghostwriter.com          # tutte
+npx skills add simonediroma/claudeghostwriter.com          # all
 npx skills add simonediroma/claudeghostwriter.com --skill welcome
 ```
-skills.sh elenca i repo in base alle installazioni: basta che qualcuno installi. Il comando è nel README e va messo
-anche in `/learn/` e nei post (sezione 5).
+skills.sh lists repositories by installs: it only takes people installing. The command is in the README; also add it
+to `/learn/` and to the posts (section 5).
 
 ### Claude Code plugin marketplace
-Il plugin è già nella directory ufficiale (`installUrl` in `hugo.toml`) e nel marketplace
-`simonediroma/claude-ghost-writer`. Nel repo del plugin, controllare che `.claude-plugin/marketplace.json` abbia
-`description` e `keywords` allineati a quelli della sezione 0 (`ghostwriter`, `write a book`, `novel`, `memoir`,
-`nonfiction`, `amazon-kdp`, `self-publishing`).
+The plugin is already in the official directory (`installUrl` in `hugo.toml`) and in the
+`simonediroma/claude-ghost-writer` marketplace. Description and keywords of `.claude-plugin/plugin.json` and
+`marketplace.json` are aligned with section 0 in simonediroma/claude-ghost-writer#33.
 
 ---
 
-## 4. Descrizioni orientate alle ricerche (fatto in questo branch)
+## 4. Search-oriented descriptions (done in this branch)
 
-Gli agenti scelgono server e skill leggendo le descrizioni: ci vanno le parole che usano gli utenti.
+Agents pick servers and skills by reading their descriptions: they must contain the words users actually use.
 
-| File | Cambio |
+| File | Change |
 |---|---|
-| `agent/registry/server.json` | descrizione nuova (97 caratteri), versione 1.0.1 |
-| `static/.well-known/mcp/server-card.json` | descrizione con generi, metodo, KDP; versione 1.0.1 |
-| `static/.well-known/ai-catalog.json` | più `representativeQueries` (memoir, nonfiction, self-publish, Codex…) |
-| `static/agent-tools.js` | titolo e istruzioni del server; `read_welcome` dice *quando* usarlo |
-| `agent/skills/{welcome,ghost-writer,define-the-book,write,kdp-ready-pack}` | trigger espliciti ("Use when a user wants to write a book…") |
+| `agent/registry/server.json` | new description (97 characters), version 1.0.1 |
+| `static/.well-known/mcp/server-card.json` | description with genres, method, KDP; version 1.0.1 |
+| `static/.well-known/ai-catalog.json` | more `representativeQueries` (memoir, nonfiction, self-publish, Codex…) |
+| `static/agent-tools.js` | server title and instructions; `read_welcome` says *when* to use it |
+| `agent/skills/{welcome,ghost-writer,define-the-book,write,kdp-ready-pack}` | explicit triggers ("Use when a user wants to write a book…") |
 
 ---
 
-## 5. Liste "awesome" e community
+## 5. Awesome lists and community
 
-Regola generale: una riga, descrittiva, niente tono pubblicitario, niente emoji (salvo la legenda di punkpeye).
+General rule: one line, descriptive, no sales tone, no emoji (except punkpeye's legend).
 
 ### punkpeye/awesome-mcp-servers (~99k ⭐), PR
-Sezione **🎨 Art & Culture** (non c'è una sezione Writing), ordine alfabetico. Prerequisito: scheda Glama.
+Section **🎨 Art & Culture** (there is no Writing section), alphabetical order. Prerequisite: Glama listing.
 ```markdown
 - [simonediroma/claude-ghost-writer](https://github.com/simonediroma/claude-ghost-writer) [![simonediroma/claude-ghost-writer MCP server](https://glama.ai/mcp/servers/simonediroma/claude-ghost-writer/badges/score.svg)](https://glama.ai/mcp/servers/simonediroma/claude-ghost-writer) 📇 ☁️ - AI ghostwriting method for writing a novel, memoir or nonfiction book with its author, in the author's voice, from outline to Amazon KDP. Remote server at `https://claudeghostwriter.com/mcp?src=awesome-mcp`.
 ```
-Titolo PR: `Add Ghost Writer (book ghostwriting)`
+PR title: `Add Ghost Writer (book ghostwriting)`
 
 ### ComposioHQ/awesome-claude-skills (~81k ⭐), PR
-Sezione **Communication & Writing**, ordine alfabetico:
+Section **Communication & Writing**, alphabetical order:
 ```markdown
 - [ghost-writer](https://github.com/simonediroma/claude-ghost-writer) - Write a complete book with its author in their voice: structured questions before each chapter, drafting, hostile critique and approved-only edits, cross-chapter memory, Amazon KDP-ready manuscript. *By [@simonediroma](https://github.com/simonediroma)*
 ```
 
 ### travisvn/awesome-claude-skills (~16k ⭐), PR
-Tabella **Individual Skills**:
+**Individual Skills** table:
 ```markdown
 | [Ghost Writer](https://github.com/simonediroma/claude-ghost-writer) | Ghostwrite a novel, memoir or nonfiction book with its author, in their voice: ask, draft, demolish, integrate, then an Amazon KDP-ready manuscript |
 ```
 
-### VoltAgent/awesome-agent-skills (~38k ⭐), PR (più avanti)
-Accettano solo skill con adozione reale: proporla dopo i primi segnali (installazioni skills.sh, stelle). Formato:
+### VoltAgent/awesome-agent-skills (~38k ⭐), PR (later)
+They only accept skills with real adoption: submit after the first signals (skills.sh installs, stars). Format:
 ```markdown
 - **[simonediroma/claude-ghost-writer](https://github.com/simonediroma/claude-ghost-writer)** - Write a complete book with its author in their voice, with critique cycles, cross-chapter memory and an Amazon KDP-ready manuscript
 ```
 
-### hesreallyhim/awesome-claude-code (~60k ⭐), solo form web, compilato da una persona
-Niente PR né `gh` (rischio ban). Form: https://github.com/hesreallyhim/awesome-claude-code/issues/new?template=recommend-resource.yml
-- Categoria: Agent Skills / Plugins · Nome: Ghost Writer · Link: repo del plugin
-- Descrizione: `Claude Code plugin for writing a complete book with its author, in the author's voice: structured questions before each chapter, drafting, hostile critique, approved-only edits, cross-chapter memory and an Amazon KDP-ready manuscript.`
+### hesreallyhim/awesome-claude-code (~60k ⭐), web form only, filled in by a person
+No PR and no `gh` (risk of a ban). Form: https://github.com/hesreallyhim/awesome-claude-code/issues/new?template=recommend-resource.yml
+- Category: Agent Skills / Plugins · Name: Ghost Writer · Link: plugin repo
+- Description: `Claude Code plugin for writing a complete book with its author, in the author's voice: structured questions before each chapter, drafting, hostile critique, approved-only edits, cross-chapter memory and an Amazon KDP-ready manuscript.`
 
 ### Show HN (`src=hn`)
-**Titolo:** `Show HN: Ghost Writer – an AI ghostwriting method that asks before it writes`
+**Title:** `Show HN: Ghost Writer – an AI ghostwriting method that asks before it writes`
 **URL:** `https://claudeghostwriter.com/?src=hn`
-**Testo:**
+**Text:**
 > Most AI book writers generate text and hand it to you. Ghost Writer does the opposite: before every chapter it
 > interviews the author until the idea fits in two sentences, drafts in their voice (fingerprinted from real samples),
 > then attacks its own draft like a hostile reader and applies only the fixes the author approves.
@@ -164,17 +160,19 @@ Niente PR né `gh` (rischio ban). Form: https://github.com/hesreallyhim/awesome-
 > A few books written with it are in the gallery. Feedback on the method is welcome, especially from people who write.
 
 ### Reddit (`src=reddit`)
-- **r/ClaudeAI**, flair *Built with Claude*: titolo `I built a Claude plugin that interviews you before writing each chapter of your book`; testo = Show HN adattato, link `?src=reddit`.
-- **r/mcp**: titolo `Remote MCP server for writing books: prompts-first, no tools that write for you`; spiegare la scelta "instructions, not tools" e incollare l'endpoint.
-- **r/selfpublish**: solo se si discute il metodo; lì l'autopromozione è vietata.
+- **r/ClaudeAI**, flair *Built with Claude*: title `I built a Claude plugin that interviews you before writing each chapter of your book`; text = the Show HN text adapted, link with `?src=reddit`.
+- **r/mcp**: title `Remote MCP server for writing books: prompts-first, no tools that write for you`; explain the "instructions, not tools" choice and paste the endpoint.
+- **r/selfpublish**: only when discussing the method; self-promotion is not allowed there.
 
 ---
 
-## Dopo l'invio
-1. Dopo 1–2 settimane: `python3 edge/agent_report.py --days 14 --site claudeghostwriter.com` (con `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_API_TOKEN`) → canali per `src`.
-2. Aggiornare la tabella in cima a questo file.
-3. Ripetere le PR rifiutate quando cresce l'adozione (stelle, installazioni).
+## GitHub metadata (by hand: the agent's proxy cannot write repository settings)
+- **claudeghostwriter.com** → About: description `Website, remote MCP server and Agent Skills of Ghost Writer: write a book (novel, memoir, nonfiction) with any AI agent, in the author's voice, ready for Amazon KDP.` · topics: `mcp-server remote-mcp-server agent-skills a2a llms-txt ghostwriting ai-writing book-writing amazon-kdp self-publishing claude-skills hugo`
+- **claude-ghost-writer** → add topics: `ghostwriter mcp-server amazon-kdp self-publishing novel-writing memoir`
 
-## Metadati GitHub (a mano: il proxy dell'agente non può scriverli)
-- **claudeghostwriter.com** → About: descrizione `Website, remote MCP server and Agent Skills of Ghost Writer: write a book (novel, memoir, nonfiction) with any AI agent, in the author's voice, ready for Amazon KDP.` · topics: `mcp-server remote-mcp-server agent-skills a2a llms-txt ghostwriting ai-writing book-writing amazon-kdp self-publishing claude-skills hugo`
-- **claude-ghost-writer** → aggiungere ai topic: `ghostwriter mcp-server amazon-kdp self-publishing novel-writing memoir`
+---
+
+## After submitting
+1. After 1–2 weeks: `python3 edge/agent_report.py --days 14 --site claudeghostwriter.com` (with `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`) → channels by `src`.
+2. Update the table at the top of this file.
+3. Resubmit rejected PRs as adoption grows (stars, installs).
