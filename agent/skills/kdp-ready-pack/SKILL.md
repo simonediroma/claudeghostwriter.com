@@ -1,6 +1,6 @@
 ---
 name: kdp-ready-pack
-description: "The paid service of this site: request the KDP Ready Pack for a finished manuscript \u2014 print-ready paperback interior, full wrap cover with spine, Kindle EPUB, eBook cover, listing and checklist for Amazon KDP. How the request works, what to send, the options, payment, download, and the rules."
+description: "Self-publishing on Amazon KDP. The paid service of this site: request the KDP Ready Pack for a finished manuscript \u2014 print-ready paperback interior, full wrap cover with spine, Kindle EPUB, eBook cover, listing and checklist for Amazon KDP. How the request works, what to send, the options, payment, download, and the rules."
 license: MIT
 metadata:
   part-of: ghost-writer
