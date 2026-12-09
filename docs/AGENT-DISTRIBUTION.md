@@ -174,3 +174,7 @@ Niente PR né `gh` (rischio ban). Form: https://github.com/hesreallyhim/awesome-
 1. Dopo 1–2 settimane: `python3 edge/agent_report.py --days 14 --site claudeghostwriter.com` (con `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_API_TOKEN`) → canali per `src`.
 2. Aggiornare la tabella in cima a questo file.
 3. Ripetere le PR rifiutate quando cresce l'adozione (stelle, installazioni).
+
+## Metadati GitHub (a mano: il proxy dell'agente non può scriverli)
+- **claudeghostwriter.com** → About: descrizione `Website, remote MCP server and Agent Skills of Ghost Writer: write a book (novel, memoir, nonfiction) with any AI agent, in the author's voice, ready for Amazon KDP.` · topics: `mcp-server remote-mcp-server agent-skills a2a llms-txt ghostwriting ai-writing book-writing amazon-kdp self-publishing claude-skills hugo`
+- **claude-ghost-writer** → aggiungere ai topic: `ghostwriter mcp-server amazon-kdp self-publishing novel-writing memoir`
