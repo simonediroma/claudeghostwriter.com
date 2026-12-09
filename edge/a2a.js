@@ -1,13 +1,13 @@
 /**
- * A2A (Agent2Agent): Agent Card + endpoint JSON-RPC minimale, stateless. Come MCP, espone istruzioni, non
- * funzionalità: ogni skill della card è un'istruzione del sito e l'agente remoto riceve il testo da applicare.
+ * A2A (Agent2Agent): Agent Card + minimal, stateless JSON-RPC endpoint. Like MCP, it exposes instructions, not
+ * features: each skill on the card is a site instruction and the remote agent receives the text to apply.
  *
- *   GET  /.well-known/agent-card.json   Agent Card (anche /.well-known/agent.json, nome delle versioni precedenti)
- *   POST /a2a                           JSON-RPC 2.0: message/send (A2A 0.3) e SendMessage (A2A 1.0)
+ *   GET  /.well-known/agent-card.json   Agent Card (also /.well-known/agent.json, the name used by earlier versions)
+ *   POST /a2a                           JSON-RPC 2.0: message/send (A2A 0.3) and SendMessage (A2A 1.0)
  *
- * Messaggio → risposta: se il messaggio nomina un'istruzione (metadata.skillId, o il nome nel testo) risponde con
- * quella; altrimenti con il benvenuto e l'elenco. Nessun task, nessuno stream, nessuna memoria tra le chiamate.
- * Nessuna autenticazione richiesta; il Bearer facoltativo (auth.md) viene solo registrato.
+ * Message → reply: if the message names an instruction (metadata.skillId, or the name in the text) it replies with
+ * that one; otherwise with the welcome and the list. No tasks, no streaming, no memory between calls.
+ * No authentication required; the optional Bearer (auth.md) is only logged.
  */
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization, A2A-Version, A2A-Extensions" };
 
@@ -52,7 +52,7 @@ export async function agentCard(site, ctx) {
 const rpcError = (id, code, message) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });
 const uuid = () => crypto.randomUUID();
 
-/** Testo del messaggio, nei formati 0.3 ({kind:"text",text}) e 1.0 ({text}). */
+/** Message text, in the 0.3 ({kind:"text",text}) and 1.0 ({text}) formats. */
 function textOf(message) {
   return (message?.parts || []).map((p) => (typeof p.text === "string" ? p.text : "")).join("\n").trim();
 }
@@ -70,7 +70,7 @@ async function answer(message, site, ctx) {
   return [await site.skillText(name, ctx), name];
 }
 
-/** Ritorna [Response, dettaglio per il registro]. */
+/** Returns [Response, detail for the log]. */
 export async function handleA2A(req, site, ctx) {
   if (req.method === "OPTIONS") return [new Response(null, { status: 204, headers: cors }), "preflight"];
   if (req.method === "GET") return [Response.json(await agentCard(site, ctx), { headers: cors }), "card"];

@@ -1,10 +1,10 @@
 /**
- * Search for Agents: GET /.well-known/search?q=<query>[&limit=N] → risultati in Markdown.
+ * Search for Agents: GET /.well-known/search?q=<query>[&limit=N] → results in Markdown.
  *
- * L'indice è generato in build dalla pipeline del sito (/search-index.json: istruzioni, pagine, storie o libri,
- * ciascuno con titolo, URL, tipo, descrizione e testo) e tenuto in memoria dal Worker per 5 minuti.
- * Punteggio: BM25 semplificato su titolo (×6), descrizione (×2) e testo, con prefissi e senza accenti, così
- * "finale" trova "final" e "perché" trova "perche". Nessuna dipendenza, nessun servizio esterno.
+ * The index is generated at build time by the site pipeline (/search-index.json: instructions, pages, stories or books,
+ * each with title, URL, type, description and text) and kept in memory by the Worker for 5 minutes.
+ * Scoring: simplified BM25 over title (×6), description (×2) and text, with prefixes and accents stripped, so
+ * "finale" finds "final" and "perché" finds "perche". No dependencies, no external services.
  */
 const TTL = 300_000;
 const STOP = new Set(("a an and are as at be by can could do does did get me my our we us should would will for from how i in is it of on or the this to what when where which who why with you your " +
@@ -30,7 +30,7 @@ async function load(ctx) {
   return cache.index;
 }
 
-/** Quante volte il termine (o una parola che inizia con il termine, o di cui il termine è un'estensione) compare. */
+/** How many times the term (or a word that starts with the term, or that the term extends) appears. */
 function count(list, term) {
   let n = 0;
   for (const t of list) if (t === term || (term.length >= 4 && (t.startsWith(term) || (t.length >= 4 && term.startsWith(t))))) n++;
@@ -69,7 +69,7 @@ function excerpt(text, terms, size = 320) {
 const md = (body, status = 200, extra = {}) => new Response(body, { status, headers: {
   "Content-Type": "text/markdown; charset=utf-8", "Accept-Query": "text/plain", "Cache-Control": status === 200 ? "public, max-age=300" : "no-store", ...cors, ...extra } });
 
-/** Ritorna [Response, query per il registro]. */
+/** Returns [Response, query for the log]. */
 export async function handleSearch(req, url, ctx, siteName) {
   if (req.method === "OPTIONS") return [new Response(null, { status: 204, headers: { ...cors, "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS" } }), ""];
   if (req.method !== "GET" && req.method !== "HEAD") return [md("# Search\n\nUse GET /.well-known/search?q={query}\n", 405, { Allow: "GET, HEAD" }), ""];

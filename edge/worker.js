@@ -1,21 +1,21 @@
 /**
- * Worker "edge": sta davanti a GitHub Pages (route <dominio>/*, proxy Cloudflare attivo).
+ * "edge" Worker: sits in front of GitHub Pages (route <domain>/*, Cloudflare proxy active).
  *
- *  - Link header (RFC 8288) su ogni pagina HTML, per la scoperta da parte degli agenti.
- *  - Accept: text/markdown → serve la versione markdown generata in build (<path>/index.md),
- *    con Content-Type: text/markdown, Vary: Accept e x-markdown-tokens.
- *  - Content-Type e CORS corretti per i file degli agenti (llms.txt, .md, /.well-known/*).
- *  - Tutto il resto passa all'origin invariato.
+ *  - Link header (RFC 8288) on every HTML page, for discovery by agents.
+ *  - Accept: text/markdown → serves the markdown version generated at build time (<path>/index.md),
+ *    with Content-Type: text/markdown, Vary: Accept and x-markdown-tokens.
+ *  - Correct Content-Type and CORS for agent files (llms.txt, .md, /.well-known/*).
+ *  - Everything else passes through to the origin unchanged.
  *
- *  - /.well-known/search?q= → ricerca per agenti in Markdown (search.js) sull'indice generato in build.
- *  - /a2a e /.well-known/agent-card.json → A2A (a2a.js): le stesse istruzioni via Agent2Agent.
- *  - /mcp → server MCP (Streamable HTTP) con i tool del sito definiti in site.js (gli stessi di WebMCP).
- *  - Registro: ogni richiesta (tranne gli asset statici) viene classificata — agente, crawler o persona — e
- *    scritta in Analytics Engine (agents.js). Solo osservazione: nessun blocco.
- *  - Identificazione opzionale (oauth.js): OAuth 2.1 + auth.md "anonymous". Chi manda un token valido viene
- *    registrato con il suo nome; chi non lo manda è accettato uguale. Mai 401.
+ *  - /.well-known/search?q= → search for agents in Markdown (search.js) over the index generated at build time.
+ *  - /a2a and /.well-known/agent-card.json → A2A (a2a.js): the same instructions via Agent2Agent.
+ *  - /mcp → MCP server (Streamable HTTP) with the site tools defined in site.js (the same as WebMCP).
+ *  - Log: every request (except static assets) is classified — agent, crawler or person — and
+ *    written to Analytics Engine (agents.js). Observation only: no blocking.
+ *  - Optional identification (oauth.js): OAuth 2.1 + auth.md "anonymous". Whoever sends a valid token is
+ *    logged under its name; whoever doesn't is accepted all the same. Never 401.
  *
- * Configurazione in wrangler.toml → [vars] BASE, LINKS (righe "url; rel=...").
+ * Configuration in wrangler.toml → [vars] BASE, LINKS (lines "url; rel=...").
  */
 import { classify, logEvent, resourceOf } from "./agents.js";
 import { handleA2A } from "./a2a.js";
@@ -92,7 +92,7 @@ export default {
   },
 };
 
-/** Content-Type corretti per i file degli agenti (GitHub Pages li servirebbe come octet-stream o text/plain). */
+/** Correct Content-Type for agent files (GitHub Pages would serve them as octet-stream or text/plain). */
 export function agentType(path) {
   if (path === "/.well-known/api-catalog") return "application/linkset+json";
   if (path.startsWith("/.well-known/") && path.endsWith(".json")) return "application/json";
@@ -101,7 +101,7 @@ export function agentType(path) {
   return "";
 }
 
-/** true se il client preferisce markdown a HTML (q-value di text/markdown ≥ text/html). */
+/** true if the client prefers markdown to HTML (q-value of text/markdown ≥ text/html). */
 export function wantsMarkdown(accept) {
   const q = (type) => {
     for (const part of accept.toLowerCase().split(",")) {

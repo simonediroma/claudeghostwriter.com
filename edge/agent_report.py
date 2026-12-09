@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Report delle attività degli agenti AI su elchucharon.com e claudeghostwriter.com
-(Workers Analytics Engine, dataset "agent_activity", scritto da edge/agents.js).
+Report of AI agent activity on elchucharon.com and claudeghostwriter.com
+(Workers Analytics Engine, dataset "agent_activity", written by edge/agents.js).
 
-USO:
+USAGE:
   CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_API_TOKEN=... python edge/agent_report.py [--days 7] [--site elchucharon.com]
-Il token serve con il permesso "Account Analytics: Read". Output: Markdown su stdout.
+The token needs the "Account Analytics: Read" permission. Output: Markdown on stdout.
 """
 from __future__ import annotations
 
@@ -16,10 +16,10 @@ import sys
 import urllib.request
 
 DATASET = "agent_activity"
-# Colonne: vedi lo schema in edge/agents.js
+# Columns: see the schema in edge/agents.js
 SITE, KIND, AGENT, OPERATOR, RESOURCE, PATH, DETAIL = (f"blob{i}" for i in range(1, 8))
-CLIENT = "blob11"  # agente identificato (OAuth / auth.md)
-SRC = "blob12"  # canale di provenienza (?src= o Referer esterno)
+CLIENT = "blob11"  # identified agent (OAuth / auth.md)
+SRC = "blob12"  # source channel (?src= or external Referer)
 
 
 def sql(account: str, token: str, query: str) -> list[dict]:
@@ -32,7 +32,7 @@ def sql(account: str, token: str, query: str) -> list[dict]:
 
 def table(rows: list[dict], cols: list[str]) -> str:
     if not rows:
-        return "_nessun dato_\n"
+        return "_no data_\n"
     out = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
     out += ["| " + " | ".join(str(r.get(c, "")) for c in cols) + " |" for r in rows]
     return "\n".join(out) + "\n"
@@ -45,7 +45,7 @@ def main() -> int:
     args = ap.parse_args()
     account, token = os.environ.get("CLOUDFLARE_ACCOUNT_ID"), os.environ.get("CLOUDFLARE_API_TOKEN")
     if not account or not token:
-        print("Servono CLOUDFLARE_ACCOUNT_ID e CLOUDFLARE_API_TOKEN (Account Analytics: Read).", file=sys.stderr)
+        print("CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are required (Account Analytics: Read).", file=sys.stderr)
         return 1
 
     where = f"timestamp > NOW() - INTERVAL '{args.days}' DAY"
@@ -55,44 +55,44 @@ def main() -> int:
         f"SELECT {select}, SUM(_sample_interval) AS hits FROM {DATASET} WHERE {where} {extra} "
         f"{'GROUP BY ' + group if group else ''} ORDER BY {order} LIMIT {limit}")
 
-    print(f"# Attività degli agenti — ultimi {args.days} giorni{' — ' + args.site if args.site else ''}\n")
+    print(f"# Agent activity — last {args.days} days{' — ' + args.site if args.site else ''}\n")
 
-    print("## Chi arriva\n")
+    print("## Who arrives\n")
     print(table(q(f"{SITE} AS site, {KIND} AS kind, {AGENT} AS agent, {OPERATOR} AS operator",
                   group="site, kind, agent, operator"), ["site", "kind", "agent", "operator", "hits"]))
 
-    print("## Da dove arrivano (canale: ?src= o Referer)\n")
+    print("## Where they come from (channel: ?src= or Referer)\n")
     print(table(q(f"{SITE} AS site, {SRC} AS src, {KIND} AS kind, {AGENT} AS agent",
                   extra=f"AND {SRC} != ''", group="site, src, kind, agent"), ["site", "src", "kind", "agent", "hits"]))
 
-    print("## Cosa leggono gli agenti\n")
+    print("## What agents read\n")
     print(table(q(f"{SITE} AS site, {RESOURCE} AS resource, {DETAIL} AS detail",
                   extra=f"AND {KIND} != 'human' AND {RESOURCE} IN ('welcome', 'instruction', 'catalog', 'llms', 'markdown', 'file')",
                   group="site, resource, detail"), ["site", "resource", "detail", "hits"]))
 
-    print("## Ricerche degli agenti (/.well-known/search)\n")
+    print("## Agent searches (/.well-known/search)\n")
     print(table(q(f"{SITE} AS site, {AGENT} AS agent, {DETAIL} AS query", extra=f"AND {RESOURCE} = 'search'",
                   group="site, agent, query"), ["site", "agent", "query", "hits"]))
 
-    print("## Chiamate MCP e A2A\n")
+    print("## MCP and A2A calls\n")
     print(table(q(f"{SITE} AS site, {AGENT} AS agent, {DETAIL} AS calls", extra=f"AND {RESOURCE} IN ('mcp', 'a2a')",
                   group="site, agent, calls"), ["site", "agent", "calls", "hits"]))
 
-    print("## Azioni (proposte di capitolo, richieste KDP)\n")
+    print("## Actions (chapter proposals, KDP requests)\n")
     print(table(q(f"{SITE} AS site, {KIND} AS kind, {AGENT} AS agent, {DETAIL} AS action, double2 AS status",
                   extra=f"AND {RESOURCE} = 'action'", group="site, kind, agent, action, status"),
                 ["site", "kind", "agent", "action", "status", "hits"]))
 
-    print("## Agenti identificati (OAuth / auth.md, facoltativo)\n")
+    print("## Identified agents (OAuth / auth.md, optional)\n")
     print(table(q(f"{SITE} AS site, {CLIENT} AS client, {AGENT} AS agent, {RESOURCE} AS resource",
                   extra=f"AND {CLIENT} != ''", group="site, client, agent, resource"),
                 ["site", "client", "agent", "resource", "hits"]))
 
-    print("## Registrazioni e token emessi\n")
+    print("## Registrations and tokens issued\n")
     print(table(q(f"{SITE} AS site, {DETAIL} AS step", extra=f"AND {RESOURCE} = 'auth'", group="site, step"),
                 ["site", "step", "hits"]))
 
-    print("## Percorso per agente (welcome → istruzioni → azione)\n")
+    print("## Path per agent (welcome → instructions → action)\n")
     rows = q(f"{SITE} AS site, {AGENT} AS agent, "
              f"SUM(IF({RESOURCE} = 'welcome', _sample_interval, 0)) AS welcome, "
              f"SUM(IF({RESOURCE} = 'instruction', _sample_interval, 0)) AS instructions, "

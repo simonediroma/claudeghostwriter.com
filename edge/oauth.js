@@ -1,23 +1,23 @@
 /**
- * Identificazione OPZIONALE degli agenti: OAuth 2.1 + auth.md (flusso "anonymous").
+ * OPTIONAL agent identification: OAuth 2.1 + auth.md ("anonymous" flow).
  *
- * Principio: il know-how è libero. Nessuna risorsa richiede un token e il sito non risponde mai 401.
- * Un agente che vuole farsi riconoscere ottiene un token in un passo, senza login né consenso umano;
- * se lo manda (Authorization: Bearer) il registro sa chi è. Chi non lo manda è accettato uguale.
+ * Principle: the know-how is free. No resource requires a token and the site never responds 401.
+ * An agent that wants to be recognized gets a token in one step, with no login or human consent;
+ * if it sends it (Authorization: Bearer) the log knows who it is. Agents that don't are accepted all the same.
  *
- * Senza stato: niente database. client_id, codici e token sono JWT ES256 firmati con la chiave privata
- * nel secret OAUTH_JWK (JWK P-256 con "d"); la chiave pubblica è in /.well-known/jwks.json.
- * Senza il secret i metadati restano pubblicati ma gli endpoint che emettono token rispondono 503.
+ * Stateless: no database. client_id, codes and tokens are ES256 JWTs signed with the private key
+ * in the OAUTH_JWK secret (P-256 JWK with "d"); the public key is at /.well-known/jwks.json.
+ * Without the secret the metadata stays published but the token-issuing endpoints respond 503.
  *
  * Endpoint:
  *   GET  /.well-known/oauth-protected-resource[/mcp]   RFC 9728
- *   GET  /.well-known/oauth-authorization-server       RFC 8414 (+ blocco agent_auth di auth.md)
+ *   GET  /.well-known/oauth-authorization-server       RFC 8414 (+ auth.md agent_auth block)
  *   GET  /.well-known/jwks.json
- *   POST /oauth/register                                RFC 7591, registrazione dinamica
- *   GET  /oauth/authorize                               authorization code + PKCE S256, approvato subito
+ *   POST /oauth/register                                RFC 7591, dynamic registration
+ *   GET  /oauth/authorize                               authorization code + PKCE S256, approved immediately
  *   POST /oauth/token                                   authorization_code | refresh_token | client_credentials
  *   POST /agent/auth                                    auth.md: {"type":"anonymous"} → credential
- *   POST /agent/auth/claim                              auth.md: nessun claim necessario (non raccoglie email)
+ *   POST /agent/auth/claim                              auth.md: no claim needed (no email collected)
  */
 const enc = new TextEncoder();
 const SCOPE = "read";
@@ -54,7 +54,7 @@ async function sign(k, typ, claims) {
   return `${head}.${body}.${b64u(sig)}`;
 }
 
-/** Verifica un JWT emesso da qui. Ritorna i claim o null. */
+/** Verifies a JWT issued here. Returns the claims or null. */
 async function verify(k, token, typ) {
   const parts = String(token || "").split(".");
   if (parts.length !== 3) return null;
@@ -131,8 +131,8 @@ async function issue(k, base, client, refresh = true) {
 }
 
 /**
- * Gestisce i percorsi OAuth/auth.md. Ritorna [Response, dettaglio per il registro] oppure null
- * se il percorso non è suo.
+ * Handles the OAuth/auth.md paths. Returns [Response, detail for the log], or null
+ * if the path is not one of its own.
  */
 export async function handleOAuth(req, url, env, siteName) {
   const base = (env.BASE || url.origin).replace(/\/$/, "");
@@ -149,7 +149,7 @@ export async function handleOAuth(req, url, env, siteName) {
   if (p === "/.well-known/jwks.json") return [json({ keys: k ? [k.jwk] : [] }, 200, { "Cache-Control": "public, max-age=3600" }), "jwks"];
   if (!k) return [oerr("temporarily_unavailable", "Identification is not configured yet. Nothing on this site needs it: go on without a credential.", 503), "no-key"];
 
-  // RFC 7591: registrazione dinamica. client_id = JWT firmato con nome e redirect_uris (nessun archivio).
+  // RFC 7591: dynamic registration. client_id = signed JWT with name and redirect_uris (no storage).
   if (p === "/oauth/register" && req.method === "POST") {
     const b = await body(req);
     const redirects = (Array.isArray(b.redirect_uris) ? b.redirect_uris : []).map(String).slice(0, 10);
@@ -166,7 +166,7 @@ export async function handleOAuth(req, url, env, siteName) {
     return [json(out, 201), "register:" + name];
   }
 
-  // Authorization code + PKCE: approvato subito, nessuna pagina di login o consenso.
+  // Authorization code + PKCE: approved immediately, no login or consent page.
   if (p === "/oauth/authorize" && req.method === "GET") {
     const q = url.searchParams;
     const client = await verify(k, q.get("client_id"), "client+jwt");
@@ -191,7 +191,7 @@ export async function handleOAuth(req, url, env, siteName) {
     const b = await body(req);
     let id = b.client_id, secret = b.client_secret;
     const basic = (req.headers.get("Authorization") || "").match(/^Basic\s+(.+)$/i);
-    if (basic) { try { [id, secret] = atob(basic[1]).split(":").map(decodeURIComponent); } catch { /* ignorato */ } }
+    if (basic) { try { [id, secret] = atob(basic[1]).split(":").map(decodeURIComponent); } catch { /* ignored */ } }
 
     if (b.grant_type === "authorization_code") {
       const code = await verify(k, b.code, "code+jwt");
@@ -213,7 +213,7 @@ export async function handleOAuth(req, url, env, siteName) {
     return [oerr("unsupported_grant_type", "Use authorization_code, refresh_token or client_credentials"), "token:bad-grant"];
   }
 
-  // auth.md, flusso anonymous: un passo, credenziale subito.
+  // auth.md, anonymous flow: one step, credential right away.
   if (p === "/agent/auth" && req.method === "POST") {
     const b = await body(req);
     if (b.type && b.type !== "anonymous")
@@ -240,8 +240,8 @@ export async function handleOAuth(req, url, env, siteName) {
 }
 
 /**
- * Chi si è identificato? Legge Authorization: Bearer (token di /oauth/token o di /agent/auth).
- * { client: "nome#agt_…", signal: "oauth" | "oauth-invalid" | "" }. Non blocca mai.
+ * Who identified themselves? Reads Authorization: Bearer (token from /oauth/token or /agent/auth).
+ * { client: "name#agt_…", signal: "oauth" | "oauth-invalid" | "" }. Never blocks.
  */
 export async function identify(req, env) {
   const m = (req.headers.get("Authorization") || "").match(/^Bearer\s+(\S+)$/i);
