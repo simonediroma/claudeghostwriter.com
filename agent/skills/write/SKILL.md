@@ -1,6 +1,6 @@
 ---
 name: write
-description: "Draft a chapter or section from the confirmed summary, the outline, the voice fingerprint, the genre preset and the book's memory. Use after ask-before-writing; the result is a draft meant to be demolished, not a final text."
+description: "Draft a chapter or section from the confirmed summary, the outline, the voice fingerprint, the genre preset and the book's memory. Use to write a book chapter in the author's voice, after ask-before-writing; the result is a draft meant to be demolished, not a final text."
 license: MIT
 metadata:
   part-of: ghost-writer

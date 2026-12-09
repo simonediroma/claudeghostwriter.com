@@ -1,8 +1,8 @@
 name: Deploy edge worker
 
-# Worker davanti a GitHub Pages: Link header e markdown per agenti (vedi docs/AGENT-READY.md).
-# Secrets richiesti: CLOUDFLARE_API_TOKEN (Workers Scripts:Edit + Workers Routes:Edit sulla zona)
-# e CLOUDFLARE_ACCOUNT_ID.
+# Worker in front of GitHub Pages: Link header and markdown for agents (see docs/AGENT-READY.md).
+# Required secrets: CLOUDFLARE_API_TOKEN (Workers Scripts:Edit + Workers Routes:Edit on the zone)
+# and CLOUDFLARE_ACCOUNT_ID.
 on:
   push:
     branches: [main]

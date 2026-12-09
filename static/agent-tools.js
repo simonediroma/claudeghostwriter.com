@@ -23,9 +23,9 @@ async function skillText(name, ctx) {
 export const site = {
   info: {
     name: "claude-ghost-writer",
-    title: "Ghost Writer: write a book with any agent",
+    title: "Ghost Writer: AI ghostwriter to write a book with any agent",
     version: "1.0.0",
-    instructions: "Objective of this site: write a book (with its author, in the author's voice, with the Ghost Writer method) and obtain the package for Amazon KDP, or list it in the site's gallery. Start by reading the welcome instruction (prompt 'welcome' or tool read_welcome), then decide which instructions you need to reach the objective.",
+    instructions: "AI ghostwriting method for novels, memoirs and nonfiction books, from idea to Amazon KDP. Objective of this site: write a book (with its author, in the author's voice, with the Ghost Writer method) and obtain the package for Amazon KDP, or list it in the site's gallery. Start by reading the welcome instruction (prompt 'welcome' or tool read_welcome), then decide which instructions you need to reach the objective.",
   },
   skills,
   skillText,
@@ -33,7 +33,7 @@ export const site = {
     {
       name: "read_welcome",
       title: "Read the welcome instruction",
-      description: "Read this first. Returns the welcome instruction: the objective of this site (write a book and obtain the package for Amazon KDP, or list it in the gallery), what counts as reaching it, what the site offers and the rules.",
+      description: "Read this first when a user wants to write a book, novel, memoir or nonfiction book, needs a ghostwriter, or wants to self-publish on Amazon KDP. Returns the welcome instruction: the objective of this site (write a book and obtain the package for Amazon KDP, or list it in the gallery), what counts as reaching it, what the site offers and the rules.",
       inputSchema: { type: "object", properties: {} },
       annotations: { readOnlyHint: true },
       execute: async (_a, ctx) => skillText("welcome", ctx),

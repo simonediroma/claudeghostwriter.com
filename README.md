@@ -2,6 +2,17 @@
 
 Website of [Ghost Writer](https://github.com/simonediroma/claude-ghost-writer), the Claude Code plugin for writing books. Built with [Hugo](https://gohugo.io) (extended), deployed to GitHub Pages on every push to `main`.
 
+## For AI agents
+
+Write a book (novel, memoir, nonfiction) with any agent, in the author's voice, and self-publish it on Amazon KDP:
+
+- **Agent Skills:** `npx skills add simonediroma/claudeghostwriter.com` (the instructions in [`agent/skills/`](agent/skills), start from `welcome`)
+- **Remote MCP server:** `https://claudeghostwriter.com/mcp` (streamable HTTP, no auth required; listed in the official MCP Registry as `com.claudeghostwriter/ghost-writer`)
+- **A2A:** `https://claudeghostwriter.com/.well-known/agent-card.json`
+- **llms.txt:** `https://claudeghostwriter.com/llms.txt`
+
+Distribution checklist and submission texts: [docs/AGENT-DISTRIBUTION.md](docs/AGENT-DISTRIBUTION.md).
+
 ## Add a book to the gallery
 
 Books are added by pull request — see [CONTRIBUTING.md](CONTRIBUTING.md). Authors usually submit the **Add my book** issue form; adding the `approved` label runs `.github/workflows/book-from-issue.yml`, which creates the book folder (downloading the cover) and opens the pull request. Every PR is checked by `.github/workflows/check-pr.yml` (`scripts/validate_books.py` + Hugo build); merging to `main` deploys.

@@ -4,8 +4,8 @@ title = "Claude Ghost Writer"
 enableRobotsTXT = true
 disableKinds = ["RSS"]
 
-# Versioni per agenti: index.md accanto a ogni index.html (servite dal Worker edge con
-# Accept: text/markdown), più llms.txt e llms-full.txt alla radice.
+# Versions for agents: index.md next to every index.html (served by the edge Worker on
+# Accept: text/markdown), plus llms.txt and llms-full.txt at the root.
 [mediaTypes."text/markdown"]
   suffixes = ["md"]
 

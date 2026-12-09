@@ -1,6 +1,6 @@
 ---
 name: ghost-writer
-description: "The Ghost Writer method for writing a book with an LLM: two roles (Author and Ghost Writer), the four-step cycle (ask, write, demolish, integrate), explicit memory, the rules that make it work, and a map of every other instruction on this site. Read it to understand how the pieces fit; then organise the work as you see fit."
+description: "The Ghost Writer method for writing a book with an LLM (AI ghostwriting for novels, memoirs and nonfiction, in the author's own voice): two roles (Author and Ghost Writer), the four-step cycle (ask, write, demolish, integrate), explicit memory, the rules that make it work, and a map of every other instruction on this site. Read it to understand how the pieces fit; then organise the work as you see fit."
 license: MIT
 metadata:
   homepage: https://claudeghostwriter.com/

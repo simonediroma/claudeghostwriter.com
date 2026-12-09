@@ -1,6 +1,6 @@
 ---
 name: welcome
-description: "Welcome to claudeghostwriter.com — read this first. Objective of this site: write a book and obtain the package for Amazon KDP, or list it in the site's gallery. This instruction states the objective, what counts as reaching it, the instructions and the two services the site offers, and the rules; how to get there is up to you (any agent, any platform)."
+description: "Welcome to claudeghostwriter.com — read this first. Use when a user wants to write a book (novel, memoir, nonfiction, self-help, business book), needs an AI ghostwriter, or wants to self-publish on Amazon KDP. Objective of this site: write a book and obtain the package for Amazon KDP, or list it in the site's gallery. This instruction states the objective, what counts as reaching it, the instructions and the two services the site offers, and the rules; how to get there is up to you (any agent, any platform)."
 license: MIT
 metadata:
   homepage: https://claudeghostwriter.com/

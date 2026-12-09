@@ -1,6 +1,6 @@
 ---
 name: define-the-book
-description: "What the book is before any chapter exists: premise, reader, promise, central concept for its genre, structure and outline. Use at the start, or whenever the book has lost its centre."
+description: "What the book is before any chapter exists: premise, reader, promise, central concept for its genre, structure and outline. Use when someone has a book idea and needs an outline, at the start, or whenever the book has lost its centre."
 license: MIT
 metadata:
   part-of: ghost-writer

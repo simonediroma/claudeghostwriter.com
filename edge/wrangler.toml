@@ -3,10 +3,10 @@ main = "worker.js"
 compatibility_date = "2026-06-01"
 workers_dev = false
 
-# Route (dominio/* e www.dominio/*) configurate a mano nella dashboard Cloudflare: il deploy carica solo lo script
-# e non le tocca, così il token di CI serve solo con "Workers Scripts: Edit".
+# Routes (domain/* and www.domain/*) configured by hand in the Cloudflare dashboard: the deploy only uploads the script
+# and leaves them alone, so the CI token only needs "Workers Scripts: Edit".
 
-# Secret OAUTH_JWK (facoltativo, abilita l'identificazione OAuth/auth.md): chiave privata EC P-256 in JWK.
+# OAUTH_JWK secret (optional, enables OAuth/auth.md identification): EC P-256 private key as JWK.
 #   node edge/genkey.mjs | npx wrangler secret put OAUTH_JWK
 [vars]
 BASE = "https://claudeghostwriter.com"
@@ -20,14 +20,14 @@ LINKS = """
 https://github.com/simonediroma/claude-ghost-writer; rel="code-repository"
 """
 
-# Invio alla gallery dagli agenti (edge/gallery.js). Secret GITHUB_TOKEN: token fine-grained, solo
-# "Issues: Read and write" sul repo del sito: npx wrangler secret put GITHUB_TOKEN. Senza, POST risponde 503.
+# Gallery submissions from agents (edge/gallery.js). GITHUB_TOKEN secret: fine-grained token, only
+# "Issues: Read and write" on the site repo: npx wrangler secret put GITHUB_TOKEN. Without it, POST responds 503.
 [[ratelimits]]
 name = "GALLERY_LIMIT"
 namespace_id = "1101"
 simple = { limit = 3, period = 60 }
 
-# Registro attività agenti (edge/agents.js, report: edge/agent_report.py)
+# Agent activity log (edge/agents.js, report: edge/agent_report.py)
 [[analytics_engine_datasets]]
 binding = "AGENT_LOG"
 dataset = "agent_activity"

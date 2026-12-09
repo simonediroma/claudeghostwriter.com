@@ -14,7 +14,10 @@
         "help me write a book in my own voice",
         "how do I structure and draft a novel chapter by chapter",
         "critique my book chapter like a hostile reader",
-        "turn my idea into a book outline"
+        "turn my idea into a book outline",
+        "write a memoir with AI",
+        "AI ghostwriter for a nonfiction or business book",
+        "help me finish my novel without losing my voice"
       ]
     },
     {
@@ -26,7 +29,9 @@
         "skills for writing a book with an AI agent",
         "constructive demolition protocol for a manuscript",
         "export a manuscript to EPUB, PDF or DOCX",
-        "prepare a book for Amazon KDP"
+        "prepare a book for Amazon KDP",
+        "ghostwriting skills for Claude, Codex or any agent",
+        "keep characters and timeline consistent across chapters"
       ]
     },
     {
@@ -37,7 +42,8 @@
       "representativeQueries": [
         "prepare my finished book for Amazon KDP",
         "print-ready paperback cover with spine for KDP",
-        "Kindle EPUB and KDP listing for my book"
+        "Kindle EPUB and KDP listing for my book",
+        "self-publish my book on Amazon KDP"
       ]
     },
     {

@@ -1,7 +1,7 @@
 /**
- * Server MCP minimale (Streamable HTTP, stateless, risposte JSON) per il Worker edge.
- * Espone gli stessi tool del sito usati da WebMCP (site → agent-tools.js), le skill come
- * prompt MCP e come risorse. Nessuna sessione: ogni POST è una richiesta JSON-RPC indipendente.
+ * Minimal MCP server (Streamable HTTP, stateless, JSON responses) for the edge Worker.
+ * Exposes the same site tools used by WebMCP (site → agent-tools.js), and the skills as
+ * MCP prompts and as resources. No sessions: each POST is an independent JSON-RPC request.
  */
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
@@ -13,7 +13,7 @@ export async function handleMcp(req, site, ctx) {
   };
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method === "GET") {
-    // Niente stream SSE lato server: informazioni per chi apre l'URL nel browser.
+    // No server-side SSE stream: info for whoever opens the URL in a browser.
     return Response.json({ name: site.info.name, transport: "streamable-http", usage: "POST JSON-RPC 2.0 messages here", card: "/.well-known/mcp/server-card.json" },
       { status: 405, headers: { ...cors, Allow: "POST, OPTIONS" } });
   }
@@ -35,7 +35,7 @@ async function dispatch(msg, site, ctx) {
   if (!msg || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") return rpcError(msg?.id ?? null, -32600, "Invalid Request");
   const { id, method, params = {} } = msg;
   ctx.onCall?.(method + (params.name ? ":" + params.name : params.uri ? ":" + String(params.uri).split("/").slice(-2, -1)[0] : ""));
-  if (id === undefined) return null; // notifica
+  if (id === undefined) return null; // notification
   try {
     return { jsonrpc: "2.0", id, result: await call(method, params, site, ctx) };
   } catch (e) {

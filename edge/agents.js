@@ -1,28 +1,28 @@
 /**
- * Riconoscimento e registro delle richieste degli agenti AI (nessun blocco, nessuna autenticazione:
- * si osserva soltanto). Dati in Workers Analytics Engine, dataset "agent_activity" (binding AGENT_LOG).
- * Niente IP né dati personali: user agent ridotto al nome dell'agente, percorso, tipo di risorsa, paese.
+ * Recognition and logging of AI agent requests (no blocking, no authentication:
+ * observation only). Data in Workers Analytics Engine, dataset "agent_activity" (binding AGENT_LOG).
+ * No IPs or personal data: user agent reduced to the agent name, path, resource type, country.
  *
- * Schema del data point (per le query SQL di edge/agent_report.py):
- *   index1  agent      nome dell'agente ("Claude-User", "ChatGPT-User", "unknown-agent", "human"…)
- *   blob1   site       es. "elchucharon.com"
+ * Data point schema (for the SQL queries in edge/agent_report.py):
+ *   index1  agent      agent name ("Claude-User", "ChatGPT-User", "unknown-agent", "human"…)
+ *   blob1   site       e.g. "elchucharon.com"
  *   blob2   kind       "agent" | "crawler" | "human"
- *   blob3   agent      come index1
+ *   blob3   agent      same as index1
  *   blob4   operator   "Anthropic", "OpenAI"…
  *   blob5   resource   "welcome" | "instruction" | "catalog" | "mcp" | "markdown" | "llms" | "page" | "action" | "file" | "auth" | "a2a" | "search" | "gallery"
  *   blob6   path
- *   blob7   detail     query di ricerca, nome dell'istruzione, metodo MCP + tool/prompt, nome dell'azione
+ *   blob7   detail     search query, instruction name, MCP method + tool/prompt, action name
  *   blob8   method
  *   blob9   country
- *   blob10  signals    perché è stato classificato agente (ua, accept-md, agent-path, oauth, web-bot-auth…)
- *   blob11  client     agente identificato con OAuth/auth.md: "nome#agt_…" (vuoto se anonimo)
- *   blob12  src        canale da cui arriva: ?src= dell'URL (es. "mcp-registry", "smithery"), altrimenti
- *                      "ref:<host>" del Referer esterno, altrimenti vuoto
- *   double1 1 (conteggio)   double2 status HTTP   double3 byte della risposta (se noti)
+ *   blob10  signals    why it was classified as an agent (ua, accept-md, agent-path, oauth, web-bot-auth…)
+ *   blob11  client     agent identified via OAuth/auth.md: "name#agt_…" (empty if anonymous)
+ *   blob12  src        source channel: ?src= from the URL (e.g. "mcp-registry", "smithery"), otherwise
+ *                      "ref:<host>" of the external Referer, otherwise empty
+ *   double1 1 (count)   double2 HTTP status   double3 response bytes (if known)
  */
 
-// [regex sullo user agent, nome, operatore, tipo]. "agent" = agisce per un utente in tempo reale;
-// "crawler" = indicizzazione o addestramento.
+// [user agent regex, name, operator, kind]. "agent" = acts for a user in real time;
+// "crawler" = indexing or training.
 const KNOWN = [
   [/Claude-User/i, "Claude-User", "Anthropic", "agent"],
   [/Claude-SearchBot/i, "Claude-SearchBot", "Anthropic", "crawler"],
@@ -55,7 +55,7 @@ const KNOWN = [
 
 const AGENT_PATHS = /^\/(\.well-known\/(agent-skills|mcp|ai-catalog|api-catalog|openapi|search|agent-card)|llms(-full)?\.txt$|mcp\/?$|a2a$|auth\.md$|agent\/(auth|gallery)|oauth\/)/;
 
-/** Classifica una richiesta. Non blocca mai nulla. */
+/** Classifies a request. Never blocks anything. */
 export function classify(req, url) {
   const ua = req.headers.get("User-Agent") || "";
   const accept = req.headers.get("Accept") || "";
@@ -78,18 +78,18 @@ export function classify(req, url) {
   return { kind, agent, operator, signals: signals.join(","), src: sourceOf(req, url) };
 }
 
-/** Canale di provenienza: ?src= (solo [a-z0-9._-], max 40), altrimenti l'host di un Referer esterno. */
+/** Source channel: ?src= (only [a-z0-9._-], max 40), otherwise the host of an external Referer. */
 export function sourceOf(req, url) {
   const q = (url.searchParams.get("src") || "").toLowerCase();
   if (/^[a-z0-9._-]{1,40}$/.test(q)) return q;
   try {
     const ref = new URL(req.headers.get("Referer") || "");
     if (ref.host && ref.host !== url.host && !ref.host.endsWith("." + url.host)) return "ref:" + ref.host.slice(0, 60);
-  } catch { /* nessun Referer o non valido */ }
+  } catch { /* no Referer or invalid */ }
   return "";
 }
 
-/** Tipo di risorsa e dettaglio (es. nome dell'istruzione letta). */
+/** Resource type and detail (e.g. name of the instruction read). */
 export function resourceOf(url, req) {
   const p = url.pathname;
   let m;
@@ -100,11 +100,11 @@ export function resourceOf(url, req) {
   if (/^\/llms(-full)?\.txt$/.test(p)) return ["llms", p.slice(1)];
   if (/\.md$/.test(p) || /text\/markdown/i.test(req.headers.get("Accept") || "")) return ["markdown", ""];
   if (/\.(pdf|epub|zip|plugin)$/i.test(p)) return ["file", p.split("/").pop()];
-  if (/\.[a-z0-9]{2,5}$/i.test(p) && !/\.html?$/i.test(p)) return [null, ""]; // asset statici: non registrati
+  if (/\.[a-z0-9]{2,5}$/i.test(p) && !/\.html?$/i.test(p)) return [null, ""]; // static assets: not logged
   return ["page", ""];
 }
 
-/** Scrive un evento. Silenzioso se il binding non c'è (es. sviluppo locale). */
+/** Writes an event. Silent if the binding is missing (e.g. local development). */
 export function logEvent(env, site, who, { resource, path, detail = "", method = "GET", status = 0, bytes = 0, country = "" }) {
   if (!env || !env.AGENT_LOG || !resource) return;
   try {
@@ -113,5 +113,5 @@ export function logEvent(env, site, who, { resource, path, detail = "", method =
       blobs: [site, who.kind, who.agent, who.operator, resource, path.slice(0, 200), String(detail).slice(0, 200), method, country, who.signals, who.client || "", who.src || ""],
       doubles: [1, status, bytes],
     });
-  } catch { /* il registro non deve mai rompere una risposta */ }
+  } catch { /* logging must never break a response */ }
 }

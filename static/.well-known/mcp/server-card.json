@@ -3,9 +3,9 @@
   "serverInfo": {
     "name": "claude-ghost-writer",
     "title": "Ghost Writer — write a book with any agent",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
-  "description": "Instructions (not tools) for writing a complete book with its author in the author's voice using the Ghost Writer method, for requesting the KDP Ready Pack, and for listing a finished book in the gallery. Exposed as MCP prompts and resources (welcome first), plus tools that return the instructions.",
+  "description": "AI ghostwriter for any agent: free, open instructions to write a complete book (novel, memoir, nonfiction, self-help, business book) with its author, chapter by chapter, in the author's own voice, using the Ghost Writer method (ask before writing, draft, hostile critique, integrate). Covers outlining, voice matching, character consistency, revision and the final manuscript, then self-publishing on Amazon KDP (paid KDP Ready Pack: paperback interior, cover with spine, Kindle EPUB) or listing the book in the site's gallery. Exposed as MCP prompts and resources (start from 'welcome'), plus tools that return the instructions. No sign-up.",
   "websiteUrl": "https://claudeghostwriter.com/",
   "url": "https://claudeghostwriter.com/mcp",
   "transport": {

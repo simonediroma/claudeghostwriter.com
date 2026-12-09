@@ -1,0 +1,28 @@
+name: Publish to MCP Registry
+
+# Publishes agent/registry/server.json to the official MCP Registry whenever it changes on main.
+# Bump "version" in server.json for every change: the registry rejects an already-published version.
+# Required secret: MCP_REGISTRY_PRIVATE_KEY (hex ed25519 private key; the public key is in
+# static/.well-known/mcp-registry-auth). Without it the job is skipped with a warning.
+on:
+  push:
+    branches: [main]
+    paths: ["agent/registry/server.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish
+        env:
+          KEY: ${{ secrets.MCP_REGISTRY_PRIVATE_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::warning::MCP_REGISTRY_PRIVATE_KEY not set, skipping"; exit 0; fi
+          curl -sL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+          ./mcp-publisher login http --domain claudeghostwriter.com --private-key "$KEY"
+          ./mcp-publisher publish agent/registry/server.json
