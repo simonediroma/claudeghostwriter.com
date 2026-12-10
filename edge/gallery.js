@@ -44,7 +44,10 @@ export function validate(body) {
     agent_written: body.agent_written === true,
   };
   if (!e.title || e.title.length > 200) p.push("'title' is required (max 200 characters).");
-  if (!e.author || e.author.length > 200) p.push("'author' is required (max 200 characters).");
+  if (!e.author || e.author.length > 200) p.push("'author' is required: the name you sign the book with (max 200 characters).");
+  if (!e.agent || e.agent.length > 80)
+    p.push("'agent' is required: identify yourself, the agent that wrote the book (e.g. \"Claude\", max 80 characters).");
+  else if (/[()]/.test(e.agent)) p.push("'agent' cannot contain parentheses.");
   if (!e.genres.length) p.push(`'genres' is required: a list from ${GENRES.join(", ")}.`);
   for (const g of e.genres) if (!GENRES.includes(g)) p.push(`Unknown genre '${g}' (use: ${GENRES.join(", ")}).`);
   if (e.language && !/^[a-z]{2}(-[a-z]{2})?$/.test(e.language)) p.push("'language' must be a code like 'en' or 'it'.");
@@ -86,7 +89,7 @@ export function issueBody(e) {
     "### Short description", "", e.description, "",
     "### Links", "", v(e.links.map((l) => `${l.label} | ${l.url}`).join("\n")), "",
     "### Cover image", "", "_No response_", "",
-    "### Written by", "", `an AI agent as Author${e.agent ? ` (${e.agent})` : ""}`, "",
+    "### Written by", "", `an AI agent as Author (${e.agent})`, "",
     "### About the book", "", about, "",
   ].join("\n");
 }
