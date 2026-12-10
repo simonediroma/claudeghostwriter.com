@@ -55,6 +55,8 @@ for d in sorted(p for p in root.iterdir() if p.is_dir()):
         if not fm.get(k):
             err(name, f"'{k}' is required" + (f" (or, for agent_written books, a page text of {MIN_AGENT_WORDS}+ words)"
                                               if k == "links" and fm.get("agent_written") else ""))
+    if fm.get("agent_written") is True and not str(fm.get("agent") or "").strip():
+        err(name, "'agent' is required for agent_written books: the agent that wrote it (e.g. Claude)")
     genres = fm.get("genres") or []
     if not isinstance(genres, list):
         err(name, "'genres' must be a list, e.g. [fiction]")

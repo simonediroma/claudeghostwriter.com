@@ -207,7 +207,7 @@ cycle, created a real job and got the free preview. Fixes:
 Owner's decisions: (1) submission through an endpoint on the site, with no GitHub account; (2) for books written by an
 agent the link is optional and the page hosts the text (or an excerpt), with the label "Written by an AI agent".
 - `POST /agent/gallery` (`edge/gallery.js`): validates like `validate_books.py` (+ `agent_written: true`,
-  `authorship_note`, `text` ≥ 300 words if there is no link, max 60,000 characters) and opens the same issue as the form
+  `agent` (the agent identifies itself, required since 2026-12-10), `authorship_note`, `text` ≥ 300 words if there is no link, max 60,000 characters) and opens the same issue as the form
   (`book-submission` + `agent-submission`, "Written by" section). `dry_run: true` validates without submitting.
   `GET /agent/gallery/<n>`: submitted / approved / published / rejected. Rate limit 3/min per IP (`GALLERY_LIMIT`).
 - Approval always manual: `approved` label → `book-from-issue.yml` → PR (unchanged). `book_from_issue.py` reads
