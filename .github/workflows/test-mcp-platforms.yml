@@ -1,0 +1,70 @@
+name: Test MCP on agent platforms
+
+# Runs scripts/test_mcp_platforms.py: protocol checks (no keys) plus the same prompt on Claude, OpenAI,
+# Grok and OpenRouter models with the remote MCP server attached. Results go to the job summary and
+# an artifact; on failure an issue labelled "mcp-test" is opened (or commented, if one is already open).
+# Optional secrets (a platform without its key is skipped): ANTHROPIC_API_KEY, OPENAI_API_KEY,
+# XAI_API_KEY, OPENROUTER_API_KEY. Optional repository variables to change models: CLAUDE_MODEL,
+# OPENAI_MODEL, XAI_MODEL, OPENROUTER_MODELS (comma-separated).
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_run:
+    workflows: ["Deploy edge worker"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated: protocol,claude,openai,grok,openrouter"
+        default: "protocol,claude,openai,grok,openrouter"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  test:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install anthropic
+      - name: Wait for the new worker to be live
+        if: github.event_name == 'workflow_run'
+        run: sleep 30
+      - name: Run tests
+        id: run
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          XAI_MODEL: ${{ vars.XAI_MODEL }}
+          OPENROUTER_MODELS: ${{ vars.OPENROUTER_MODELS }}
+        run: |
+          # empty vars would override the script defaults
+          for v in CLAUDE_MODEL OPENAI_MODEL XAI_MODEL OPENROUTER_MODELS; do [ -z "${!v}" ] && unset $v; done
+          python scripts/test_mcp_platforms.py --only "${{ inputs.only || 'protocol,claude,openai,grok,openrouter' }}" \
+            --json results.json | tee report.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mcp-test-results
+          path: |
+            results.json
+            report.md
+      - name: Open or update issue on failure
+        if: failure() && steps.run.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create mcp-test --color D93F0B --description "MCP platform test failures" 2>/dev/null || true
+          body="$(cat report.md)"$'\n\n'"Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          n=$(gh issue list --label mcp-test --state open --json number -q '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"
+          else gh issue create --title "MCP platform test failing" --label mcp-test --body "$body"; fi
