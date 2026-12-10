@@ -6,18 +6,19 @@ source channel.
 
 | Channel | `src` | Status |
 |---|---|---|
-| Official MCP Registry | `mcp-registry` | ✅ published (1.0.0) → republish 1.0.1 |
+| Official MCP Registry | `mcp-registry` | ✅ published 1.0.1 (2026-12-10, domain key rotated) |
 | Smithery | `smithery` | to do |
 | Glama | `glama` | to do (required for punkpeye) |
 | PulseMCP | `pulsemcp` | to do |
 | mcp.so | `mcpso` | to do |
 | mcpservers.org | `mcpservers` | to do |
 | skills.sh | `skills-sh` | to do (installs are enough) |
-| awesome-mcp-servers (punkpeye) | `awesome-mcp` | after Glama |
-| awesome-claude-skills (Composio, travisvn) | `awesome-skills` | to do |
+| awesome-mcp-servers (punkpeye) | `awesome-mcp` | after Glama (Glama page still 404 on 2026-12-10) |
+| awesome-claude-skills (Composio, travisvn) | `awesome-skills` | blocked: Composio no longer accepts outside PRs (branch ready on the fork: `simonediroma:add-ghost-writer-skill`); travisvn needs 10+ stars and a PR submitted by a person, not an AI agent |
 | awesome-agent-skills (VoltAgent) | `awesome-agent-skills` | after some adoption |
 | awesome-claude-code (hesreallyhim) | `awesome-claude-code` | web form only, by a person |
 | Show HN / Reddit | `hn`, `reddit` | to do |
+| GitHub metadata (both repos) | – | ✅ done (2026-12-10) |
 
 ---
 
@@ -166,7 +167,7 @@ No PR and no `gh` (risk of a ban). Form: https://github.com/hesreallyhim/awesome
 
 ---
 
-## GitHub metadata (by hand: the agent's proxy cannot write repository settings)
+## GitHub metadata (✅ done 2026-12-10)
 - **claudeghostwriter.com** → About: description `Website, remote MCP server and Agent Skills of Ghost Writer: write a book (novel, memoir, nonfiction) with any AI agent, in the author's voice, ready for Amazon KDP.` · topics: `mcp-server remote-mcp-server agent-skills a2a llms-txt ghostwriting ai-writing book-writing amazon-kdp self-publishing claude-skills hugo`
 - **claude-ghost-writer** → add topics: `ghostwriter mcp-server amazon-kdp self-publishing novel-writing memoir`
 
