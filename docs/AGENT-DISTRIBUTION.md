@@ -17,7 +17,7 @@ source channel.
 | awesome-remote-mcp-servers (punkpeye) | `awesome-mcp` | PR opened 2026-12-11: punkpeye/awesome-remote-mcp-servers#8017 (remote-only servers go here, not in awesome-mcp-servers) |
 | awesome-claude-skills (Composio, travisvn) | `awesome-skills` | blocked: Composio no longer accepts outside PRs (branch ready on the fork: `simonediroma:add-ghost-writer-skill`); travisvn needs 10+ stars and a PR submitted by a person, not an AI agent |
 | awesome-agent-skills (VoltAgent) | `awesome-agent-skills` | after some adoption |
-| awesome-claude-code (hesreallyhim) | `awesome-claude-code` | web form only, by a person |
+| awesome-claude-code (hesreallyhim) | `awesome-claude-code` | ⏳ submitted 2026-12-03 via the web form: hesreallyhim/awesome-claude-code#3841 (open, awaiting maintainer); do not resubmit |
 | Show HN / Reddit | `hn`, `reddit` | to do |
 | GitHub metadata (both repos) | – | ✅ done (2026-12-10) |
 
