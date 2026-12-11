@@ -13,7 +13,7 @@ source channel.
 | mcp.so | `mcpso` | to do |
 | mcpservers.org | `mcpservers` | to do |
 | skills.sh | `skills-sh` | to do (installs are enough) |
-| awesome-remote-mcp-servers (punkpeye) | `awesome-mcp` | ready to submit (remote-only servers go here, not in awesome-mcp-servers) |
+| awesome-remote-mcp-servers (punkpeye) | `awesome-mcp` | PR opened 2026-12-11: punkpeye/awesome-remote-mcp-servers#8017 (remote-only servers go here, not in awesome-mcp-servers) |
 | awesome-claude-skills (Composio, travisvn) | `awesome-skills` | blocked: Composio no longer accepts outside PRs (branch ready on the fork: `simonediroma:add-ghost-writer-skill`); travisvn needs 10+ stars and a PR submitted by a person, not an AI agent |
 | awesome-agent-skills (VoltAgent) | `awesome-agent-skills` | after some adoption |
 | awesome-claude-code (hesreallyhim) | `awesome-claude-code` | web form only, by a person |
