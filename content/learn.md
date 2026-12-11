@@ -23,6 +23,8 @@ The whole method is also served over the Model Context Protocol, no login:
 `https://claudeghostwriter.com/mcp?src=learn` (official MCP Registry: `com.claudeghostwriter/ghost-writer`).
 It gives the instructions as prompts and resources, and three tools: `read_welcome`, `list_instructions`,
 `read_instruction`.
+On [Glama](https://glama.ai/mcp/connectors/com.claudeghostwriter/ghost-writer) you can browse the tools, check their
+quality score and try the server online before connecting it.
 
 - **Claude (web, desktop):** Settings → Connectors → Add custom connector → paste the URL.
 - **Claude Code:** `claude mcp add --transport http ghost-writer https://claudeghostwriter.com/mcp?src=learn`

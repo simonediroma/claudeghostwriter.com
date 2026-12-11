@@ -8,12 +8,12 @@ source channel.
 |---|---|---|
 | Official MCP Registry | `mcp-registry` | ✅ published 1.0.1 (2026-12-10, domain key rotated) |
 | Smithery | `smithery` | to do |
-| Glama | `glama` | to do (required for punkpeye) |
+| Glama | `glama` | ✅ claimed 2026-12-11 (connector `com.claudeghostwriter/ghost-writer`, DNS TXT `_glama-claim`); backlink on `/learn/` |
 | PulseMCP | `pulsemcp` | to do |
 | mcp.so | `mcpso` | to do |
 | mcpservers.org | `mcpservers` | to do |
 | skills.sh | `skills-sh` | to do (installs are enough) |
-| awesome-mcp-servers (punkpeye) | `awesome-mcp` | after Glama (Glama page still 404 on 2026-12-10) |
+| awesome-remote-mcp-servers (punkpeye) | `awesome-mcp` | ready to submit (remote-only servers go here, not in awesome-mcp-servers) |
 | awesome-claude-skills (Composio, travisvn) | `awesome-skills` | blocked: Composio no longer accepts outside PRs (branch ready on the fork: `simonediroma:add-ghost-writer-skill`); travisvn needs 10+ stars and a PR submitted by a person, not an AI agent |
 | awesome-agent-skills (VoltAgent) | `awesome-agent-skills` | after some adoption |
 | awesome-claude-code (hesreallyhim) | `awesome-claude-code` | web form only, by a person |
@@ -64,10 +64,14 @@ so this step updates them in cascade.
 - Smithery reads `/.well-known/mcp/server-card.json` (already live) for name, description and tools.
 - Name: `ghost-writer` · Description: *short description* · Homepage: `https://claudeghostwriter.com/?src=smithery`
 
-### Glama: https://glama.ai/mcp/servers → "Add server"
-- Repo: `https://github.com/simonediroma/claude-ghost-writer`
-- `glama.json` in the plugin repo root (simonediroma/claude-ghost-writer#33) lets Glama verify the maintainer.
-- Glama assigns the score badge required by punkpeye/awesome-mcp-servers.
+### Glama: done
+Glama imported the server from the official registry as a **hosted connector**:
+https://glama.ai/mcp/connectors/com.claudeghostwriter/ghost-writer (not under `/mcp/servers/`, which is for servers
+run from source). Claimed by publisher-domain verification: DNS TXT `_glama-claim.claudeghostwriter.com` (keep it).
+Operator: Simone Razzano. Badge:
+```markdown
+[![Ghost Writer MCP connector](https://glama.ai/mcp/connectors/com.claudeghostwriter/ghost-writer/badges/score.svg)](https://glama.ai/mcp/connectors/com.claudeghostwriter/ghost-writer)
+```
 
 ### PulseMCP: https://www.pulsemcp.com/submit
 - URL: `https://claudeghostwriter.com/?src=pulsemcp` · Type: remote server · text: *long description*.
@@ -118,10 +122,15 @@ Agents pick servers and skills by reading their descriptions: they must contain 
 
 General rule: one line, descriptive, no sales tone, no emoji (except punkpeye's legend).
 
-### punkpeye/awesome-mcp-servers (~99k ⭐), PR
-Section **🎨 Art & Culture** (there is no Writing section), alphabetical order. Prerequisite: Glama listing.
+### punkpeye/awesome-remote-mcp-servers, PR
+awesome-mcp-servers is only for servers you install and run: a remote-only server goes in
+**awesome-remote-mcp-servers**. Rules: star the repo with the account that opens the PR; the PR description must give
+the URL of a page **on the website** linking to the Glama connector (`https://claudeghostwriter.com/learn/`); CI checks
+the endpoint answers `initialize`, the auth marker and the badge. Section **📝 Content Management**, alphabetical order:
 ```markdown
-- [simonediroma/claude-ghost-writer](https://github.com/simonediroma/claude-ghost-writer) [![simonediroma/claude-ghost-writer MCP server](https://glama.ai/mcp/servers/simonediroma/claude-ghost-writer/badges/score.svg)](https://glama.ai/mcp/servers/simonediroma/claude-ghost-writer) 📇 ☁️ - AI ghostwriting method for writing a novel, memoir or nonfiction book with its author, in the author's voice, from outline to Amazon KDP. Remote server at `https://claudeghostwriter.com/mcp?src=awesome-mcp`.
+- [Ghost Writer](https://claudeghostwriter.com/?src=awesome-mcp) `https://claudeghostwriter.com/mcp?src=awesome-mcp`
+  [![Ghost Writer MCP connector](https://glama.ai/mcp/connectors/com.claudeghostwriter/ghost-writer/badges/score.svg)](https://glama.ai/mcp/connectors/com.claudeghostwriter/ghost-writer)
+  🔓 - Method and instructions for ghostwriting a novel, memoir or nonfiction book with its author, up to Amazon KDP.
 ```
 PR title: `Add Ghost Writer (book ghostwriting)`
 
