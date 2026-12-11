@@ -8,6 +8,10 @@ Write a book (novel, memoir, nonfiction) with any agent, in the author's voice, 
 
 - **Agent Skills:** `npx skills add simonediroma/claudeghostwriter.com` (the instructions in [`agent/skills/`](agent/skills), start from `welcome`)
 - **Remote MCP server:** `https://claudeghostwriter.com/mcp` (streamable HTTP, no auth required; listed in the official MCP Registry as `com.claudeghostwriter/ghost-writer`)
+
+  [![Ghost Writer MCP connector](https://glama.ai/mcp/connectors/com.claudeghostwriter/ghost-writer/badges/score.svg)](https://glama.ai/mcp/connectors/com.claudeghostwriter/ghost-writer)
+
+  On [Glama](https://glama.ai/mcp/connectors/com.claudeghostwriter/ghost-writer) you can browse the tools, check their quality score and try the server online.
 - **A2A:** `https://claudeghostwriter.com/.well-known/agent-card.json`
 - **llms.txt:** `https://claudeghostwriter.com/llms.txt`
 
