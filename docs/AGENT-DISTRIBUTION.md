@@ -8,7 +8,7 @@ source channel.
 |---|---|---|
 | Official MCP Registry | `mcp-registry` | ✅ published 1.0.1 (2026-12-10, domain key rotated) |
 | Smithery | `smithery` | to do |
-| Glama | `glama` | ✅ claimed 2026-12-11 (connector `com.claudeghostwriter/ghost-writer`, DNS TXT `_glama-claim`); backlink on `/learn/` |
+| Glama | `glama` | ✅ claimed 2026-12-11 (connector `com.claudeghostwriter/ghost-writer`, DNS TXT `_glama-claim`); backlink on the homepage (`install-methods.html`) and `/learn/` |
 | PulseMCP | `pulsemcp` | to do |
 | mcp.so | `mcpso` | to do |
 | mcpservers.org | `mcpservers` | to do |
@@ -125,7 +125,7 @@ General rule: one line, descriptive, no sales tone, no emoji (except punkpeye's 
 ### punkpeye/awesome-remote-mcp-servers, PR
 awesome-mcp-servers is only for servers you install and run: a remote-only server goes in
 **awesome-remote-mcp-servers**. Rules: star the repo with the account that opens the PR; the PR description must give
-the URL of a page **on the website** linking to the Glama connector (`https://claudeghostwriter.com/learn/`); CI checks
+the URL of a page **on the website** linking to the Glama connector (`https://claudeghostwriter.com/`); CI checks
 the endpoint answers `initialize`, the auth marker and the badge. Section **📝 Content Management**, alphabetical order:
 ```markdown
 - [Ghost Writer](https://claudeghostwriter.com/?src=awesome-mcp) `https://claudeghostwriter.com/mcp?src=awesome-mcp`
