@@ -12,6 +12,7 @@ source channel.
 | PulseMCP | `pulsemcp` | ⏸ submissions paused; imports from the official registry automatically when back |
 | mcp.so | `mcpso` | ✅ live 2026-12-11: https://mcp.so/servers/ghost-writer-4522a1 (a duplicate submission is queued, marked "please reject") |
 | mcpservers.org | `mcpservers` | ⏳ submitted 2026-12-11 (free plan, review within 2 weeks) |
+| MCP Market | `mcpmarket` | ⏳ Remote MCP listing submitted 2026-12-11 (paid, "Official", live within 24h of review); Agent Skill listing ($29) not done |
 | skills.sh | `skills-sh` | to do (installs are enough) |
 | awesome-remote-mcp-servers (punkpeye) | `awesome-mcp` | PR opened 2026-12-11: punkpeye/awesome-remote-mcp-servers#8017 (remote-only servers go here, not in awesome-mcp-servers) |
 | awesome-claude-skills (Composio, travisvn) | `awesome-skills` | blocked: Composio no longer accepts outside PRs (branch ready on the fork: `simonediroma:add-ghost-writer-skill`); travisvn needs 10+ stars and a PR submitted by a person, not an AI agent |
