@@ -28,7 +28,7 @@ export async function handleAdmin(req, url, env, host) {
   const errs = "SUM(double5 * _sample_interval) AS errors";
 
   try {
-    const [totals, daily, clients, tools, mcpAgents, who, sources, reads] = await Promise.all([
+    const [totals, daily, clients, tools, mcpAgents, who, sources, reads, skillRows] = await Promise.all([
       q(`SUM(IF(blob2 = 'human', _sample_interval, 0)) AS humans, SUM(IF(blob2 = 'agent', _sample_interval, 0)) AS agents, ` +
         `SUM(IF(blob2 = 'crawler', _sample_interval, 0)) AS crawlers, SUM(IF(blob5 = 'mcp', _sample_interval, 0)) AS mcp, ` +
         `SUM(IF(blob5 = 'mcp', double5 * _sample_interval, 0.0)) AS mcp_errors`, "", "", "hits DESC", 1),
@@ -39,6 +39,8 @@ export async function handleAdmin(req, url, env, host) {
       q("blob2 AS kind, blob3 AS agent, blob4 AS operator", "", "kind, agent, operator"),
       q("blob12 AS src, blob2 AS kind", "AND blob12 != ''", "src, kind"),
       q("blob5 AS resource, blob7 AS detail", "AND blob2 != 'human' AND blob5 IN ('welcome', 'instruction', 'catalog', 'llms', 'markdown', 'file', 'search')", "resource, detail"),
+      q("blob5 AS resource, blob7 AS detail", "AND (blob5 = 'instruction' OR (blob5 = 'mcp' AND (blob7 LIKE '%prompts/get:%' OR blob7 LIKE '%resources/read:%' OR blob7 LIKE '%tools/call:read_instruction:%')))",
+        "resource, detail", "hits DESC", 1000),
     ]);
     const t = totals[0] || {};
     const body = `
@@ -47,6 +49,7 @@ export async function handleAdmin(req, url, env, host) {
   ${tile("MCP requests", t.mcp)}${tile("MCP errors", t.mcp_errors, Number(t.mcp_errors) > 0)}
 </div>
 ${section("Per day", table(daily.map((r) => ({ ...r, day: String(r.day).slice(0, 10) })), ["day", "hits", "mcp"], "hits"))}
+${section("Skills requested (web + MCP)", table(skills(skillRows), ["skill", "web", "mcp_prompt", "mcp_resource", "mcp_tool", "hits"], "hits"))}
 ${section("MCP clients", table(clients, ["client", "hits", "errors", "avg_ms"], "hits"))}
 ${section("MCP tools", table(tools, ["calls", "hits", "errors", "avg_ms"], "hits"))}
 ${section("MCP calls by agent", table(mcpAgents, ["agent", "calls", "hits"], "hits"))}
@@ -57,6 +60,26 @@ ${section("What agents read", table(reads, ["resource", "detail", "hits"], "hits
   } catch (e) {
     return html(page(host, days, `<p class="warn">Analytics query failed: ${esc(e.message)}</p>`), headers, 502);
   }
+}
+
+/** Sums skill requests per skill across the channels: web page, MCP prompt, MCP resource, read_instruction tool. */
+function skills(rows) {
+  const by = {};
+  const add = (name, col, n) => {
+    const r = (by[name] ||= { skill: name, web: 0, mcp_prompt: 0, mcp_resource: 0, mcp_tool: 0, hits: 0 });
+    r[col] += n; r.hits += n;
+  };
+  for (const { resource, detail, hits } of rows) {
+    const n = Number(hits) || 0;
+    if (resource === "instruction") { add(detail || "(index)", "web", n); continue; }
+    for (const c of String(detail).split(" ")) {
+      let m;
+      if ((m = /^prompts\/get:(.+)$/.exec(c))) add(m[1], "mcp_prompt", n);
+      else if ((m = /^resources\/read:(.+)$/.exec(c))) add(m[1], "mcp_resource", n);
+      else if ((m = /^tools\/call:read_instruction:(.+)$/.exec(c))) add(m[1], "mcp_tool", n);
+    }
+  }
+  return Object.values(by).sort((a, b) => b.hits - a.hits);
 }
 
 async function authorized(req, password) {

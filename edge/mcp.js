@@ -42,7 +42,9 @@ export async function handleMcp(req, site, ctx) {
 async function dispatch(msg, site, ctx) {
   if (!msg || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") { ctx.errors++; return rpcError(msg?.id ?? null, -32600, "Invalid Request"); }
   const { id, method, params = {} } = msg;
-  ctx.onCall?.(method + (params.name ? ":" + params.name : params.uri ? ":" + String(params.uri).split("/").slice(-2, -1)[0] : ""));
+  // Log detail: method, tool/prompt/resource, and for tools the "name" argument (e.g. which skill read_instruction read).
+  const arg = method === "tools/call" && typeof params.arguments?.name === "string" ? ":" + params.arguments.name.replace(/[^\w.-]+/g, "-").slice(0, 60) : "";
+  ctx.onCall?.(method + (params.name ? ":" + params.name + arg : params.uri ? ":" + String(params.uri).split("/").slice(-2, -1)[0] : ""));
   if (id === undefined) return null; // notification
   try {
     return { jsonrpc: "2.0", id, result: await call(method, params, site, ctx) };
