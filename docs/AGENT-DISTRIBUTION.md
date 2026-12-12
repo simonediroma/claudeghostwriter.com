@@ -18,7 +18,8 @@ source channel.
 | awesome-claude-skills (Composio, travisvn) | `awesome-skills` | blocked: Composio no longer accepts outside PRs (branch ready on the fork: `simonediroma:add-ghost-writer-skill`); travisvn needs 10+ stars and a PR submitted by a person, not an AI agent |
 | awesome-agent-skills (VoltAgent) | `awesome-agent-skills` | after some adoption |
 | awesome-claude-code (hesreallyhim) | `awesome-claude-code` | ⏳ submitted 2026-12-03 via the web form: hesreallyhim/awesome-claude-code#3841 (open, awaiting maintainer); do not resubmit |
-| Show HN / Reddit | `hn`, `reddit` | to do |
+| Show HN | `hn` | to do (post Tue–Thu, 15–16 Italian time; build a little HN history first) |
+| Reddit | `reddit` | r/WritingWithAI: comment in the December weekly tool thread (2026-12-12, https://www.reddit.com/r/WritingWithAI/s/Tfnqmu9DqX); stay active in the weekly threads to qualify for a promo post; r/ClaudeAI and r/ClaudeCode need karma > 50 (account at 1) |
 | GitHub metadata (both repos) | – | ✅ done (2026-12-10) |
 
 ---
