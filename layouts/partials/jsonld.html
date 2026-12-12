@@ -4,9 +4,9 @@
   {{- $graph = $graph | append (dict "@type" "WebSite" "name" "Ghost Writer" "url" site.Home.Permalink) }}
 {{- end }}
 {{- if or .IsHome (eq .Type "install") }}
-  {{- $app := dict "@type" "SoftwareApplication" "name" "Ghost Writer" "alternateName" (slice "Ghostwriter" "Ghost-Writer" "AI Ghostwriter" "Claude Ghost Writer")
+  {{- $app := dict "@type" "SoftwareApplication" "name" "Ghost Writer" "alternateName" (slice "Ghostwriter" "Ghost-Writer" "AI Ghostwriter" "Claude Ghost Writer" "Ghostwriter Claude skill" "Claude ghostwriter skills")
       "description" site.Params.description "url" site.Home.Permalink "applicationCategory" "BusinessApplication"
-      "applicationSubCategory" "Claude plugin" "operatingSystem" "Windows, macOS, Linux"
+      "applicationSubCategory" "Claude skills plugin" "keywords" "Claude skill, Claude skills, Claude plugin, AI ghostwriter, write a book with AI" "operatingSystem" "Windows, macOS, Linux"
       "offers" (dict "@type" "Offer" "price" "0" "priceCurrency" "USD")
       "license" "https://opensource.org/licenses/MIT" "author" $author
       "image" ("images/og.png" | absURL) "softwareHelp" ("guides/" | absURL) "sameAs" (slice site.Params.repo site.Params.installUrl) }}

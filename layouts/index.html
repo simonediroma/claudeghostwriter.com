@@ -3,7 +3,7 @@
   <div class="wrap">
     <div class="eyebrow">AI ghostwriter for Claude · free &amp; open source</div>
     <h1>Write your book with Claude. <em>In your voice.</em></h1>
-    <p class="lead">Ghost Writer is an AI ghostwriting agent that turns Claude into a demanding co-author: it asks before it writes, drafts in your voice, then tears the draft apart so your readers don't have to.</p>
+    <p class="lead">Ghost Writer is a set of free Claude skills, packaged as one plugin, that turns Claude into a demanding co-author: it asks before it writes, drafts in your voice, then tears the draft apart so your readers don't have to.</p>
     <div class="actions">
       <a class="btn primary" href="{{ "install/" | relURL }}">Install the plugin</a>
       {{- if site.Params.downloadUrl }}
@@ -32,6 +32,7 @@
   <div class="wrap">
     <div class="eyebrow">Features</div>
     <h2>Everything a book needs, from first idea to podcast.</h2>
+    <p class="muted" style="max-width:60ch">Almost 40 Claude skills, each one a slash command. Every skill explained in the <a href="{{ "guides/skills-reference/" | relURL }}">Claude skills reference</a>.</p>
     <div class="grid" style="margin-top:28px">
       {{- range site.Data.features }}
       <div class="card"><span class="cmd">{{ .cmd }}</span><h3>{{ .title }}</h3><p>{{ .text | markdownify }}</p></div>
