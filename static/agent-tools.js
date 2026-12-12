@@ -24,7 +24,7 @@ export const site = {
   info: {
     name: "claude-ghost-writer",
     title: "Ghost Writer: AI ghostwriter to write a book with any agent",
-    version: "1.0.0",
+    version: "1.0.1",
     instructions: "AI ghostwriting method for novels, memoirs and nonfiction books, from idea to Amazon KDP. Objective of this site: write a book (with its author, in the author's voice, with the Ghost Writer method) and obtain the package for Amazon KDP, or list it in the site's gallery. Start by reading the welcome instruction (prompt 'welcome' or tool read_welcome), then decide which instructions you need to reach the objective.",
   },
   skills,

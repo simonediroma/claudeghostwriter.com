@@ -186,3 +186,17 @@ No PR and no `gh` (risk of a ban). Form: https://github.com/hesreallyhim/awesome
 1. After 1–2 weeks: `python3 edge/agent_report.py --days 14 --site claudeghostwriter.com` (with `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`) → channels by `src`.
 2. Update the table at the top of this file.
 3. Resubmit rejected PRs as adoption grows (stars, installs).
+
+---
+
+## Automatic test on agent platforms
+
+`.github/workflows/test-mcp-platforms.yml` runs `scripts/test_mcp_platforms.py` every day, after every edge deploy and
+by hand (Actions → "Test MCP on agent platforms" → Run workflow). It checks the protocol, then sends the same prompt
+(no mention of MCP) to Claude (MCP connector), OpenAI and Grok (Responses API, `type: "mcp"`) and to several models via
+OpenRouter (the script acts as MCP client). Pass = the model calls a Ghost Writer tool on its own and asks questions
+before writing. Traffic is tagged `?src=ci-<platform>`. On failure it opens/updates an issue labelled `mcp-test`.
+
+Secrets (a missing one skips that platform): `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `XAI_API_KEY`, `OPENROUTER_API_KEY`.
+Models can be changed with repository variables `CLAUDE_MODEL`, `OPENAI_MODEL`, `XAI_MODEL`, `OPENROUTER_MODELS`.
+Not automatable via API (manual check with the same prompt): ChatGPT app connectors, Cursor, VS Code, Gemini CLI.
