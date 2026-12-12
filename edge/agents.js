@@ -18,7 +18,9 @@
  *   blob11  client     agent identified via OAuth/auth.md: "name#agt_…" (empty if anonymous)
  *   blob12  src        source channel: ?src= from the URL (e.g. "mcp-registry", "smithery"), otherwise
  *                      "ref:<host>" of the external Referer, otherwise empty
+ *   blob13  mcpClient  MCP client from initialize clientInfo, "name/version" (e.g. "claude-ai/0.1.0"); MCP only
  *   double1 1 (count)   double2 HTTP status   double3 response bytes (if known)
+ *   double4 duration ms (MCP only)   double5 errors in the request (JSON-RPC errors + tool isError; MCP only)
  */
 
 // [user agent regex, name, operator, kind]. "agent" = acts for a user in real time;
@@ -105,13 +107,13 @@ export function resourceOf(url, req) {
 }
 
 /** Writes an event. Silent if the binding is missing (e.g. local development). */
-export function logEvent(env, site, who, { resource, path, detail = "", method = "GET", status = 0, bytes = 0, country = "" }) {
+export function logEvent(env, site, who, { resource, path, detail = "", method = "GET", status = 0, bytes = 0, country = "", mcpClient = "", ms = 0, errors = 0 }) {
   if (!env || !env.AGENT_LOG || !resource) return;
   try {
     env.AGENT_LOG.writeDataPoint({
       indexes: [who.agent.slice(0, 96)],
-      blobs: [site, who.kind, who.agent, who.operator, resource, path.slice(0, 200), String(detail).slice(0, 200), method, country, who.signals, who.client || "", who.src || ""],
-      doubles: [1, status, bytes],
+      blobs: [site, who.kind, who.agent, who.operator, resource, path.slice(0, 200), String(detail).slice(0, 200), method, country, who.signals, who.client || "", who.src || "", mcpClient || ""],
+      doubles: [1, status, bytes, ms, errors],
     });
   } catch { /* logging must never break a response */ }
 }

@@ -20,6 +20,7 @@ DATASET = "agent_activity"
 SITE, KIND, AGENT, OPERATOR, RESOURCE, PATH, DETAIL = (f"blob{i}" for i in range(1, 8))
 CLIENT = "blob11"  # identified agent (OAuth / auth.md)
 SRC = "blob12"  # source channel (?src= or external Referer)
+MCP_CLIENT = "blob13"  # MCP client from initialize clientInfo
 
 
 def sql(account: str, token: str, query: str) -> list[dict]:
@@ -77,6 +78,18 @@ def main() -> int:
     print("## MCP and A2A calls\n")
     print(table(q(f"{SITE} AS site, {AGENT} AS agent, {DETAIL} AS calls", extra=f"AND {RESOURCE} IN ('mcp', 'a2a')",
                   group="site, agent, calls"), ["site", "agent", "calls", "hits"]))
+
+    print("## MCP clients (clientInfo), errors and latency\n")
+    print(table(q(f"{SITE} AS site, {MCP_CLIENT} AS client, SUM(double5 * _sample_interval) AS errors, "
+                  f"ROUND(SUM(double4 * _sample_interval) / SUM(_sample_interval)) AS avg_ms",
+                  extra=f"AND {RESOURCE} = 'mcp' AND {MCP_CLIENT} != ''", group="site, client"),
+                ["site", "client", "hits", "errors", "avg_ms"]))
+
+    print("## MCP tools: errors and latency\n")
+    print(table(q(f"{SITE} AS site, {DETAIL} AS calls, SUM(double5 * _sample_interval) AS errors, "
+                  f"ROUND(SUM(double4 * _sample_interval) / SUM(_sample_interval)) AS avg_ms",
+                  extra=f"AND {RESOURCE} = 'mcp' AND {DETAIL} LIKE 'tools/call%'", group="site, calls"),
+                ["site", "calls", "hits", "errors", "avg_ms"]))
 
     print("## Actions (chapter proposals, KDP requests)\n")
     print(table(q(f"{SITE} AS site, {KIND} AS kind, {AGENT} AS agent, {DETAIL} AS action, double2 AS status",
