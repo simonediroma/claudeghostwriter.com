@@ -10,6 +10,7 @@
  *  - /.well-known/search?q= → search for agents in Markdown (search.js) over the index generated at build time.
  *  - /a2a and /.well-known/agent-card.json → A2A (a2a.js): the same instructions via Agent2Agent.
  *  - /mcp → MCP server (Streamable HTTP) with the site tools defined in site.js (the same as WebMCP).
+ *  - /admin → private dashboard over the agent log (admin.js), Basic auth with the ADMIN_PASSWORD secret.
  *  - Log: every request (except static assets) is classified — agent, crawler or person — and
  *    written to Analytics Engine (agents.js). Observation only: no blocking.
  *  - Optional identification (oauth.js): OAuth 2.1 + auth.md "anonymous". Whoever sends a valid token is
@@ -20,6 +21,7 @@
 import { classify, logEvent, resourceOf } from "./agents.js";
 import { handleA2A } from "./a2a.js";
 import { handleMcp } from "./mcp.js";
+import { handleAdmin } from "./admin.js";
 import { handleGallery } from "./gallery.js";
 import { handleSearch } from "./search.js";
 import { handleOAuth, identify } from "./oauth.js";
@@ -28,6 +30,7 @@ import { site } from "./site.js";
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname === "/admin" || url.pathname === "/admin/") return handleAdmin(req, url, env, new URL(env.BASE || url.origin).host); // not logged
     const who = classify(req, url);
     const id = await identify(req, env);
     if (id.signal) {

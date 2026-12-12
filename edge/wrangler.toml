@@ -27,6 +27,9 @@ name = "GALLERY_LIMIT"
 namespace_id = "1101"
 simple = { limit = 3, period = 60 }
 
+# Admin dashboard (edge/admin.js) at /admin. Secrets: ADMIN_PASSWORD, CF_ACCOUNT_ID,
+# CF_ANALYTICS_TOKEN (API token with "Account Analytics: Read"): npx wrangler secret put <NAME>
+
 # Agent activity log (edge/agents.js, report: edge/agent_report.py)
 [[analytics_engine_datasets]]
 binding = "AGENT_LOG"
