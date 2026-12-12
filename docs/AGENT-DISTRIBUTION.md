@@ -7,17 +7,19 @@ source channel.
 | Channel | `src` | Status |
 |---|---|---|
 | Official MCP Registry | `mcp-registry` | ✅ published 1.0.1 (2026-12-10, domain key rotated) |
-| Smithery | `smithery` | to do |
+| Smithery | `smithery` | ✗ closed to submissions (connection services shut down 2026-10-31, now a curated directory by Arcade) |
 | Glama | `glama` | ✅ claimed 2026-12-11 (connector `com.claudeghostwriter/ghost-writer`, DNS TXT `_glama-claim`); backlink on the homepage (`install-methods.html`) and `/learn/` |
-| PulseMCP | `pulsemcp` | to do |
-| mcp.so | `mcpso` | to do |
-| mcpservers.org | `mcpservers` | to do |
+| PulseMCP | `pulsemcp` | ⏸ submissions paused; imports from the official registry automatically when back |
+| mcp.so | `mcpso` | ✅ live 2026-12-11: https://mcp.so/servers/ghost-writer-4522a1 (a duplicate submission is queued, marked "please reject") |
+| mcpservers.org | `mcpservers` | ⏳ submitted 2026-12-11 (free plan, review within 2 weeks) |
+| MCP Market | `mcpmarket` | ⏳ Remote MCP listing submitted 2026-12-11 (paid, "Official", live within 24h of review); Agent Skill listing ($29) not done |
 | skills.sh | `skills-sh` | to do (installs are enough) |
 | awesome-remote-mcp-servers (punkpeye) | `awesome-mcp` | PR opened 2026-12-11: punkpeye/awesome-remote-mcp-servers#8017 (remote-only servers go here, not in awesome-mcp-servers) |
 | awesome-claude-skills (Composio, travisvn) | `awesome-skills` | blocked: Composio no longer accepts outside PRs (branch ready on the fork: `simonediroma:add-ghost-writer-skill`); travisvn needs 10+ stars and a PR submitted by a person, not an AI agent |
 | awesome-agent-skills (VoltAgent) | `awesome-agent-skills` | after some adoption |
-| awesome-claude-code (hesreallyhim) | `awesome-claude-code` | web form only, by a person |
-| Show HN / Reddit | `hn`, `reddit` | to do |
+| awesome-claude-code (hesreallyhim) | `awesome-claude-code` | ⏳ submitted 2026-12-03 via the web form: hesreallyhim/awesome-claude-code#3841 (open, awaiting maintainer); do not resubmit |
+| Show HN | `hn` | to do (post Tue–Thu, 15–16 Italian time; build a little HN history first) |
+| Reddit | `reddit` | r/WritingWithAI: comment in the December weekly tool thread (2026-12-12, https://www.reddit.com/r/WritingWithAI/s/Tfnqmu9DqX); stay active in the weekly threads to qualify for a promo post; r/ClaudeAI and r/ClaudeCode need karma > 50 (account at 1) |
 | GitHub metadata (both repos) | – | ✅ done (2026-12-10) |
 
 ---
