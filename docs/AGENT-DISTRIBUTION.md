@@ -6,7 +6,7 @@ source channel.
 
 | Channel | `src` | Status |
 |---|---|---|
-| Official MCP Registry | `mcp-registry` | ✅ published 1.0.1 (2026-12-10, domain key rotated) |
+| Official MCP Registry | `mcp-registry` | ✅ published 1.0.1 (2026-12-10, domain key rotated); 1.1.0 (Skills over MCP) published by the workflow on merge |
 | Smithery | `smithery` | ✗ closed to submissions (connection services shut down 2026-10-31, now a curated directory by Arcade) |
 | Glama | `glama` | ✅ claimed 2026-12-11 (connector `com.claudeghostwriter/ghost-writer`, DNS TXT `_glama-claim`); backlink on the homepage (`install-methods.html`) and `/learn/` |
 | PulseMCP | `pulsemcp` | ⏸ submissions paused; imports from the official registry automatically when back |
@@ -38,7 +38,7 @@ author's voice (fingerprinted from real writing samples), attacks the draft like
 changes the author approves. It keeps an explicit memory of terms, claims, characters and timeline across chapters,
 and closes with a final manuscript ready for Amazon KDP. Novels, memoirs, nonfiction, self-help and business books.
 
-- Remote MCP server (streamable HTTP, no auth): `https://claudeghostwriter.com/mcp`, with 19 prompts/resources (start from `welcome`) and 3 read-only tools
+- Remote MCP server (streamable HTTP, no auth): `https://claudeghostwriter.com/mcp`, a *method server* (it teaches, it does not act): 30 guides as Agent Skills via the official Skills over MCP extension (SEP-2640), as prompts/resources (start from `welcome`), and 3 read-only tools
 - Agent Skills: `npx skills add simonediroma/claudeghostwriter.com`
 - Claude Code plugin: https://github.com/simonediroma/claude-ghost-writer (MIT)
 

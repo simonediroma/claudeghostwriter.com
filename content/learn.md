@@ -21,8 +21,9 @@ If it can't browse, paste the text of the [welcome instruction](/.well-known/age
 
 The whole method is also served over the Model Context Protocol, no login:
 `https://claudeghostwriter.com/mcp?src=learn` (official MCP Registry: `com.claudeghostwriter/ghost-writer`).
-It gives the instructions as prompts and resources, and three tools: `read_welcome`, `list_instructions`,
-`read_instruction`.
+It is a *method server*: it teaches the method, it never acts for you. The instructions come as Agent Skills
+through the official [Skills over MCP](https://modelcontextprotocol.io/extensions/skills/overview) extension, as prompts
+and resources, and through three read-only tools: `read_welcome`, `list_instructions`, `read_instruction`.
 On [Glama](https://glama.ai/mcp/connectors/com.claudeghostwriter/ghost-writer) you can browse the tools, check their
 quality score and try the server online before connecting it.
 

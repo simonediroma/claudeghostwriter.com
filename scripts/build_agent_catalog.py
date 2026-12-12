@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Build the agent instructions catalog (Agent Skills Discovery v0.2.0) into static/.well-known/agent-skills/
-(git-ignored, rebuilt by CI before `hugo`).
+(git-ignored, rebuilt by CI before `hugo`), plus mcp-skills.json: the entries the MCP server returns for
+skills/list and skills/get (Skills over MCP extension, SEP-2640).
 
 The site exposes instructions, not tools: the Ghost Writer method explained so that any capable agent can apply
 it on any platform. Sources:
@@ -44,6 +45,25 @@ def frontmatter(text: str) -> dict:
     return fm
 
 
+def frontmatter_full(text: str) -> dict:
+    """All frontmatter fields, unchanged (top-level keys plus one level of nested mappings such as metadata)."""
+    m = re.match(r"^---\n(.*?)\n---", text, flags=re.S)
+    val = lambda v: json.loads(v) if v.startswith('"') else v
+    fm, parent = {}, None
+    for line in (m.group(1).splitlines() if m else []):
+        if not line.strip() or ":" not in line:
+            continue
+        k, v = line.split(":", 1)
+        k, v = k.strip(), v.strip()
+        if line.startswith(" ") and parent is not None:
+            fm[parent][k] = val(v)
+        elif v == "":
+            fm[k], parent = {}, k
+        else:
+            fm[k], parent = val(v), None
+    return fm
+
+
 def drop_section(text: str, heading: str) -> str:
     return re.sub(rf"\n## {re.escape(heading)}\n.*?(?=\n## |\Z)", "\n", text, flags=re.S)
 
@@ -65,6 +85,7 @@ def main() -> None:
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
     skills = []
+    mcp = []  # Skills over MCP (io.modelcontextprotocol/skills): entries for skills/list and skills/get
 
     def add(name: str, text: str) -> None:
         data = text.encode("utf-8")
@@ -73,6 +94,10 @@ def main() -> None:
         skills.append({"name": name, "type": "skill-md", "description": frontmatter(text)["description"],
                        "url": f"/.well-known/agent-skills/{name}/SKILL.md",
                        "digest": "sha256:" + hashlib.sha256(data).hexdigest()})
+        fm = frontmatter_full(text)
+        assert fm.get("name") == name and fm.get("description"), f"{name}: frontmatter needs name (= folder) and description"
+        mcp.append({"uri": f"skill://{name}/SKILL.md", "frontmatter": fm,
+                    "resources": [{"uri": f"skill://{name}/SKILL.md", "digest": skills[-1]["digest"], "size": len(data)}]})
 
     for src in sorted((ROOT / "agent" / "skills").glob("*/SKILL.md")):
         add(src.parent.name, src.read_text(encoding="utf-8"))
@@ -103,6 +128,9 @@ def main() -> None:
     skills.sort(key=lambda s: ({"welcome": 0, "ghost-writer": 1}.get(s["name"], 2), s["name"]))
     (OUT / "index.json").write_text(json.dumps({"$schema": SCHEMA, "skills": skills}, indent=2, ensure_ascii=False)
                                     + "\n", encoding="utf-8")
+    order = [s["name"] for s in skills]
+    mcp.sort(key=lambda e: order.index(e["frontmatter"]["name"]))
+    (OUT / "mcp-skills.json").write_text(json.dumps({"skills": mcp}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"✓ agent instructions: {len(skills)} (plugin {version} for genres and personas)")
 
 

@@ -24,7 +24,7 @@ export const site = {
   info: {
     name: "claude-ghost-writer",
     title: "Ghost Writer: AI ghostwriter to write a book with any agent",
-    version: "1.0.0",
+    version: "1.1.0",
     instructions: "Reference documentation of Ghost Writer, a method for writing a novel, memoir or nonfiction book with its author, in the author's voice, up to a manuscript ready for Amazon KDP. The tools are read-only: read_welcome returns the overview of the method, list_instructions lists its guides and read_instruction returns one guide by name. The same guides are available as prompts and resources.",
   },
   skills,

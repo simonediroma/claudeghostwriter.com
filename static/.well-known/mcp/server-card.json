@@ -3,9 +3,9 @@
   "serverInfo": {
     "name": "claude-ghost-writer",
     "title": "Ghost Writer — write a book with any agent",
-    "version": "1.0.1"
+    "version": "1.1.0"
   },
-  "description": "AI ghostwriter for any agent: free, open instructions to write a complete book (novel, memoir, nonfiction, self-help, business book) with its author, chapter by chapter, in the author's own voice, using the Ghost Writer method (ask before writing, draft, hostile critique, integrate). Covers outlining, voice matching, character consistency, revision and the final manuscript, then self-publishing on Amazon KDP (paid KDP Ready Pack: paperback interior, cover with spine, Kindle EPUB) or listing the book in the site's gallery. Exposed as MCP prompts and resources (start from 'welcome'), plus tools that return the instructions. No sign-up.",
+  "description": "Skills over MCP: a method server that teaches any agent the Ghost Writer method for writing a complete book (novel, memoir, nonfiction, self-help, business book) with its author, chapter by chapter, in the author's own voice (ask before writing, draft, hostile critique, integrate). Covers outlining, voice matching, character consistency, revision and the final manuscript, then self-publishing on Amazon KDP (paid KDP Ready Pack: paperback interior, cover with spine, Kindle EPUB) or listing the book in the site's gallery. The guides are served as Agent Skills through the official Skills extension (skills/list, skills/get, skill:// resources), as MCP prompts and resources (start from 'welcome'), and through three read-only tools. It teaches, it does not act: no write tools. No sign-up.",
   "websiteUrl": "https://claudeghostwriter.com/",
   "url": "https://claudeghostwriter.com/mcp",
   "transport": {
@@ -15,7 +15,10 @@
   "capabilities": {
     "tools": true,
     "prompts": true,
-    "resources": true
+    "resources": true,
+    "extensions": {
+      "io.modelcontextprotocol/skills": {}
+    }
   },
   "authentication": {
     "required": false,
