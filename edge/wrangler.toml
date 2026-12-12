@@ -10,6 +10,9 @@ workers_dev = false
 #   node edge/genkey.mjs | npx wrangler secret put OAUTH_JWK
 [vars]
 BASE = "https://claudeghostwriter.com"
+CF_ZONE_ID = "62d384c604df994c81fe188f9b3c84e1"
+CF_WEB_ANALYTICS_SITE_TAG = "04f79078b5aa4493ac350b547ae4a212"
+GSC_SITE = "sc-domain:claudeghostwriter.com"
 LINKS = """
 /.well-known/mcp/server-card.json; rel="mcp-server-card"; type="application/json"
 /.well-known/ai-catalog.json; rel="ai-catalog"; type="application/json"
@@ -27,8 +30,10 @@ name = "GALLERY_LIMIT"
 namespace_id = "1101"
 simple = { limit = 3, period = 60 }
 
-# Admin dashboard (edge/admin.js) at /admin. Secrets: ADMIN_PASSWORD, CF_ACCOUNT_ID,
-# CF_ANALYTICS_TOKEN (API token with "Account Analytics: Read"): npx wrangler secret put <NAME>
+# Admin dashboard (edge/admin.js) at /admin. Secrets (dashboard → Worker → Settings → Variables and Secrets):
+#   ADMIN_PASSWORD, CF_ACCOUNT_ID, CF_ANALYTICS_TOKEN ("Account Analytics: Read" + "Zone Analytics: Read"),
+#   GSC_SERVICE_ACCOUNT (Google service account JSON key, added as user of the Search Console property).
+# Its non-secret settings are in [vars]: CF_ZONE_ID, CF_WEB_ANALYTICS_SITE_TAG, GSC_SITE.
 
 # Agent activity log (edge/agents.js, report: edge/agent_report.py)
 [[analytics_engine_datasets]]
