@@ -36,9 +36,9 @@ export default {
       if (id.client && who.kind === "human") Object.assign(who, { kind: "agent", agent: "oauth-agent", operator: "unknown" });
     }
     const host = new URL(env.BASE || url.origin).host;
-    const log = (res, resource, detail = "") => {
+    const log = (res, resource, detail = "", extra = {}) => {
       logEvent(env, host, who, { resource, detail, path: url.pathname, method: req.method, status: res.status,
-        bytes: Number(res.headers.get("Content-Length")) || 0, country: (req.cf && req.cf.country) || "" });
+        bytes: Number(res.headers.get("Content-Length")) || 0, country: (req.cf && req.cf.country) || "", ...extra });
       return res;
     };
 
@@ -61,9 +61,10 @@ export default {
     }
 
     if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
-      const calls = [];
-      const res = await handleMcp(req, site, { base: env.BASE || url.origin, fetch: (u, o) => fetch(u, o), onCall: (c) => calls.push(c) });
-      return log(res, "mcp", calls.join(" ") || req.method);
+      const calls = [], t0 = Date.now();
+      const ctx = { base: env.BASE || url.origin, fetch: (u, o) => fetch(u, o), onCall: (c) => calls.push(c) };
+      const res = await handleMcp(req, site, ctx);
+      return log(res, "mcp", calls.join(" ") || req.method, { mcpClient: ctx.client, ms: Date.now() - t0, errors: ctx.errors });
     }
     const [resource, detail] = resourceOf(url, req);
     const accept = req.headers.get("Accept") || "";
