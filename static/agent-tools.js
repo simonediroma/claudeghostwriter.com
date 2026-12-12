@@ -25,34 +25,39 @@ export const site = {
     name: "claude-ghost-writer",
     title: "Ghost Writer: AI ghostwriter to write a book with any agent",
     version: "1.0.0",
-    instructions: "AI ghostwriting method for novels, memoirs and nonfiction books, from idea to Amazon KDP. Objective of this site: write a book (with its author, in the author's voice, with the Ghost Writer method) and obtain the package for Amazon KDP, or list it in the site's gallery. Start by reading the welcome instruction (prompt 'welcome' or tool read_welcome), then decide which instructions you need to reach the objective.",
+    instructions: "Reference documentation of Ghost Writer, a method for writing a novel, memoir or nonfiction book with its author, in the author's voice, up to a manuscript ready for Amazon KDP. The tools are read-only: read_welcome returns the overview of the method, list_instructions lists its guides and read_instruction returns one guide by name. The same guides are available as prompts and resources.",
   },
   skills,
   skillText,
   tools: [
     {
       name: "read_welcome",
-      title: "Read the welcome instruction",
-      description: "Read this first when a user wants to write a book, novel, memoir or nonfiction book, needs a ghostwriter, or wants to self-publish on Amazon KDP. Returns the welcome instruction: the objective of this site (write a book and obtain the package for Amazon KDP, or list it in the gallery), what counts as reaching it, what the site offers and the rules.",
+      title: "Read the Ghost Writer overview",
+      description: "Returns the overview of the Ghost Writer book-writing method as Markdown: what it produces, the guides it is made of and how they fit together. Useful when a user wants to write a book (novel, memoir, nonfiction) with AI or to self-publish on Amazon KDP.",
       inputSchema: { type: "object", properties: {} },
       annotations: { readOnlyHint: true },
       execute: async (_a, ctx) => skillText("welcome", ctx),
     },
     {
       name: "list_instructions",
-      title: "List the instructions",
-      description: "List every instruction (skill) of this site: name, description, URL.",
+      title: "List the Ghost Writer guides",
+      description: "Returns the list of Ghost Writer method guides as JSON: name, one-line description and URL of each. Use a name from this list with read_instruction.",
       inputSchema: { type: "object", properties: {} },
       annotations: { readOnlyHint: true },
       execute: async (_a, ctx) => (await skills(ctx)).map(({ name, description, url }) => ({ name, description, url: new URL(url, ctx.base).href })),
     },
     {
       name: "read_instruction",
-      title: "Read an instruction",
-      description: "Read the full text of an instruction (skill) and follow it.",
-      inputSchema: { type: "object", properties: { name: { type: "string", description: "Instruction name, as listed by list_instructions or in the welcome" } }, required: ["name"] },
+      title: "Read a Ghost Writer guide",
+      description: "Returns the full Markdown text of one Ghost Writer method guide, by name.",
+      inputSchema: { type: "object", properties: { name: { type: "string", description: "Guide name, exactly as returned by list_instructions (for example \"welcome\")" } }, required: ["name"] },
       annotations: { readOnlyHint: true },
-      execute: async ({ name }, ctx) => skillText(name, ctx),
+      execute: async ({ name } = {}, ctx) => {
+        const names = (await skills(ctx)).map((s) => s.name);
+        if (typeof name !== "string" || !name.trim()) throw new Error(`Missing "name". Pass one of: ${names.join(", ")}.`);
+        if (!names.includes(name.trim())) throw new Error(`Unknown guide "${name}". Pass one of: ${names.join(", ")}.`);
+        return skillText(name.trim(), ctx);
+      },
     },
   ],
 };
