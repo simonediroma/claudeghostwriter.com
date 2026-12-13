@@ -10,6 +10,7 @@
  *  - /.well-known/search?q= → search for agents in Markdown (search.js) over the index generated at build time.
  *  - /a2a and /.well-known/agent-card.json → A2A (a2a.js): the same instructions via Agent2Agent.
  *  - /mcp → MCP server (Streamable HTTP) with the site tools defined in site.js (the same as WebMCP).
+ *  - /admin → private dashboard over the agent log (admin.js), Basic auth with the ADMIN_PASSWORD secret.
  *  - Log: every request (except static assets) is classified — agent, crawler or person — and
  *    written to Analytics Engine (agents.js). Observation only: no blocking.
  *  - Optional identification (oauth.js): OAuth 2.1 + auth.md "anonymous". Whoever sends a valid token is
@@ -20,6 +21,7 @@
 import { classify, logEvent, resourceOf } from "./agents.js";
 import { handleA2A } from "./a2a.js";
 import { handleMcp } from "./mcp.js";
+import { handleAdmin } from "./admin.js";
 import { handleGallery } from "./gallery.js";
 import { handleSearch } from "./search.js";
 import { handleOAuth, identify } from "./oauth.js";
@@ -28,6 +30,7 @@ import { site } from "./site.js";
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname === "/admin" || url.pathname === "/admin/") return handleAdmin(req, url, env, new URL(env.BASE || url.origin).host); // not logged
     const who = classify(req, url);
     const id = await identify(req, env);
     if (id.signal) {
@@ -36,9 +39,9 @@ export default {
       if (id.client && who.kind === "human") Object.assign(who, { kind: "agent", agent: "oauth-agent", operator: "unknown" });
     }
     const host = new URL(env.BASE || url.origin).host;
-    const log = (res, resource, detail = "") => {
+    const log = (res, resource, detail = "", extra = {}) => {
       logEvent(env, host, who, { resource, detail, path: url.pathname, method: req.method, status: res.status,
-        bytes: Number(res.headers.get("Content-Length")) || 0, country: (req.cf && req.cf.country) || "" });
+        bytes: Number(res.headers.get("Content-Length")) || 0, country: (req.cf && req.cf.country) || "", ...extra });
       return res;
     };
 
@@ -61,9 +64,10 @@ export default {
     }
 
     if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
-      const calls = [];
-      const res = await handleMcp(req, site, { base: env.BASE || url.origin, fetch: (u, o) => fetch(u, o), onCall: (c) => calls.push(c) });
-      return log(res, "mcp", calls.join(" ") || req.method);
+      const calls = [], t0 = Date.now();
+      const ctx = { base: env.BASE || url.origin, fetch: (u, o) => fetch(u, o), onCall: (c) => calls.push(c) };
+      const res = await handleMcp(req, site, ctx);
+      return log(res, "mcp", calls.join(" ") || req.method, { mcpClient: ctx.client, ms: Date.now() - t0, errors: ctx.errors });
     }
     const [resource, detail] = resourceOf(url, req);
     const accept = req.headers.get("Accept") || "";

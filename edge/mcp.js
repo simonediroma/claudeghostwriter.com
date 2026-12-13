@@ -4,6 +4,10 @@
  * MCP prompts and as resources, and through the Skills over MCP extension (io.modelcontextprotocol/skills,
  * SEP-2640): skills/list, skills/get and resources/read on skill://<name>/SKILL.md.
  * No sessions: each POST is an independent JSON-RPC request.
+ *
+ * Telemetry (no server state): on initialize the client's clientInfo (name/version) is encoded in the
+ * Mcp-Session-Id it gets back; clients echo that header on every later request, so each call can be
+ * attributed to its MCP client. ctx.client and ctx.errors are read by the Worker for the log.
  */
 const SKILLS_EXT = "io.modelcontextprotocol/skills";
 const CACHE = { resultType: "complete", ttlMs: 300000, cacheScope: "public" };
@@ -27,7 +31,10 @@ export async function handleMcp(req, site, ctx) {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Accept, Mcp-Session-Id, Mcp-Protocol-Version, Authorization",
+    "Access-Control-Expose-Headers": "Mcp-Session-Id",
   };
+  ctx.errors = 0;
+  ctx.client = clientFromSession(req.headers.get("Mcp-Session-Id"));
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method === "GET") {
     // No server-side SSE stream: info for whoever opens the URL in a browser.
@@ -45,30 +52,38 @@ export async function handleMcp(req, site, ctx) {
     if (res) out.push(res);
   }
   if (!out.length) return new Response(null, { status: 202, headers: cors });
-  return Response.json(batch ? out : out[0], { headers: cors });
+  const headers = ctx.session ? { ...cors, "Mcp-Session-Id": ctx.session } : cors;
+  return Response.json(batch ? out : out[0], { headers });
 }
 
 async function dispatch(msg, site, ctx) {
-  if (!msg || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") return rpcError(msg?.id ?? null, -32600, "Invalid Request");
+  if (!msg || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") { ctx.errors++; return rpcError(msg?.id ?? null, -32600, "Invalid Request"); }
   const { id, method, params = {} } = msg;
-  ctx.onCall?.(method + (params.name ? ":" + params.name : params.uri ? ":" + String(params.uri).split("/").slice(-2, -1)[0] : ""));
+  // Log detail: method, tool/prompt/resource, and for tools the "name" argument (e.g. which skill read_instruction read).
+  const arg = method === "tools/call" && typeof params.arguments?.name === "string" ? ":" + params.arguments.name.replace(/[^\w.-]+/g, "-").slice(0, 60) : "";
+  ctx.onCall?.(method + (params.name ? ":" + params.name + arg : params.uri ? ":" + String(params.uri).split("/").slice(-2, -1)[0] : ""));
   if (id === undefined) return null; // notification
   try {
     return { jsonrpc: "2.0", id, result: await call(method, params, site, ctx) };
   } catch (e) {
+    ctx.errors++;
     return rpcError(id, e.code || -32603, e.message || "Internal error");
   }
 }
 
 async function call(method, params, site, ctx) {
   switch (method) {
-    case "initialize":
+    case "initialize": {
+      const ci = params.clientInfo || {};
+      ctx.client = clean([ci.name, ci.version].filter(Boolean).join("/")) || "unknown";
+      ctx.session = crypto.randomUUID().replace(/-/g, "").slice(0, 16) + "~" + ctx.client;
       return {
         protocolVersion: VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : VERSIONS[0],
         capabilities: { tools: {}, prompts: {}, resources: {}, extensions: { [SKILLS_EXT]: {} } },
         serverInfo: { name: site.info.name, title: site.info.title, version: site.info.version, websiteUrl: ctx.base },
         instructions: site.info.instructions,
       };
+    }
     case "ping":
       return {};
     case "skills/list":
@@ -87,6 +102,7 @@ async function call(method, params, site, ctx) {
         const r = await tool.execute(params.arguments || {}, ctx);
         return { content: [{ type: "text", text: typeof r === "string" ? r : JSON.stringify(r, null, 2) }] };
       } catch (e) {
+        ctx.errors++;
         return { content: [{ type: "text", text: String(e.message || e) }], isError: true };
       }
     }
@@ -122,6 +138,17 @@ async function call(method, params, site, ctx) {
     default:
       throw Object.assign(new Error(`Method not found: ${method}`), { code: -32601 });
   }
+}
+
+/** Client name/version, reduced to safe header characters. */
+function clean(s) {
+  return String(s || "").replace(/[^A-Za-z0-9._\/-]+/g, "-").slice(0, 64);
+}
+
+/** Client recorded in a session id we issued ("<random>~<client>"); empty for other ids. */
+function clientFromSession(id) {
+  const m = /^[0-9a-f]{16}~(.+)$/.exec(id || "");
+  return m ? clean(m[1]) : "";
 }
 
 function rpcError(id, code, message) {
