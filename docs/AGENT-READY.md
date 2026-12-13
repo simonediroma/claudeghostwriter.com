@@ -88,7 +88,7 @@ agent (Claude, ChatGPT, OpenClaw…) to use the skills. Same content, four entry
 | Entry point | Where | agentready check |
 |---|---|---|
 | Agent Skills | `/.well-known/agent-skills/index.json` | agentSkills |
-| Remote MCP (Streamable HTTP, stateless) | `/mcp` in the edge Worker (`edge/mcp.js`): tools + skills as **prompts** and **resources** | mcpServerCard (`/.well-known/mcp/server-card.json`) |
+| Remote MCP (Streamable HTTP, stateless) | `/mcp` in the edge Worker (`edge/mcp.js`): tools + skills as **prompts**, **resources** and through the **Skills over MCP** extension (`io.modelcontextprotocol/skills`, SEP-2640): `skills/list`, `skills/get`, `resources/read` on `skill://<name>/SKILL.md`, entries from `/.well-known/agent-skills/mcp-skills.json` (built by `scripts/build_agent_catalog.py`, with SHA-256 digest and size of each file) | mcpServerCard (`/.well-known/mcp/server-card.json`) |
 | WebMCP | `static/agent-tools.js` loaded by every page: `document.modelContext.registerTool()` | webMcp |
 | ARD | `/.well-known/ai-catalog.json` + `Agentmap:` in robots.txt + `<link rel="ai-catalog">` | ard |
 

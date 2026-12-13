@@ -75,7 +75,7 @@ export async function agents(env, r) {
     q("blob2 AS kind, blob3 AS agent, blob4 AS operator", "", "kind, agent, operator"),
     q("blob12 AS src, blob2 AS kind", "AND blob12 != ''", "src, kind"),
     q("blob5 AS resource, blob7 AS detail", "AND blob2 != 'human' AND blob5 IN ('welcome', 'instruction', 'catalog', 'llms', 'markdown', 'file', 'search')", "resource, detail"),
-    q("blob5 AS resource, blob7 AS detail", "AND (blob5 = 'instruction' OR (blob5 = 'mcp' AND (blob7 LIKE '%prompts/get:%' OR blob7 LIKE '%resources/read:%' OR blob7 LIKE '%tools/call:read_instruction:%')))",
+    q("blob5 AS resource, blob7 AS detail", "AND (blob5 = 'instruction' OR (blob5 = 'mcp' AND (blob7 LIKE '%prompts/get:%' OR blob7 LIKE '%resources/read:%' OR blob7 LIKE '%skills/get:%' OR blob7 LIKE '%tools/call:read_instruction:%')))",
       "resource, detail", "hits DESC", 1000),
   ]);
   const t = totals[0] || {};
@@ -85,7 +85,7 @@ export async function agents(env, r) {
       ["MCP errors", t.mcp_errors, Number(t.mcp_errors) > 0]],
     sections: [
       [trendTitle(r), trend(daily, r, metrics), [label[r.gran], ...metrics], "hits", "the agent log starts on 2026-12-03"],
-      ["Skills requested (web + MCP)", skills(skillRows), ["skill", "web", "mcp_prompt", "mcp_resource", "mcp_tool", "hits"], "hits"],
+      ["Skills requested (web + MCP)", skills(skillRows), ["skill", "web", "mcp_prompt", "mcp_resource", "mcp_skill", "mcp_tool", "hits"], "hits"],
       ["MCP clients", clients, ["client", "hits", "errors", "avg_ms"], "hits"],
       ["MCP tools", tools, ["calls", "hits", "errors", "avg_ms"], "hits"],
       ["MCP calls by agent", mcpAgents, ["agent", "calls", "hits"], "hits"],
@@ -96,11 +96,11 @@ export async function agents(env, r) {
   };
 }
 
-/** Sums skill requests per skill across the channels: web page, MCP prompt, MCP resource, read_instruction tool. */
+/** Sums skill requests per skill across the channels: web page, MCP prompt, MCP resource, skills/get (SEP-2640), read_instruction tool. */
 function skills(rows) {
   const by = {};
   const add = (name, col, n) => {
-    const r = (by[name] ||= { skill: name, web: 0, mcp_prompt: 0, mcp_resource: 0, mcp_tool: 0, hits: 0 });
+    const r = (by[name] ||= { skill: name, web: 0, mcp_prompt: 0, mcp_resource: 0, mcp_skill: 0, mcp_tool: 0, hits: 0 });
     r[col] += n; r.hits += n;
   };
   for (const { resource, detail, hits } of rows) {
@@ -110,6 +110,7 @@ function skills(rows) {
       let m;
       if ((m = /^prompts\/get:(.+)$/.exec(c))) add(m[1], "mcp_prompt", n);
       else if ((m = /^resources\/read:(.+)$/.exec(c))) add(m[1], "mcp_resource", n);
+      else if ((m = /^skills\/get:(.+)$/.exec(c))) add(m[1], "mcp_skill", n);
       else if ((m = /^tools\/call:read_instruction:(.+)$/.exec(c))) add(m[1], "mcp_tool", n);
     }
   }

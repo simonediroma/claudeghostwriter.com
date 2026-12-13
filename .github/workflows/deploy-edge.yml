@@ -6,7 +6,7 @@ name: Deploy edge worker
 on:
   push:
     branches: [main]
-    paths: ["edge/**", ".github/workflows/deploy-edge.yml"]
+    paths: ["edge/**", "static/agent-tools.js", ".github/workflows/deploy-edge.yml"]
   workflow_dispatch:
 
 permissions:

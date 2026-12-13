@@ -7,7 +7,7 @@ Website of [Ghost Writer](https://github.com/simonediroma/claude-ghost-writer), 
 Write a book (novel, memoir, nonfiction) with any agent, in the author's voice, and self-publish it on Amazon KDP:
 
 - **Agent Skills:** `npx skills add simonediroma/claudeghostwriter.com` (the instructions in [`agent/skills/`](agent/skills), start from `welcome`)
-- **Remote MCP server:** `https://claudeghostwriter.com/mcp` (streamable HTTP, no auth required; listed in the official MCP Registry as `com.claudeghostwriter/ghost-writer`)
+- **Remote MCP server:** `https://claudeghostwriter.com/mcp` (streamable HTTP, no auth required; listed in the official MCP Registry as `com.claudeghostwriter/ghost-writer`). A *method server*: it teaches the method and does not act. The guides are served through the official [Skills over MCP](https://modelcontextprotocol.io/extensions/skills/overview) extension (`skills/list`, `skills/get`, `skill://` resources), as prompts and resources, and through three read-only tools
 
   [![Ghost Writer MCP connector](https://glama.ai/mcp/connectors/com.claudeghostwriter/ghost-writer/badges/score.svg)](https://glama.ai/mcp/connectors/com.claudeghostwriter/ghost-writer)
 

@@ -1,11 +1,12 @@
 ---
-title: "Skills reference: every Ghost Writer command explained"
-description: One entry per skill — what it does, which project files it reads and writes, when to use it, and practical examples.
+title: "Claude skills reference: every Ghost Writer command explained"
+description: All 39 Ghost Writer Claude skills, one entry each — what it does, which project files it reads and writes, when to use it, and practical examples.
 date: 2026-11-28
+lastmod: 2026-12-12
 weight: 7
 level: Reference
 ---
-Ghost Writer has 38 skills. This page lists every one of them with **what it does**, **which files it touches**, **when to use it** and a few **examples**.
+Ghost Writer is a set of 39 Claude skills, each one a slash command (`/ghost-writer:…`). This page lists every one of them with **what it does**, **which files it touches**, **when to use it** and a few **examples**.
 
 How to read the entries:
 
@@ -19,7 +20,7 @@ If you are just starting, read [How to install Claude Ghost Writer](../install-c
 
 | File | Written by |
 |---|---|
-| `book.config.json` | wizard, setup-author, setup-book, setup-voice, retune, longform-upgrade, podcast, gallery, site (`podcast.base_url`) |
+| `book.config.json` | wizard, setup-author, setup-book, setup-voice, retune, longform-upgrade, podcast, gallery, site (`podcast.base_url`), export-kdp (`kdp`) |
 | `outline.md` | wizard, setup-book, write, longform-upgrade |
 | `chapters/*.md` | write, freeflow, integrate, retune, revise, proofread (only after confirmation), corrections, write-opening, write-closing, demolish and demolish-persona (Demolition Log) |
 | `book-memory.md` | write, integrate, revise, corrections, consistency-check, character-interview, session-start (Session Log), write-closing, longform-upgrade |
@@ -33,6 +34,7 @@ If you are just starting, read [How to install Claude Ghost Writer](../install-c
 | `project-state.md` | session-start |
 | `corrections.md`, `manuscript/review-map.json` | corrections |
 | `manuscript/*-final.md` / `.pdf` / `.epub` / `.docx` | manuscript-final, export-pdf, export-epub, export-docx |
+| `kdp/**`, `.gitignore` (`kdp/` private files) | export-kdp |
 | `podcast/**` | podcast |
 | `graph/**` | graph (Sync) |
 | `site.yaml`, `docs/index.html` | site |
@@ -376,6 +378,24 @@ To find out which file holds which information — and where to look when you ne
 
 **Example:** handing the book to a copy editor who works in Word with tracked changes.
 
+### export-kdp
+
+**What it does:** the [KDP Ready Pack](../../kdp-ready-pack/), a **paid** service (the skill is free, the pack is paid; the price is shown before anything is sent). It turns the final manuscript, or your own interior PDF, EPUB and front cover art, into a pack ready for Amazon KDP: print-ready paperback interior, full wrap cover, optimised Kindle EPUB, eBook cover, listing metadata, a preflight report with a fix for every problem and an upload checklist. You get a free watermarked preview first (up to 3 per job), and you pay only if you want the pack.
+
+**Reads:** `manuscript/[title]-final.md` or your own files in `kdp/` (`interior.pdf`, `book.epub`, `cover-front.jpg`…), `book.config.json`. **Writes:** `book.config.json → kdp` (trim, paper, font… never the token), `kdp/.job.json` and `kdp/.build/` (not tracked by git), the unpacked pack in `kdp/print/`, `kdp/ebook/`, `kdp/CHECKLIST.md`, `kdp/metadata.json`, `kdp/report.json`, `.gitignore`.
+
+**When:** after `manuscript-final`, when you are ready to self-publish on Amazon KDP.
+
+**What it never does:** upload to KDP, generate or edit cover art, answer the AI disclosure for you, or pay for you.
+
+**Examples:**
+
+- `/ghost-writer:export-kdp` resumes pending jobs first, then runs the full flow: book check, price, options, upload, free preview, fix or pay.
+- `/ghost-writer:export-kdp status` shows pending jobs; `/ghost-writer:export-kdp download` downloads a ready pack again.
+- `/ghost-writer:export-kdp recover` gets every paid pack back by email (lost project, new computer).
+
+See [Publish on Amazon KDP](../publish-on-amazon-kdp/) for the whole route.
+
 ### podcast
 
 **What it does:** turns the book into a narrated podcast, one episode per chapter: voice chosen from audio samples, scripts written for the ear (approved by the author), MP3s and an RSS feed. Free and offline (Piper TTS + ffmpeg).
@@ -460,4 +480,5 @@ To find out which file holds which information — and where to look when you ne
 | A chapter from messy notes | `freeflow` → `ask-before-writing` → `write` → `demolish` → `integrate` |
 | Bulletproofing a key chapter | `chapter` → `review` → `character-check` → `proofread` |
 | Re-reading on paper | `corrections print` → (annotate) → `corrections import` → `revise --all` |
+| Self-publishing on Amazon | `manuscript-final` → `export-kdp` → (free preview, fix) → pay → upload to KDP with `CHECKLIST.md` |
 | One book, many channels | `manuscript-final` → `export-pdf` / `export-epub` → `podcast` → `site` → `gallery` |

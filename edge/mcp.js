@@ -1,12 +1,29 @@
 /**
  * Minimal MCP server (Streamable HTTP, stateless, JSON responses) for the edge Worker.
  * Exposes the same site tools used by WebMCP (site → agent-tools.js), and the skills as
- * MCP prompts and as resources. No sessions: each POST is an independent JSON-RPC request.
+ * MCP prompts and as resources, and through the Skills over MCP extension (io.modelcontextprotocol/skills,
+ * SEP-2640): skills/list, skills/get and resources/read on skill://<name>/SKILL.md.
+ * No sessions: each POST is an independent JSON-RPC request.
  *
  * Telemetry (no server state): on initialize the client's clientInfo (name/version) is encoded in the
  * Mcp-Session-Id it gets back; clients echo that header on every later request, so each call can be
  * attributed to its MCP client. ctx.client and ctx.errors are read by the Worker for the log.
  */
+const SKILLS_EXT = "io.modelcontextprotocol/skills";
+const CACHE = { resultType: "complete", ttlMs: 300000, cacheScope: "public" };
+const invalid = (message) => Object.assign(new Error(message), { code: -32602 });
+
+async function skillEntries(ctx) {
+  const r = await ctx.fetch(new URL("/.well-known/agent-skills/mcp-skills.json", ctx.base).href);
+  if (!r.ok) throw new Error(`Skills manifest: HTTP ${r.status}`);
+  return (await r.json()).skills;
+}
+
+/** skill://<name>/SKILL.md → name, or null. */
+function skillName(uri) {
+  const m = /^skill:\/\/([a-z0-9-]+)\/SKILL\.md$/.exec(String(uri || ""));
+  return m ? m[1] : null;
+}
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
 export async function handleMcp(req, site, ctx) {
@@ -62,13 +79,20 @@ async function call(method, params, site, ctx) {
       ctx.session = crypto.randomUUID().replace(/-/g, "").slice(0, 16) + "~" + ctx.client;
       return {
         protocolVersion: VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : VERSIONS[0],
-        capabilities: { tools: {}, prompts: {}, resources: {} },
+        capabilities: { tools: {}, prompts: {}, resources: {}, extensions: { [SKILLS_EXT]: {} } },
         serverInfo: { name: site.info.name, title: site.info.title, version: site.info.version, websiteUrl: ctx.base },
         instructions: site.info.instructions,
       };
     }
     case "ping":
       return {};
+    case "skills/list":
+      return { skills: await skillEntries(ctx), ...CACHE };
+    case "skills/get": {
+      const entry = (await skillEntries(ctx)).find((e) => e.uri === params.uri);
+      if (!entry) throw invalid(`Unknown skill: ${params.uri}`);
+      return { skill: entry, ...CACHE };
+    }
     case "tools/list":
       return { tools: site.tools.map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema, annotations })) };
     case "tools/call": {
@@ -99,6 +123,13 @@ async function call(method, params, site, ctx) {
     }
     case "resources/read": {
       const uri = String(params.uri || "");
+      const name = skillName(uri);
+      if (name) {
+        if (!(await skillEntries(ctx)).some((e) => e.uri === uri)) throw invalid(`Unknown skill: ${uri}`);
+        const r = await ctx.fetch(new URL(`/.well-known/agent-skills/${name}/SKILL.md`, ctx.base).href);
+        if (!r.ok) throw new Error(`Skill ${name}: HTTP ${r.status}`);
+        return { contents: [{ uri, mimeType: "text/markdown", text: await r.text() }], ...CACHE };
+      }
       if (!uri.startsWith(ctx.base)) throw Object.assign(new Error("Unknown resource"), { code: -32602 });
       const r = await ctx.fetch(uri);
       if (!r.ok) throw Object.assign(new Error("Resource not found"), { code: -32602 });
