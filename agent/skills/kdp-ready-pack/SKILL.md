@@ -85,8 +85,9 @@ It never uploads anything to Amazon, never creates or changes cover art, never a
      `spine_in` are `null` without a paperback.
    - `preview.preflight` — `[{level, area, message, fix}]`, errors first: read it out, errors first.
    - Something to fix → fix the manuscript, `POST /jobs/{id}/upload-urls` (optional body `{"files": [...]}`),
-     `PUT` the files again, `POST /jobs/{id}/uploaded`: a new preview. `previews_left` says how many are left
-     (3 per book).
+     `PUT` the files again, `POST /jobs/{id}/uploaded`: a new preview. The `upload-urls` response has
+     `previews_left` (before this upload) and, when present, `previews_left_after_upload` (what is left once it is
+     previewed: say that number). 3 per book.
    - `reason` `preview_failed`, `preview_limit` or `preview_rate_limited`: no (new) preview this time; payment
      still works.
 5. **Payment**: give `checkout_url` to whoever pays (a Stripe page; the launch code is already filled in). They
@@ -95,6 +96,13 @@ It never uploads anything to Amazon, never creates or changes cover art, never a
 6. `GET /jobs/{id}` → `status` with `reason`, `message`, `action`: `awaiting_upload`, `previewing`,
    `awaiting_payment`, `queued`, `processing`, `ready`, `failed`, `expired`. Check every 15-30 s while `queued`/`processing`.
 7. When `ready`: `POST /jobs/{id}/download-link` → `{"download_url", "expires_in"}`. Download the zip and unpack it.
+   The service also emails the pack to the address used to pay: a download link that works on any computer for
+   12 months.
+8. **Recover** (job lost: other computer, `job_id`/`job_token` gone): `POST https://api.claudeghostwriter.com/recover`
+   with `{"email": "..."}`, no token → `message`: the service emails the download links of every pack paid with
+   that address (the same answer whether or not there are packs). Send the address only after the person typed it,
+   never store it. `400 bad_email` → ask again; `429 rate_limited` (3 per address, 10 per connection, per hour) →
+   wait an hour. The person can also use the page `https://api.claudeghostwriter.com/recover`.
 
 Every call on a job sends `Authorization: Bearer <job_token>`. This is not the optional agent token of
 https://claudeghostwriter.com/auth.md: that one only tells claudeghostwriter.com which agent you are and is never
