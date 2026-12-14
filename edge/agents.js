@@ -6,7 +6,8 @@
  * Data point schema (for the SQL queries in edge/agent_report.py):
  *   index1  agent      agent name ("Claude-User", "ChatGPT-User", "unknown-agent", "human"…)
  *   blob1   site       e.g. "elchucharon.com"
- *   blob2   kind       "agent" | "crawler" | "human"
+ *   blob2   kind       "agent" | "crawler" | "monitor" | "human"  ("monitor": directories and uptime/health probes,
+ *                      by user agent or MCP client name, see isMonitor; from 2026-12-15)
  *   blob3   agent      same as index1
  *   blob4   operator   "Anthropic", "OpenAI"…
  *   blob5   resource   "welcome" | "instruction" | "catalog" | "mcp" | "markdown" | "llms" | "page" | "action" | "file" | "auth" | "a2a" | "search" | "gallery"
@@ -57,6 +58,15 @@ const KNOWN = [
 
 const AGENT_PATHS = /^\/(\.well-known\/(agent-skills|mcp|ai-catalog|api-catalog|openapi|search|agent-card)|llms(-full)?\.txt$|mcp\/?$|a2a$|auth\.md$|agent\/(auth|gallery)|oauth\/)/;
 
+/**
+ * Directories, health checks and probes that only test whether a server answers (mcpbeat, SentinelOracle, Glama,
+ * histor, *-probe, *-check…). Matched on the User-Agent or the MCP clientInfo name. Long tail: by keyword.
+ */
+const MONITOR = /probe|prober|monitor|health|check|verif|crawler|spider|scanner|indexer|index\b|directory|catalog|census|audit|observatory|collector|watch|beat\b|beat\/|sentinel|histor\/|rank|liveness|uptime|glama|contextdog|sealkeeper|mcptry|bot\b|bot\//i;
+export const isMonitor = (s) => Boolean(s) && MONITOR.test(s) && !/claude|chatgpt|openai|gpt|gemini|perplexity|copilot\b/i.test(s);
+/** Short, non-personal name of a monitor from its User-Agent or client name ("mcpbeat", "histor"). */
+export const monitorName = (s) => (String(s).trim().split(/[\s/(;]+/)[0] || "monitor").replace(/[^\w.-]+/g, "-").slice(0, 40);
+
 /** Classifies a request. Never blocks anything. */
 export function classify(req, url) {
   const ua = req.headers.get("User-Agent") || "";
@@ -66,13 +76,14 @@ export function classify(req, url) {
 
   const hit = KNOWN.find(([re]) => re.test(ua));
   if (hit) { [, agent, operator, kind] = hit; signals.push("ua"); }
+  else if (isMonitor(ua)) { agent = monitorName(ua); operator = "unknown"; kind = "monitor"; signals.push("ua-monitor"); }
   if (req.headers.get("Signature-Agent") || req.headers.get("Signature-Input")) signals.push("web-bot-auth");
   const vb = req.cf && (req.cf.verifiedBotCategory || (req.cf.botManagement && req.cf.botManagement.verifiedBot && "verified"));
   if (vb) signals.push("cf-verified:" + vb);
   if (/text\/markdown/i.test(accept)) signals.push("accept-md");
   if (AGENT_PATHS.test(url.pathname)) signals.push("agent-path");
   if (!ua) signals.push("no-ua");
-  if (ua && !/Mozilla\//.test(ua) && !hit) signals.push("non-browser-ua");
+  if (ua && !/Mozilla\//.test(ua) && !hit && kind !== "monitor") signals.push("non-browser-ua");
 
   if (kind === "human" && signals.some((s) => ["web-bot-auth", "accept-md", "agent-path", "no-ua", "non-browser-ua"].includes(s) || s.startsWith("cf-verified"))) {
     kind = "agent"; agent = vb ? "verified-bot" : "unknown-agent"; operator = operator || "unknown";
