@@ -30,7 +30,7 @@ import { site } from "./site.js";
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (url.pathname === "/admin" || url.pathname === "/admin/") return handleAdmin(req, url, env, new URL(env.BASE || url.origin).host); // not logged
+    if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return handleAdmin(req, url, env, new URL(env.BASE || url.origin).host); // not logged
     const who = classify(req, url);
     const id = await identify(req, env);
     if (id.signal) {

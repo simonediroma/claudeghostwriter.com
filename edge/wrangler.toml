@@ -32,7 +32,9 @@ simple = { limit = 3, period = 60 }
 
 # Admin dashboard (edge/admin.js) at /admin. Secrets (dashboard → Worker → Settings → Variables and Secrets):
 #   ADMIN_PASSWORD, CF_ACCOUNT_ID, CF_ANALYTICS_TOKEN ("Account Analytics: Read" + "Zone Analytics: Read"),
-#   GSC_SERVICE_ACCOUNT (Google service account JSON key, added as user of the Search Console property).
+#   Search Console: GSC_OAUTH_CLIENT_ID + GSC_OAUTH_CLIENT_SECRET (OAuth client "Web application", redirect URI
+#   https://claudeghostwriter.com/admin/google/callback), then GSC_REFRESH_TOKEN from /admin/google/connect;
+#   or GSC_SERVICE_ACCOUNT (service account JSON key, added as user of the Search Console property).
 # Its non-secret settings are in [vars]: CF_ZONE_ID, CF_WEB_ANALYTICS_SITE_TAG, GSC_SITE.
 
 # Agent activity log (edge/agents.js, report: edge/agent_report.py)

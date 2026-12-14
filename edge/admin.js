@@ -8,12 +8,15 @@
  *   ADMIN_PASSWORD       dashboard password. Without it /admin responds 503.
  *   CF_ACCOUNT_ID        Cloudflare account id.
  *   CF_ANALYTICS_TOKEN   API token: "Account Analytics: Read" + "Zone Analytics: Read".
- *   GSC_SERVICE_ACCOUNT  Google service account JSON key, added as a user of the Search Console property.
+ *   Search Console, either your Google account (preferred: admin-google.js) —
+ *     GSC_OAUTH_CLIENT_ID, GSC_OAUTH_CLIENT_SECRET, then GSC_REFRESH_TOKEN from /admin/google/connect —
+ *   or GSC_SERVICE_ACCOUNT: service account JSON key, added as a user of the Search Console property.
  * Vars (wrangler.toml): CF_ZONE_ID, CF_WEB_ANALYTICS_SITE_TAG, GSC_SITE.
  * Query string: ?tab=web|traffic|search|agents&from=YYYY-MM-DD&to=YYYY-MM-DD&gran=day|week|month
  *   (default: the last 28 days up to today, daily; at most 16 months back).
  */
 import * as sources from "./admin-sources.js";
+import { handleGoogle, oauthConfigured } from "./admin-google.js";
 
 const TABS = { web: "Web visitors", traffic: "Cloudflare traffic", search: "Search Console", agents: "Agents & MCP" };
 
@@ -24,9 +27,16 @@ export async function handleAdmin(req, url, env, host) {
     return new Response("Authentication required", { status: 401, headers: { ...headers, "WWW-Authenticate": 'Basic realm="admin", charset="UTF-8"' } });
   }
   const range = parseRange(url.searchParams, host);
+  const google = await handleGoogle(req, url, env, (b) => page(host, "search", range, b));
+  if (google) return google;
   const tab = TABS[url.searchParams.get("tab")] ? url.searchParams.get("tab") : "web";
   let body;
-  if (tab !== "search" && (!env.CF_ACCOUNT_ID || !env.CF_ANALYTICS_TOKEN)) {
+  if (tab === "search" && !env.GSC_REFRESH_TOKEN && !env.GSC_SERVICE_ACCOUNT) {
+    body = oauthConfigured(env)
+      ? `<section><h2>Connect your Google account</h2><p>Read-only access to Search Console, asked once.</p>
+<p><a class="btn" href="/admin/google/connect">Connect Google account</a></p></section>`
+      : `<p class="warn">Set the GSC_OAUTH_CLIENT_ID and GSC_OAUTH_CLIENT_SECRET secrets, then come back here to connect your Google account.</p>`;
+  } else if (tab !== "search" && (!env.CF_ACCOUNT_ID || !env.CF_ANALYTICS_TOKEN)) {
     body = `<p class="warn">Set the CF_ACCOUNT_ID and CF_ANALYTICS_TOKEN secrets to read the data.</p>`;
   } else {
     try {
@@ -34,7 +44,8 @@ export async function handleAdmin(req, url, env, host) {
       body = `<div class="tiles">${d.tiles.map(([l, v, alert]) => tile(l, v, alert)).join("")}</div>` +
         d.sections.map(([title, rows, cols, bar, note]) => section(title, table(rows, cols, bar), note)).join("");
     } catch (e) {
-      body = `<p class="warn">${esc(e.message)}</p>`;
+      body = `<p class="warn">${esc(e.message)}</p>` +
+        (tab === "search" && oauthConfigured(env) ? `<p><a class="btn" href="/admin/google/connect">Reconnect Google account</a></p>` : "");
     }
   }
   return html(page(host, tab, range, body), headers);
@@ -121,7 +132,7 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n{text-align:right;font-va
 .bar{position:absolute;left:0;top:4px;bottom:4px;background:var(--acc);opacity:.15;border-radius:3px}
 form{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:13px}
 input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
-button{background:var(--acc);border-color:var(--acc);color:#fff;cursor:pointer}
+button,.btn{background:var(--acc);border:1px solid var(--acc);color:#fff;cursor:pointer;border-radius:6px;padding:6px 12px;text-decoration:none}
 .empty{color:var(--mut);margin:0}.warn{color:var(--bad)}h2 small{font-weight:400;font-size:12px}
 nav{display:flex;gap:4px;flex-wrap:wrap;margin-top:16px}nav a,nav b{padding:6px 12px;border-radius:8px;text-decoration:none}
 nav b{background:var(--card);border:1px solid var(--line)}
