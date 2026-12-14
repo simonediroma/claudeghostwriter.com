@@ -12,7 +12,8 @@
  *  search   Google Search Console — searchAnalytics.query with your Google account (OAuth, admin-google.js)
  *           or a service account (JWT RS256)
  *
- * Every trend is filled day by day (missing days = 0), then bucketed by `gran` (week = ISO week from Monday).
+ * Every trend is filled day by day (missing days = 0, days before the source's first data = null), then bucketed
+ * by `gran` (week = ISO week from Monday).
  */
 import { userToken } from "./admin-google.js";
 
@@ -52,7 +53,13 @@ function trend(rows, r, sum, derive = (x) => x) {
     const b = by.get(bucket(String(row.day).slice(0, 10), r.gran));
     if (b) for (const m of sum) b[m] += Number(row[m]) || 0;
   }
-  return [...by.values()].map(derive);
+  // Buckets before the source's first day of data are "no data" (null), not zero: charts leave a gap.
+  const first = rows.map((x) => String(x.day).slice(0, 10)).sort()[0];
+  const start = first ? bucket(first, r.gran) : null;
+  return [...by.values()].map((b) => {
+    if (start && b[label[r.gran]] < start) for (const m of sum) b[m] = null;
+    return derive(b);
+  });
 }
 const trendTitle = (r) => `Trend (${r.gran === "day" ? "daily" : r.gran === "week" ? "weekly" : "monthly"})`;
 
