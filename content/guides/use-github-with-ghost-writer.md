@@ -1,6 +1,6 @@
 ---
-title: How to use GitHub with Ghost Writer
-description: Why GitHub pays off for a book, how to connect it to Claude Desktop and Claude Code, and which GitHub features to use for the book's website.
+title: How to use GitHub to write a book with Claude
+description: "Keep your book on GitHub: every chapter's history, automatic backup and a free website on GitHub Pages. How to connect GitHub to Claude Desktop and Claude Code."
 date: 2026-11-28
 weight: 8
 level: Publishing
