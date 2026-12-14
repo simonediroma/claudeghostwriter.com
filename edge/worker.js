@@ -103,8 +103,10 @@ export default {
  * Edge cache for pass-through GET/HEAD (null = leave as is). Cloudflare caches only static extensions by default,
  * for as long as the origin says (GitHub Pages: max-age=600), and never HTML.
  *  - hashed files (Hugo fingerprints, image processing "_hu<digits>"): 1 year at the edge and in the browser
- *  - other static files: 1 day at the edge, browser as the origin says
- *  - pages and agent files: 10 minutes at the edge (same as the browser), so a site deploy shows within 10 minutes
+ *  - other static files: 1 day at the edge, 1 hour in the browser
+ *  - pages and agent files: 10 minutes at the edge and in the browser, so a site deploy shows within 10 minutes
+ * The browser value is always set here: with an edge TTL, Cloudflare would otherwise send the zone's Browser Cache
+ * TTL (4 hours).
  * Errors are cached briefly (404: 1 minute) or not at all (5xx).
  */
 export function cachePolicy(method, path) {
@@ -114,8 +116,8 @@ export function cachePolicy(method, path) {
   if (/\.[0-9a-f]{32,}\.(css|js)$|_hu[0-9a-f]*\d{6,}[^/]*\.(webp|png|jpe?g|gif|avif)$/i.test(path)) {
     return { cf: ttl(31536000), browser: "public, max-age=31536000, immutable" };
   }
-  if (/^(png|jpe?g|webp|gif|avif|svg|ico|css|js|woff2?|ttf|pdf|epub|zip|plugin|mp3|m4a)$/.test(ext)) return { cf: ttl(86400) };
-  return { cf: ttl(600) };
+  if (/^(png|jpe?g|webp|gif|avif|svg|ico|css|js|woff2?|ttf|pdf|epub|zip|plugin|mp3|m4a)$/.test(ext)) return { cf: ttl(86400), browser: "public, max-age=3600" };
+  return { cf: ttl(600), browser: "public, max-age=600" };
 }
 
 /** Correct Content-Type for agent files (GitHub Pages would serve them as octet-stream or text/plain). */
