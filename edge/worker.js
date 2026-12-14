@@ -5,7 +5,8 @@
  *  - Accept: text/markdown → serves the markdown version generated at build time (<path>/index.md),
  *    with Content-Type: text/markdown, Vary: Accept and x-markdown-tokens.
  *  - Correct Content-Type and CORS for agent files (llms.txt, .md, /.well-known/*).
- *  - Everything else passes through to the origin unchanged.
+ *  - Everything else passes through to the origin unchanged, cached at the edge (cachePolicy): hashed assets 1 year,
+ *    other static files 1 day, pages and agent files 10 minutes (as GitHub Pages' own max-age).
  *
  *  - /.well-known/search?q= → search for agents in Markdown (search.js) over the index generated at build time.
  *  - /a2a and /.well-known/agent-card.json → A2A (a2a.js): the same instructions via Agent2Agent.
@@ -77,9 +78,11 @@ export default {
       if (md) return log(md, "markdown", url.pathname);
     }
 
-    const res = await fetch(req);
+    const policy = cachePolicy(req.method, url.pathname);
+    const res = await fetch(req, policy ? { cf: policy.cf } : undefined);
     const type = res.headers.get("Content-Type") || "";
     const headers = new Headers(res.headers);
+    if (policy?.browser && res.ok) headers.set("Cache-Control", policy.browser);
 
     if (type.includes("text/html")) {
       const p = url.pathname;
@@ -95,6 +98,25 @@ export default {
     return log(new Response(res.body, { status: res.status, statusText: res.statusText, headers }), resource, detail);
   },
 };
+
+/**
+ * Edge cache for pass-through GET/HEAD (null = leave as is). Cloudflare caches only static extensions by default,
+ * for as long as the origin says (GitHub Pages: max-age=600), and never HTML.
+ *  - hashed files (Hugo fingerprints, image processing "_hu<digits>"): 1 year at the edge and in the browser
+ *  - other static files: 1 day at the edge, browser as the origin says
+ *  - pages and agent files: 10 minutes at the edge (same as the browser), so a site deploy shows within 10 minutes
+ * Errors are cached briefly (404: 1 minute) or not at all (5xx).
+ */
+export function cachePolicy(method, path) {
+  if (method !== "GET" && method !== "HEAD") return null;
+  const ttl = (ok) => ({ cacheEverything: true, cacheTtlByStatus: { "200-299": ok, "404": 60, "500-599": 0 } });
+  const ext = (path.split("/").pop().match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase() || "";
+  if (/\.[0-9a-f]{32,}\.(css|js)$|_hu[0-9a-f]*\d{6,}[^/]*\.(webp|png|jpe?g|gif|avif)$/i.test(path)) {
+    return { cf: ttl(31536000), browser: "public, max-age=31536000, immutable" };
+  }
+  if (/^(png|jpe?g|webp|gif|avif|svg|ico|css|js|woff2?|ttf|pdf|epub|zip|plugin|mp3|m4a)$/.test(ext)) return { cf: ttl(86400) };
+  return { cf: ttl(600) };
+}
 
 /** Correct Content-Type for agent files (GitHub Pages would serve them as octet-stream or text/plain). */
 export function agentType(path) {
@@ -127,7 +149,8 @@ function hasExtension(path) {
 async function fetchMarkdown(req, url) {
   const path = url.pathname.endsWith("/") ? url.pathname : url.pathname + "/";
   const mdUrl = new URL(path + "index.md", url);
-  const res = await fetch(new Request(mdUrl, { method: req.method, headers: { "User-Agent": req.headers.get("User-Agent") || "" } }));
+  const res = await fetch(new Request(mdUrl, { method: req.method, headers: { "User-Agent": req.headers.get("User-Agent") || "" } }),
+    { cf: cachePolicy("GET", mdUrl.pathname).cf });
   if (!res.ok) return null;
   const text = req.method === "HEAD" ? "" : await res.text();
   return new Response(req.method === "HEAD" ? null : text, {
