@@ -4,10 +4,13 @@
  * MCP prompts and as resources, and through the Skills over MCP extension (io.modelcontextprotocol/skills,
  * SEP-2640): skills/list, skills/get and resources/read on skill://<name>/SKILL.md.
  * No sessions: each POST is an independent JSON-RPC request.
+ * Also: server/discover (spec 2026-07-28, SEP-2575: capabilities without initialize, cacheable),
+ * resources/templates/list (skill://{name}/SKILL.md), and a pointer to /a2a for A2A's message/send.
  *
  * Telemetry (no server state): on initialize the client's clientInfo (name/version) is encoded in the
  * Mcp-Session-Id it gets back; clients echo that header on every later request, so each call can be
- * attributed to its MCP client. ctx.client and ctx.errors are read by the Worker for the log.
+ * attributed to its MCP client. Stateless clients (2026-07-28) send clientInfo in _meta on each request instead.
+ * ctx.client and ctx.errors are read by the Worker for the log.
  */
 const SKILLS_EXT = "io.modelcontextprotocol/skills";
 const CACHE = { resultType: "complete", ttlMs: 300000, cacheScope: "public" };
@@ -72,15 +75,24 @@ async function dispatch(msg, site, ctx) {
 }
 
 async function call(method, params, site, ctx) {
+  const metaClient = params._meta?.["io.modelcontextprotocol/clientInfo"];
+  if (metaClient?.name) ctx.client = clean([metaClient.name, metaClient.version].filter(Boolean).join("/"));
+  const capabilities = { tools: {}, prompts: {}, resources: {}, extensions: { [SKILLS_EXT]: {} } };
+  const serverInfo = { name: site.info.name, title: site.info.title, version: site.info.version, websiteUrl: ctx.base };
   switch (method) {
+    case "server/discover":
+      // Spec 2026-07-28: no session needed. Versions listed are the ones this server speaks (initialize-based);
+      // a client that needs only 2026-07-28 falls back to initialize.
+      return { supportedVersions: VERSIONS, capabilities, instructions: site.info.instructions,
+        _meta: { "io.modelcontextprotocol/serverInfo": serverInfo }, resultType: "complete", ttlMs: 3600000, cacheScope: "public" };
     case "initialize": {
       const ci = params.clientInfo || {};
       ctx.client = clean([ci.name, ci.version].filter(Boolean).join("/")) || "unknown";
       ctx.session = crypto.randomUUID().replace(/-/g, "").slice(0, 16) + "~" + ctx.client;
       return {
         protocolVersion: VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : VERSIONS[0],
-        capabilities: { tools: {}, prompts: {}, resources: {}, extensions: { [SKILLS_EXT]: {} } },
-        serverInfo: { name: site.info.name, title: site.info.title, version: site.info.version, websiteUrl: ctx.base },
+        capabilities,
+        serverInfo,
         instructions: site.info.instructions,
       };
     }
@@ -121,6 +133,11 @@ async function call(method, params, site, ctx) {
       const skills = await site.skills(ctx);
       return { resources: skills.map((s) => ({ uri: new URL(s.url, ctx.base).href, name: s.name, description: s.description, mimeType: "text/markdown" })) };
     }
+    case "resources/templates/list":
+      return { resourceTemplates: [{ uriTemplate: "skill://{name}/SKILL.md", name: "skill", title: "Ghost Writer skill",
+        description: "A Ghost Writer method skill by name (see skills/list or resources/list).", mimeType: "text/markdown" }] };
+    case "message/send":
+      throw Object.assign(new Error(`message/send is an A2A method: this is the MCP endpoint. Send A2A messages to ${new URL("/a2a", ctx.base).href}`), { code: -32601 });
     case "resources/read": {
       const uri = String(params.uri || "");
       const name = skillName(uri);
