@@ -1,6 +1,6 @@
 ---
-title: How to install Claude Ghost Writer
-description: Install the plugin from the Claude plugin directory or with two commands in Claude Code, check that it works and add the optional extras.
+title: Install Claude Ghost Writer in 2 minutes
+description: "Install Claude Ghost Writer, the free AI ghostwriter plugin for Claude: from the plugin directory, as a .plugin file or with two Claude Code commands."
 date: 2026-11-24
 weight: 1
 level: Essentials · 1 of 3

@@ -60,6 +60,9 @@ Every chapter goes through the same cycle:
 3. **Demolish** — a hostile critique of the draft: every weak point, one at a time, with reader personas if needed.
 4. **Integrate** — your answers become precise changes, each one approved.
 
+Writing in Claude? Read [how to use Claude to write a book](/guides/how-to-use-claude-to-write-your-book/): one
+chapter per session, and the routine that keeps the AI sharp.
+
 Around it: defining the book, the voice fingerprint, characters, revision, continuity, the opening written last,
 the ending, the final manuscript. Six genre presets — essay, fiction, manual, biography, fable, children's book —
 change the questions and the critique.

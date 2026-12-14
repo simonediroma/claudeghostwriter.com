@@ -60,6 +60,8 @@ p code,li code,td code{white-space:nowrap;background:var(--line);padding:1px 6px
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
 .card p:last-child{margin-bottom:0}
 .card .cmd{font:13px var(--mono);color:var(--accent);display:block;margin-bottom:10px}
+a.card{display:block;color:inherit;text-decoration:none;transition:border-color .15s}a.card:hover{border-color:var(--accent)}
+#start-here{padding-top:0}#start-here .grid{margin-top:16px}
 
 /* method */
 .steps{counter-reset:s;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-top:28px}

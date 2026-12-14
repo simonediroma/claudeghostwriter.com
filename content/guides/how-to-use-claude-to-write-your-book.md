@@ -1,10 +1,19 @@
 ---
-title: How to use Claude properly to write your book
-description: One session, one chapter. How the context window works, why long conversations hurt your book and the routine that keeps Claude sharp from the first chapter to the last.
+title: How to use Claude to write a book
+description: "Using Claude to write a book? Work one chapter per session. How Claude's context window works, why long chats hurt your book, and the routine that keeps Claude sharp."
 date: 2026-11-24
 weight: 3
 level: Essentials · 3 of 3
+faq:
+  - q: Can Claude write a whole book?
+    a: "It can, but a book written in one long chat drifts: Claude forgets earlier decisions as the conversation grows. Work chapter by chapter, with the book's memory kept in files, as described above."
+  - q: How long should a Claude session be when writing a book?
+    a: "One chapter: dialogue, draft, critique and integration. Then close the session and open a fresh one for the next chapter."
+  - q: Do I need Claude Code to write a book with Claude?
+    a: "For the Ghost Writer plugin, yes: it runs in Claude Code (terminal, desktop app or IDE). Without it you can still follow the method in a normal Claude chat: see [Learn the method](/learn/)."
 ---
+Claude is one of the best AI models for book writing: it handles long texts and keeps a consistent voice. But only if you use it the right way.
+
 The most common mistake when writing a book with Claude isn't a bad prompt. It's a conversation that goes on too long.
 
 ## The context window, in one paragraph
