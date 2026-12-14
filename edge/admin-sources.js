@@ -9,10 +9,13 @@
  *  traffic  Cloudflare zone HTTP traffic (every request, bots included) — GraphQL httpRequests1dGroups +
  *           httpRequestsAdaptiveGroups (top paths/errors/user agents: last 7 days of the range at most on the
  *           Free plan; referrers are not available there, they are in "web")
- *  search   Google Search Console — searchAnalytics.query with a service account (JWT RS256)
+ *  search   Google Search Console — searchAnalytics.query with your Google account (OAuth, admin-google.js)
+ *           or a service account (JWT RS256)
  *
  * Every trend is filled day by day (missing days = 0), then bucketed by `gran` (week = ISO week from Monday).
  */
+import { userToken } from "./admin-google.js";
+
 const CF = "https://api.cloudflare.com/client/v4";
 const DAY = 864e5;
 
@@ -247,8 +250,9 @@ export async function traffic(env, r) {
 
 /** Search Console performance: clicks, impressions, CTR, position. Data lags 2-3 days; max 16 months back. */
 export async function search(env, r) {
-  if (!env.GSC_SERVICE_ACCOUNT) throw new Error("Set the GSC_SERVICE_ACCOUNT secret (service account JSON key).");
-  const token = await googleToken(JSON.parse(env.GSC_SERVICE_ACCOUNT), "https://www.googleapis.com/auth/webmasters.readonly");
+  // Your Google account (OAuth refresh token) if connected, otherwise the service account.
+  const token = env.GSC_REFRESH_TOKEN ? await userToken(env)
+    : await googleToken(JSON.parse(env.GSC_SERVICE_ACCOUNT), "https://www.googleapis.com/auth/webmasters.readonly");
   const site = env.GSC_SITE || "sc-domain:claudeghostwriter.com";
   const q = async (dimensions, rowLimit = 25) => {
     const res = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/searchAnalytics/query`, {
