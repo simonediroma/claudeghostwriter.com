@@ -227,12 +227,28 @@ export async function traffic(env, r) {
   const note = `${ymd(start)} → ${r.to}` + (days(r) > 7 ? " (last 7 days: Free plan limit)" : "");
   const af = `{datetime_geq:"${iso(start)}",datetime_lt:"${iso(end)}",requestSource:"eyeball"}`;
   const a = (dims, limit = 25) => `httpRequestsAdaptiveGroups(limit:${limit},filter:${af},orderBy:[count_DESC]){count dimensions{${dims}}}`;
-  let tops = [];
+  let tops = [], cacheTile = ["Cache hit (pages + files)", "—"];
   try {
     const t = (await gql(env, `{viewer{${zone}{paths:${a("clientRequestPath")} agents:${a("userAgent", 20)}
+      cache:${a("cacheStatus edgeResponseContentTypeName", 200)}
       errors:httpRequestsAdaptiveGroups(limit:25,filter:{AND:[${af},{edgeResponseStatus_geq:400}]},orderBy:[count_DESC]){count dimensions{edgeResponseStatus clientRequestPath}}}}}`)).zones[0];
     const ad = (list, key, name) => list.map((x) => ({ [name]: x.dimensions[key] || "(none)", requests: x.count }));
+    // Cache measured on what can be cached: GET pages and files. MCP/API JSON and empty responses are left out.
+    const HIT = new Set(["hit", "revalidated", "updating", "stale"]);
+    const byType = {};
+    for (const x of t.cache) {
+      const type = x.dimensions.edgeResponseContentTypeName || "unknown", st = x.dimensions.cacheStatus;
+      if (["json", "empty", "unknown"].includes(type)) continue;
+      const o = (byType[type] ||= { type, hit: 0, miss_or_expired: 0, not_cached: 0, requests: 0 });
+      o[HIT.has(st) ? "hit" : ["miss", "expired"].includes(st) ? "miss_or_expired" : "not_cached"] += x.count;
+      o.requests += x.count;
+    }
+    const types = Object.values(byType).sort((a, b) => b.requests - a.requests);
+    const all = types.reduce((n, x) => n + x.requests, 0), hits = types.reduce((n, x) => n + x.hit, 0);
+    cacheTile = ["Cache hit (pages + files)", all ? Math.round(hits / all * 100) + "%" : "0%"];
     tops = [
+      ["Cache by content type", types.map((x) => ({ ...x, hit_rate: x.requests ? Math.round(x.hit / x.requests * 100) + "%" : "—" })),
+        ["type", "hit", "miss_or_expired", "not_cached", "hit_rate", "requests"], "requests", `${note}; MCP/API JSON excluded`],
       ["Top paths", ad(t.paths, "clientRequestPath", "path"), ["path", "requests"], "requests", note],
       ["Errors (4xx/5xx)", t.errors.map((x) => ({ status: String(x.dimensions.edgeResponseStatus), path: x.dimensions.clientRequestPath, requests: x.count })),
         ["status", "path", "requests"], "requests", note],
@@ -242,7 +258,7 @@ export async function traffic(env, r) {
     tops = [["Top paths, errors, user agents", [], ["-"], "-", `${note} — ${e.message}`]];
   }
   return {
-    tiles: [["Requests", sum.requests], ["Page views", sum.pageViews], ["Cached", sum.requests ? Math.round(sum.cachedRequests / sum.requests * 100) + "%" : "0%"],
+    tiles: [["Requests", sum.requests], ["Page views", sum.pageViews], cacheTile,
       ["4xx/5xx", err, err > 0], ["Threats", sum.threats, sum.threats > 0], ["Data", (sum.bytes / 1e9).toFixed(2) + " GB"]],
     sections: [
       [trendTitle(r), trend(daily, r, metrics), [label[r.gran], ...metrics], "requests", r.gran === "day" ? "" : "unique_ips: daily values added up"],
@@ -285,7 +301,8 @@ export async function search(env, r) {
     sections: [
       [trendTitle(r), tr, cols(label[r.gran]), "impressions", "includes fresh, not final data (last 2-3 days)"],
       ["Top queries", queries.map((x) => fmt(x, "query")).sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions), cols("query"), "impressions"],
-      ["Top pages", pages.map((x) => fmt(x, "page")).map((x) => ({ ...x, page: x.page.replace(/^https?:\/\/[^/]+/, "") || "/" })), cols("page"), "impressions"],
+      // Pages of the main host are shown as paths; any other variant (www, http) in full, to spot duplicates.
+      ["Top pages", pages.map((x) => fmt(x, "page")).map((x) => ({ ...x, page: x.page.startsWith(`https://${r.host}/`) ? x.page.slice(r.host.length + 8) : x.page })), cols("page"), "impressions"],
       ["Countries", countries.map((x) => fmt(x, "country")), cols("country"), "impressions"],
       ["Devices", devices.map((x) => fmt(x, "device")), cols("device"), "impressions"],
     ],
