@@ -19,7 +19,7 @@
  *
  * Configuration in wrangler.toml → [vars] BASE, LINKS (lines "url; rel=...").
  */
-import { classify, logEvent, resourceOf } from "./agents.js";
+import { classify, isMonitor, logEvent, monitorName, resourceOf } from "./agents.js";
 import { handleA2A } from "./a2a.js";
 import { handleMcp } from "./mcp.js";
 import { handleAdmin } from "./admin.js";
@@ -68,6 +68,8 @@ export default {
       const calls = [], t0 = Date.now();
       const ctx = { base: env.BASE || url.origin, fetch: (u, o) => fetch(u, o), onCall: (c) => calls.push(c) };
       const res = await handleMcp(req, site, ctx);
+      // An MCP client that names itself as a probe/directory is a monitor, whatever its User-Agent.
+      if (who.kind !== "monitor" && isMonitor(ctx.client)) Object.assign(who, { kind: "monitor", agent: monitorName(ctx.client), operator: "unknown" });
       return log(res, "mcp", calls.join(" ") || req.method, { mcpClient: ctx.client, ms: Date.now() - t0, errors: ctx.errors });
     }
     const [resource, detail] = resourceOf(url, req);

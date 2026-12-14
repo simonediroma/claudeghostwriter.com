@@ -16,6 +16,7 @@
  * by `gran` (week = ISO week from Monday).
  */
 import { userToken } from "./admin-google.js";
+import { isMonitor } from "./agents.js";
 
 const CF = "https://api.cloudflare.com/client/v4";
 const DAY = 864e5;
@@ -65,6 +66,11 @@ const trendTitle = (r) => `Trend (${r.gran === "day" ? "daily" : r.gran === "wee
 
 // ---------- Agents & MCP (Analytics Engine) ----------
 
+/** A real MCP call: a tool (not a probe like __mcpcheckup_probe__), a prompt, a resource or a skill read. */
+const USE = /^(tools\/call:(?!_)|prompts\/get:|resources\/read:|skills\/get:)/;
+const isUse = (detail) => String(detail).split(" ").some((c) => USE.test(c));
+const usage = (calls) => String(calls).split(" ").filter((c) => USE.test(c)).join(" ");
+
 export async function agents(env, r) {
   const where = `timestamp >= toDateTime('${r.from} 00:00:00') AND timestamp < toDateTime('${nextDay(r.to)} 00:00:00') ` +
     `AND blob1 = '${r.host.replace(/'/g, "")}'`;
@@ -73,38 +79,58 @@ export async function agents(env, r) {
       `${group ? "GROUP BY " + group : ""} ORDER BY ${order} LIMIT ${limit}`);
   const avg = "ROUND(SUM(double4 * _sample_interval) / SUM(_sample_interval)) AS avg_ms";
   const errs = "SUM(double5 * _sample_interval) AS errors";
-  const kinds = `SUM(IF(blob2 = 'human', _sample_interval, 0)) AS people, SUM(IF(blob2 = 'agent', _sample_interval, 0)) AS agents, ` +
-    `SUM(IF(blob2 = 'crawler', _sample_interval, 0)) AS crawlers, SUM(IF(blob5 = 'mcp', _sample_interval, 0)) AS mcp, ` +
-    `SUM(IF(blob5 = 'mcp', double5 * _sample_interval, 0.0)) AS mcp_errors`;
-  const [totals, daily, clients, tools, mcpAgents, who, sources, reads, skillRows] = await Promise.all([
+  const kinds = `SUM(IF(blob2 = 'human', _sample_interval, 0)) AS browser_like, SUM(IF(blob2 = 'agent', _sample_interval, 0)) AS agents, ` +
+    `SUM(IF(blob2 = 'crawler', _sample_interval, 0)) AS crawlers, SUM(IF(blob2 = 'monitor', _sample_interval, 0)) AS monitors, ` +
+    `SUM(IF(blob5 = 'mcp', _sample_interval, 0)) AS mcp, SUM(IF(blob5 = 'mcp', double5 * _sample_interval, 0.0)) AS mcp_errors`;
+  const [totals, daily, mcpRows, clients, tools, who, sources, reads, skillRows] = await Promise.all([
     q(kinds, "", "", "hits DESC", 1),
     q(`toStartOfInterval(timestamp, INTERVAL '1' DAY) AS day, ${kinds}`, "", "day", "day ASC", 500),
-    q(`blob13 AS client, ${errs}, ${avg}`, "AND blob5 = 'mcp' AND blob13 != ''", "client"),
+    // Every MCP call with who made it: "real use" is computed here (no regex in Analytics Engine SQL).
+    q("toStartOfInterval(timestamp, INTERVAL '1' DAY) AS day, blob2 AS kind, blob3 AS agent, blob13 AS client, blob7 AS calls",
+      "AND blob5 = 'mcp'", "day, kind, agent, client, calls", "hits DESC", 10000),
+    q(`blob13 AS client, ${errs}, ${avg}`, "AND blob5 = 'mcp' AND blob13 != ''", "client", "hits DESC", 60),
     q(`blob7 AS calls, ${errs}, ${avg}`, "AND blob5 = 'mcp' AND blob7 LIKE 'tools/call%'", "calls"),
-    q("blob3 AS agent, blob7 AS calls", "AND blob5 = 'mcp'", "agent, calls"),
     q("blob2 AS kind, blob3 AS agent, blob4 AS operator", "", "kind, agent, operator"),
     q("blob12 AS src, blob2 AS kind", "AND blob12 != ''", "src, kind"),
-    q("blob5 AS resource, blob7 AS detail", "AND blob2 != 'human' AND blob5 IN ('welcome', 'instruction', 'catalog', 'llms', 'markdown', 'file', 'search')", "resource, detail"),
-    q("blob5 AS resource, blob7 AS detail", "AND (blob5 = 'instruction' OR (blob5 = 'mcp' AND (blob7 LIKE '%prompts/get:%' OR blob7 LIKE '%resources/read:%' OR blob7 LIKE '%skills/get:%' OR blob7 LIKE '%tools/call:read_instruction:%')))",
+    q("blob5 AS resource, blob7 AS detail", "AND blob2 NOT IN ('human', 'monitor') AND blob5 IN ('welcome', 'instruction', 'catalog', 'llms', 'markdown', 'file', 'search')", "resource, detail"),
+    q("blob5 AS resource, blob7 AS detail", "AND blob2 != 'monitor' AND (blob5 = 'instruction' OR (blob5 = 'mcp' AND (blob7 LIKE '%prompts/get:%' OR blob7 LIKE '%resources/read:%' OR blob7 LIKE '%skills/get:%' OR blob7 LIKE '%tools/call:read_instruction:%')))",
       "resource, detail", "hits DESC", 1000),
   ]);
+  // Monitors: logged as such from 2026-12-15; before that, recognised by MCP client name where there is one.
+  const monitor = (x) => x.kind === "monitor" || isMonitor(x.client);
+  const useDay = {}, useBy = {};
+  let use = 0, monitorMcp = 0;
+  for (const x of mcpRows) {
+    const n = Number(x.hits) || 0, day = String(x.day).slice(0, 10);
+    if (monitor(x)) { monitorMcp += n; continue; }
+    if (!isUse(x.calls)) continue;
+    use += n; useDay[day] = (useDay[day] || 0) + n;
+    const k = `${x.client || "(no clientInfo)"}\t${x.agent}\t${usage(x.calls)}`;
+    useBy[k] = (useBy[k] || 0) + n;
+  }
+  const dailyRows = daily.map((d) => ({ ...d, mcp_real_use: useDay[String(d.day).slice(0, 10)] || 0 }));
+  const useRows = Object.entries(useBy).map(([k, hits]) => { const [client, agent, calls] = k.split("\t"); return { client, agent, calls, hits }; })
+    .sort((a, b) => b.hits - a.hits).slice(0, 40);
   const t = totals[0] || {};
-  const metrics = ["hits", "people", "agents", "crawlers", "mcp", "mcp_errors"];
+  const metrics = ["hits", "browser_like", "agents", "crawlers", "monitors", "mcp", "mcp_real_use", "mcp_errors"];
   return {
-    tiles: [["Requests", t.hits], ["People", t.people], ["Agents", t.agents], ["Crawlers", t.crawlers], ["MCP requests", t.mcp],
-      ["MCP errors", t.mcp_errors, Number(t.mcp_errors) > 0]],
+    tiles: [["Requests", t.hits], ["Agents", t.agents], ["Monitors", Number(t.monitors || 0) + 0], ["MCP requests", t.mcp],
+      ["MCP real use", use], ["MCP errors", t.mcp_errors, Number(t.mcp_errors) > 0], ["Browser-like (unverified)", t.browser_like]],
     sections: [
-      [trendTitle(r), trend(daily, r, metrics), [label[r.gran], ...metrics], "hits", "the agent log starts on 2026-12-03"],
-      ["Skills requested (web + MCP)", skills(skillRows), ["skill", "web", "mcp_prompt", "mcp_resource", "mcp_skill", "mcp_tool", "hits"], "hits"],
-      ["MCP clients", clients, ["client", "hits", "errors", "avg_ms"], "hits"],
+      [trendTitle(r), trend(dailyRows, r, metrics), [label[r.gran], ...metrics], "hits",
+        "agent log from 2026-12-03; monitors as a kind from 2026-12-15; browser_like = Mozilla user agents, bots included: people are in the Web tab"],
+      ["MCP real use", useRows, ["client", "agent", "calls", "hits"], "hits",
+        `tools, prompts, resources and skills actually read, monitors excluded — ${num0(monitorMcp)} MCP requests from monitors in the period`],
+      ["Skills requested (web + MCP)", skills(skillRows), ["skill", "web", "mcp_prompt", "mcp_resource", "mcp_skill", "mcp_tool", "hits"], "hits", "monitors excluded"],
+      ["MCP clients", clients.map((c) => ({ ...c, type: isMonitor(c.client) ? "monitor" : "client" })), ["client", "type", "hits", "errors", "avg_ms"], "hits"],
       ["MCP tools", tools, ["calls", "hits", "errors", "avg_ms"], "hits"],
-      ["MCP calls by agent", mcpAgents, ["agent", "calls", "hits"], "hits"],
       ["Who arrives", who, ["kind", "agent", "operator", "hits"], "hits"],
       ["Where they come from", sources, ["src", "kind", "hits"], "hits"],
-      ["What agents read", reads, ["resource", "detail", "hits"], "hits"],
+      ["What agents read", reads, ["resource", "detail", "hits"], "hits", "monitors excluded"],
     ],
   };
 }
+const num0 = (n) => Number(n || 0).toLocaleString("en-US");
 
 /** Sums skill requests per skill across the channels: web page, MCP prompt, MCP resource, skills/get (SEP-2640), read_instruction tool. */
 function skills(rows) {
