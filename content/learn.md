@@ -21,8 +21,11 @@ If it can't browse, paste the text of the [welcome instruction](/.well-known/age
 
 The whole method is also served over the Model Context Protocol, no login:
 `https://claudeghostwriter.com/mcp?src=learn` (official MCP Registry: `com.claudeghostwriter/ghost-writer`).
-It gives the instructions as prompts and resources, and three tools: `read_welcome`, `list_instructions`,
-`read_instruction`.
+It is a *method server*: it teaches the method, it never acts for you. The instructions come as Agent Skills
+through the official [Skills over MCP](https://modelcontextprotocol.io/extensions/skills/overview) extension, as prompts
+and resources, and through three read-only tools: `read_welcome`, `list_instructions`, `read_instruction`.
+On [Glama](https://glama.ai/mcp/connectors/com.claudeghostwriter/ghost-writer) you can browse the tools, check their
+quality score and try the server online before connecting it.
 
 - **Claude (web, desktop):** Settings → Connectors → Add custom connector → paste the URL.
 - **Claude Code:** `claude mcp add --transport http ghost-writer https://claudeghostwriter.com/mcp?src=learn`
@@ -56,6 +59,9 @@ Every chapter goes through the same cycle:
 2. **Write** — a draft from your answers, in your voice. Gaps are marked, never filled with invention.
 3. **Demolish** — a hostile critique of the draft: every weak point, one at a time, with reader personas if needed.
 4. **Integrate** — your answers become precise changes, each one approved.
+
+Writing in Claude? Read [how to use Claude to write a book](/guides/how-to-use-claude-to-write-your-book/): one
+chapter per session, and the routine that keeps the AI sharp.
 
 Around it: defining the book, the voice fingerprint, characters, revision, continuity, the opening written last,
 the ending, the final manuscript. Six genre presets — essay, fiction, manual, biography, fable, children's book —

@@ -12,6 +12,16 @@
       <nav class="toc" aria-label="Contents"><b>Contents</b>{{ .TableOfContents }}</nav>
       {{- end }}
       <div class="prose">{{ .Content }}</div>
+      {{- with .Params.faq }}
+      <section class="prose" id="faq" style="padding:0;margin-top:40px">
+        <h2>Frequently asked questions</h2>
+        <div class="faq">
+          {{- range . }}
+          <details><summary>{{ .q }}</summary><p>{{ .a | markdownify }}</p></details>
+          {{- end }}
+        </div>
+      </section>
+      {{- end }}
       <aside class="card" style="margin-top:48px;max-width:65ch">
         <h3>Try it on your book</h3>
         <p class="muted">Ghost Writer is free and open source.</p>

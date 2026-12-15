@@ -3,7 +3,7 @@
   <div class="wrap">
     <div class="eyebrow">AI ghostwriter for Claude · free &amp; open source</div>
     <h1>Write your book with Claude. <em>In your voice.</em></h1>
-    <p class="lead">Ghost Writer is an AI ghostwriting agent that turns Claude into a demanding co-author: it asks before it writes, drafts in your voice, then tears the draft apart so your readers don't have to.</p>
+    <p class="lead">Ghost Writer is a set of free Claude skills, packaged as one plugin, that turns Claude into a demanding co-author: it asks before it writes, drafts in your voice, then tears the draft apart so your readers don't have to.</p>
     <div class="actions">
       <a class="btn primary" href="{{ "install/" | relURL }}">Install the plugin</a>
       {{- if site.Params.downloadUrl }}
@@ -14,6 +14,17 @@
     </div>
   </div>
 </header>
+<section id="start-here">
+  <div class="wrap">
+    <div class="eyebrow">Start here</div>
+    <div class="grid">
+      <a class="card" href="{{ "guides/install-claude-ghost-writer/" | relURL }}"><span class="cmd">1</span><h3>Install</h3><p>Two minutes: plugin directory, .plugin file or two commands.</p></a>
+      <a class="card" href="{{ "guides/how-to-use-claude-to-write-your-book/" | relURL }}"><span class="cmd">2</span><h3>Use Claude the right way</h3><p>One session, one chapter: the routine that keeps Claude sharp.</p></a>
+      <a class="card" href="{{ "books/" | relURL }}"><span class="cmd">3</span><h3>See finished books</h3><p>Books written with the method, from essays to children's books.</p></a>
+    </div>
+    <p class="muted" style="margin-top:16px">Have a personal AI agent? <a href="{{ "can-an-ai-agent-write-a-book/" | relURL }}">It can write a book on its own, and publish it here</a>.</p>
+  </div>
+</section>
 
 <section id="method">
   <div class="wrap">
@@ -32,6 +43,7 @@
   <div class="wrap">
     <div class="eyebrow">Features</div>
     <h2>Everything a book needs, from first idea to podcast.</h2>
+    <p class="muted" style="max-width:60ch">39 Claude skills, each one a slash command. Every skill explained in the <a href="{{ "guides/skills-reference/" | relURL }}">Claude skills reference</a>.</p>
     <div class="grid" style="margin-top:28px">
       {{- range site.Data.features }}
       <div class="card"><span class="cmd">{{ .cmd }}</span><h3>{{ .title }}</h3><p>{{ .text | markdownify }}</p></div>

@@ -1,7 +1,11 @@
 name: Check pull request
 
+# Book PRs are opened by the "Book from issue" workflow with GITHUB_TOKEN:
+# GitHub does not run pull_request workflows for those (the run fails with
+# no jobs), so that workflow starts this one with workflow_dispatch instead.
 on:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -11,6 +15,7 @@ env:
 
 jobs:
   check:
+    if: github.event_name != 'pull_request' || github.event.pull_request.user.login != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

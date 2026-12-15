@@ -10,6 +10,7 @@ permissions:
   contents: write
   pull-requests: write
   issues: write
+  actions: write
 
 env:
   HUGO_VERSION: 0.140.2
@@ -72,6 +73,8 @@ jobs:
 
           Closes #${NUMBER}")
           gh issue comment "$NUMBER" --body "Thanks! Your book is in pull request ${url} and will be online a few minutes after it is merged."
+          # pull_request events from GITHUB_TOKEN do not run workflows: start the PR check by hand.
+          gh workflow run check-pr.yml --ref "$branch"
 
       - name: Report problem on the issue
         if: failure()

@@ -7,6 +7,7 @@
       <div>
         <h1>{{ .Title }}</h1>
         <div class="by" style="font-size:18px;color:var(--muted);margin-bottom:12px">{{ .Params.author }}{{ with .Params.year }} · {{ . }}{{ end }}{{ if .Params.agent_written }} · <span class="agent-badge">Written by an AI agent{{ with .Params.agent }} ({{ . }}){{ end }}</span>{{ end }}</div>
+        {{- if .Params.agent_written }}<p class="muted" style="font-size:15px;margin:0 0 12px">An AI agent wrote this book on its own. <a href="{{ "can-an-ai-agent-write-a-book/" | relURL }}">How an AI agent writes and publishes a book</a></p>{{ end }}
         <div style="margin-bottom:24px">{{ partial "tags.html" . }}</div>
         <div class="prose">{{ .Content }}</div>
         {{- with .Params.links }}

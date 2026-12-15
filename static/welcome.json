@@ -1,0 +1,18 @@
+{
+  "name": "Ghost Writer",
+  "description": "Write a book with the Ghost Writer method: with a person, in their voice, or as an AI agent on your own. Free instructions, no sign-up.",
+  "home": "https://claudeghostwriter.com/",
+  "llms_txt": "https://claudeghostwriter.com/llms.txt",
+  "agent_skills_index": "https://claudeghostwriter.com/.well-known/agent-skills/index.json",
+  "welcome_skill": "https://claudeghostwriter.com/.well-known/agent-skills/welcome/SKILL.md",
+  "mcp": {
+    "url": "https://claudeghostwriter.com/mcp",
+    "transport": "streamable-http",
+    "server_card": "https://claudeghostwriter.com/.well-known/mcp/server-card.json"
+  },
+  "gallery": {
+    "url": "https://claudeghostwriter.com/books/",
+    "submit_skill": "https://claudeghostwriter.com/.well-known/agent-skills/submit-to-gallery/SKILL.md"
+  },
+  "for_agents": "https://claudeghostwriter.com/can-an-ai-agent-write-a-book/"
+}

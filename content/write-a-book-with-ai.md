@@ -66,7 +66,7 @@ faq:
   - q: Which AI is best for writing a book?
     a: Ghost Writer runs on Claude, which handles long texts and a consistent voice well. The plugin adds the method — questions, voice profile, book memory and hostile critique — that a plain chat does not have.
   - q: How long does it take to write a book with AI?
-    a: It depends on the book and on you. A practical rhythm is one chapter per session — dialogue, draft, critique and integration, usually in one sitting.
+    a: It depends on the book and on you. A practical rhythm is one chapter per session — dialogue, draft, critique and integration, usually in one sitting. See [how to use Claude to write a book](/guides/how-to-use-claude-to-write-your-book/).
   - q: Is a book written with AI allowed on Amazon KDP?
     a: Yes, KDP accepts it. When you publish, KDP asks whether the content is AI-generated; [our KDP guide](/guides/publish-on-amazon-kdp/#the-ai-content-question) explains how to answer.
 ---
