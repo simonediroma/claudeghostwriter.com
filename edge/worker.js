@@ -125,6 +125,7 @@ export function cachePolicy(method, path) {
 /** Correct Content-Type for agent files (GitHub Pages would serve them as octet-stream or text/plain). */
 export function agentType(path) {
   if (path === "/.well-known/api-catalog") return "application/linkset+json";
+  if (path === "/welcome.json") return "application/json";
   if (path.startsWith("/.well-known/") && path.endsWith(".json")) return "application/json";
   if (path.endsWith(".md")) return "text/markdown; charset=utf-8";
   if (/^\/llms(-full)?\.txt$/.test(path)) return "text/plain; charset=utf-8";

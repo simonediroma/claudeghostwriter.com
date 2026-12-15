@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 {{- $title := cond .IsHome (site.Params.homeTitle | default site.Title) (printf "%s · %s" .Title site.Title) }}
+{{- with .Params.seoTitle }}{{ $title = . }}{{ end }}
 {{- $desc := .Description | default site.Params.description }}
 {{- $og := "images/og.png" | absURL }}{{ $ogw := 1200 }}{{ $ogh := 630 }}{{ $card := "summary_large_image" }}
 {{- with .Resources.GetMatch "cover.*" }}{{ $og = (.Fill "720x1080 jpg").Permalink }}{{ $ogw = 720 }}{{ $ogh = 1080 }}{{ $card = "summary" }}{{ end }}

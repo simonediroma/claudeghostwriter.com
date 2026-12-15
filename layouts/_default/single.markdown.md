@@ -7,3 +7,10 @@
 {{ partial "md/book.md" . }}
 {{ end }}
 {{ .RawContent }}
+{{- with .Params.faq }}
+
+## Frequently asked questions
+{{ range . }}
+**{{ .q }}** {{ .a }}
+{{ end }}
+{{- end }}
