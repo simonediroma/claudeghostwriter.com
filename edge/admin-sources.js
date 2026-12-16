@@ -11,6 +11,8 @@
  *           Free plan; referrers are not available there, they are in "web")
  *  search   Google Search Console — searchAnalytics.query with your Google account (OAuth, admin-google.js)
  *           or a service account (JWT RS256)
+ *  plugin   Claude plugin usage, D1 "plugin-stats" (binding PLUGIN_DB), written by admin-plugin.js. Readings are
+ *           snapshots, not counts: a bucket shows the last value read in it, never a sum.
  *
  * Every trend is filled day by day (missing days = 0, days before the source's first data = null), then bucketed
  * by `gran` (week = ISO week from Monday).
@@ -63,6 +65,42 @@ function trend(rows, r, sum, derive = (x) => x) {
   });
 }
 const trendTitle = (r) => `Trend (${r.gran === "day" ? "daily" : r.gran === "week" ? "weekly" : "monthly"})`;
+
+// ---------- Claude plugin usage (D1) ----------
+
+export async function plugin(env, r) {
+  if (!env.PLUGIN_DB) throw new Error("Add the PLUGIN_DB D1 binding (wrangler.toml).");
+  const db = env.PLUGIN_DB;
+  const [inRange, latest, snaps] = await Promise.all([
+    db.prepare("SELECT day, metric, value FROM plugin_usage WHERE day >= ?1 AND day <= ?2 ORDER BY day").bind(r.from, r.to).all(),
+    db.prepare(`SELECT u.metric, u.value, u.day, u.captured_at FROM plugin_usage u
+      JOIN (SELECT metric, MAX(day) AS day FROM plugin_usage GROUP BY metric) m ON m.metric = u.metric AND m.day = u.day
+      ORDER BY u.metric`).all(),
+    db.prepare(`SELECT captured_at, source, length(raw) AS chars FROM plugin_snapshots
+      WHERE captured_at >= ?1 AND captured_at < ?2 ORDER BY captured_at DESC LIMIT 30`).bind(r.from, nextDay(r.to)).all(),
+  ]);
+  const rows = inRange.results || [], last = latest.results || [];
+  const metrics = [...new Set(rows.map((x) => x.metric))].sort();
+  // Pivot: one row per bucket, last value of each metric in the bucket (rows are ordered by day).
+  const by = new Map();
+  for (let t = d0(r.from).getTime(); t <= d0(r.to).getTime(); t += DAY) {
+    const k = bucket(ymd(new Date(t)), r.gran);
+    if (!by.has(k)) by.set(k, Object.fromEntries([[label[r.gran], k], ...metrics.map((m) => [m, null])]));
+  }
+  for (const x of rows) { const b = by.get(bucket(x.day, r.gran)); if (b) b[x.metric] = x.value; }
+  const lastRead = last.map((x) => x.captured_at).sort().at(-1);
+  const stale = !lastRead || Date.now() - new Date(lastRead) > 3 * DAY;
+  return {
+    tiles: [...last.slice(0, 8).map((x) => [x.metric.replace(/_/g, " "), x.value]),
+      ["Last reading", lastRead ? lastRead.slice(0, 16).replace("T", " ") : "never", stale]],
+    sections: [
+      [trendTitle(r), [...by.values()], [label[r.gran], ...metrics], metrics[0], "last value read in each period, not a sum", { snapshot: true }],
+      ["Latest value per metric", last, ["metric", "value", "day", "captured_at"], "value"],
+      ["Page snapshots", snaps.results || [], ["captured_at", "source", "chars"], "chars",
+        "raw text of the Usage tab, kept to re-parse it if the page changes"],
+    ],
+  };
+}
 
 // ---------- Agents & MCP (Analytics Engine) ----------
 

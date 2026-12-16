@@ -41,3 +41,10 @@ simple = { limit = 3, period = 60 }
 [[analytics_engine_datasets]]
 binding = "AGENT_LOG"
 dataset = "agent_activity"
+
+# Claude plugin usage (edge/admin-plugin.js, tab "Claude plugin" in /admin). Written by a Cowork routine with the
+# PLUGIN_STATS_TOKEN secret: npx wrangler secret put PLUGIN_STATS_TOKEN
+[[d1_databases]]
+binding = "PLUGIN_DB"
+database_name = "plugin-stats"
+database_id = "bfc337c3-e5d5-40e1-adf0-7d338dbb945f"

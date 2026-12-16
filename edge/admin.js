@@ -2,6 +2,7 @@
  * /admin → private dashboard, four tabs (data sources in admin-sources.js):
  *   web      Cloudflare Web Analytics (real visitors)       traffic  Cloudflare zone traffic (all requests)
  *   search   Google Search Console                          agents   agent log + MCP telemetry (Analytics Engine)
+ *   plugin   Claude plugin usage (D1, admin-plugin.js; written by a Cowork routine via /admin/plugin-stats)
  * HTTP Basic auth (any username, password = ADMIN_PASSWORD secret). Server-rendered HTML, no JS.
  *
  * Secrets (Cloudflare dashboard → Worker → Settings → Variables and Secrets, type Secret):
@@ -11,17 +12,21 @@
  *   Search Console, either your Google account (preferred: admin-google.js) —
  *     GSC_OAUTH_CLIENT_ID, GSC_OAUTH_CLIENT_SECRET, then GSC_REFRESH_TOKEN from /admin/google/connect —
  *   or GSC_SERVICE_ACCOUNT: service account JSON key, added as a user of the Search Console property.
+ *   PLUGIN_STATS_TOKEN   token for POST /admin/plugin-stats (Bearer). That path skips Basic auth.
  * Vars (wrangler.toml): CF_ZONE_ID, CF_WEB_ANALYTICS_SITE_TAG, GSC_SITE.
- * Query string: ?tab=web|traffic|search|agents&from=YYYY-MM-DD&to=YYYY-MM-DD&gran=day|week|month
+ * Query string: ?tab=web|traffic|search|agents|plugin&from=YYYY-MM-DD&to=YYYY-MM-DD&gran=day|week|month
  *   (default: the last 28 days up to today, daily; at most 16 months back).
  */
 import * as sources from "./admin-sources.js";
 import { handleGoogle, oauthConfigured } from "./admin-google.js";
+import { handlePluginStats } from "./admin-plugin.js";
 
-const TABS = { web: "Web visitors", traffic: "Cloudflare traffic", search: "Search Console", agents: "Agents & MCP" };
+const TABS = { web: "Web visitors", traffic: "Cloudflare traffic", search: "Search Console", agents: "Agents & MCP", plugin: "Claude plugin" };
 
 export async function handleAdmin(req, url, env, host) {
   const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" };
+  // Written by the Cowork routine with its own token (no dashboard password on the PC).
+  if (url.pathname === "/admin/plugin-stats" || url.pathname === "/admin/plugin-stats/ingest") return handlePluginStats(req, url, env);
   if (!env.ADMIN_PASSWORD) return new Response("Admin disabled: set the ADMIN_PASSWORD secret.", { status: 503, headers });
   if (!(await authorized(req, env.ADMIN_PASSWORD))) {
     return new Response("Authentication required", { status: 401, headers: { ...headers, "WWW-Authenticate": 'Basic realm="admin", charset="UTF-8"' } });
@@ -36,14 +41,15 @@ export async function handleAdmin(req, url, env, host) {
       ? `<section><h2>Connect your Google account</h2><p>Read-only access to Search Console, asked once.</p>
 <p><a class="btn" href="/admin/google/connect">Connect Google account</a></p></section>`
       : `<p class="warn">Set the GSC_OAUTH_CLIENT_ID and GSC_OAUTH_CLIENT_SECRET secrets, then come back here to connect your Google account.</p>`;
-  } else if (tab !== "search" && (!env.CF_ACCOUNT_ID || !env.CF_ANALYTICS_TOKEN)) {
+  } else if (tab !== "search" && tab !== "plugin" && (!env.CF_ACCOUNT_ID || !env.CF_ANALYTICS_TOKEN)) {
     body = `<p class="warn">Set the CF_ACCOUNT_ID and CF_ANALYTICS_TOKEN secrets to read the data.</p>`;
   } else {
     try {
       const d = await sources[tab](env, range);
       body = `<div class="tiles">${d.tiles.map(([l, v, alert]) => tile(l, v, alert)).join("")}</div>` +
-        d.sections.map(([title, rows, cols, bar, note]) => section(title,
-          title.startsWith("Trend") ? charts(rows, cols) + `<details><summary>Table</summary>${table(rows, cols, bar)}</details>` : table(rows, cols, bar), note)).join("");
+        (tab === "plugin" ? `<p class="mut">Sent by the Cowork routine. Manual entry: <a href="/admin/plugin-stats/ingest">ingest form</a>.</p>` : "") +
+        d.sections.map(([title, rows, cols, bar, note, opt = {}]) => section(title,
+          title.startsWith("Trend") ? charts(rows, cols, opt.snapshot) + `<details><summary>Table</summary>${table(rows, cols, bar)}</details>` : table(rows, cols, bar), note)).join("");
     } catch (e) {
       body = `<p class="warn">${esc(e.message)}</p>` +
         (tab === "search" && oauthConfigured(env) ? `<p><a class="btn" href="/admin/google/connect">Reconnect Google account</a></p>` : "");
@@ -108,13 +114,13 @@ function ticks(max) {
 }
 
 /** Trend → small multiples: one single-series line chart per metric (never two y-axes). */
-function charts(rows, cols) {
+function charts(rows, cols, snapshot = false) {
   if (!rows.length) return `<p class="empty">No data</p>`;
   const [x, ...metrics] = cols;
-  return `<div class="charts">${metrics.map((m) => chart(rows, x, m)).join("")}</div>`;
+  return `<div class="charts">${metrics.map((m) => chart(rows, x, m, snapshot)).join("")}</div>`;
 }
 
-function chart(rows, x, m) {
+function chart(rows, x, m, snapshot = false) {
   const W = 340, H = 150, L = 44, R = 12, T = 10, B = 22, pw = W - L - R, ph = H - T - B;
   const vs = rows.map((r) => val(r[m]));
   const pct = rows.some((r) => /%$/.test(String(r[m])));
@@ -134,7 +140,7 @@ function chart(rows, x, m) {
   const hover = rows.map((r, i) => `<g class="h"><rect x="${(X(i) - slot / 2).toFixed(1)}" y="${T}" width="${slot.toFixed(1)}" height="${ph}"/>` +
     `<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${T + ph}"/>` + (vs[i] === null ? "" : `<circle cx="${X(i)}" cy="${Y(vs[i])}" r="4"/>`) +
     `<title>${esc(r[x])} · ${esc(m)}: ${fmt(vs[i])}</title></g>`).join("");
-  const total = pct || m === "position" ? "" : ` <b>${num(vs.reduce((a, v) => a + (v || 0), 0))}</b>`;
+  const total = pct || snapshot || m === "position" ? "" : ` <b>${num(vs.reduce((a, v) => a + (v || 0), 0))}</b>`;
   return `<figure class="chart"><figcaption>${esc(m.replace(/_/g, " "))}${total}${m === "position" ? " <small class=\"mut\">lower is better</small>" : ""}</figcaption>
 <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m)} by ${esc(x)}">${grid}${xl}
 <path class="ln" d="${d}"/>${last ? `<circle class="end" cx="${X(last[1])}" cy="${Y(last[0])}" r="4"/>` : ""}${hover}</svg></figure>`;
