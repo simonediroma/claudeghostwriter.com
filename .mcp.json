@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ghost-writer": {
+      "type": "http",
+      "url": "https://claudeghostwriter.com/mcp"
+    }
+  }
+}
