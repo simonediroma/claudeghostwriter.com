@@ -17,6 +17,7 @@
  */
 import { userToken } from "./admin-google.js";
 import { isMonitor } from "./agents.js";
+import { submissionOutcomes } from "./gallery.js";
 
 const CF = "https://api.cloudflare.com/client/v4";
 const DAY = 864e5;
@@ -82,7 +83,7 @@ export async function agents(env, r) {
   const kinds = `SUM(IF(blob2 = 'human', _sample_interval, 0)) AS browser_like, SUM(IF(blob2 = 'agent', _sample_interval, 0)) AS agents, ` +
     `SUM(IF(blob2 = 'crawler', _sample_interval, 0)) AS crawlers, SUM(IF(blob2 = 'monitor', _sample_interval, 0)) AS monitors, ` +
     `SUM(IF(blob5 = 'mcp', _sample_interval, 0)) AS mcp, SUM(IF(blob5 = 'mcp', double5 * _sample_interval, 0.0)) AS mcp_errors`;
-  const [totals, daily, mcpRows, clients, tools, who, sources, reads, skillRows] = await Promise.all([
+  const [totals, daily, mcpRows, clients, tools, who, sources, reads, skillRows, galleryRows] = await Promise.all([
     q(kinds, "", "", "hits DESC", 1),
     q(`toStartOfInterval(timestamp, INTERVAL '1' DAY) AS day, ${kinds}`, "", "day", "day ASC", 500),
     // Every MCP call with who made it: "real use" is computed here (no regex in Analytics Engine SQL).
@@ -93,8 +94,9 @@ export async function agents(env, r) {
     q("blob2 AS kind, blob3 AS agent, blob4 AS operator", "", "kind, agent, operator"),
     q("blob12 AS src, blob2 AS kind", "AND blob12 != ''", "src, kind"),
     q("blob5 AS resource, blob7 AS detail", "AND blob2 NOT IN ('human', 'monitor') AND blob5 IN ('welcome', 'instruction', 'catalog', 'llms', 'markdown', 'file', 'search')", "resource, detail"),
-    q("blob5 AS resource, blob7 AS detail", "AND blob2 != 'monitor' AND (blob5 = 'instruction' OR (blob5 = 'mcp' AND (blob7 LIKE '%prompts/get:%' OR blob7 LIKE '%resources/read:%' OR blob7 LIKE '%skills/get:%' OR blob7 LIKE '%tools/call:read_instruction:%')))",
-      "resource, detail", "hits DESC", 1000),
+    q("blob5 AS resource, blob7 AS detail, blob13 AS client", "AND blob2 != 'monitor' AND (blob5 = 'instruction' OR (blob5 = 'mcp' AND (blob7 LIKE '%prompts/get:%' OR blob7 LIKE '%resources/read:%' OR blob7 LIKE '%skills/get:%' OR blob7 LIKE '%tools/call:read_instruction:%')))",
+      "resource, detail, client", "hits DESC", 1000),
+    q("blob7 AS detail", "AND blob2 != 'monitor' AND blob5 = 'gallery'", "detail", "hits DESC", 500),
   ]);
   // Monitors: logged as such from 2026-12-15; before that, recognised by MCP client name where there is one.
   const monitor = (x) => x.kind === "monitor" || isMonitor(x.client);
@@ -111,6 +113,9 @@ export async function agents(env, r) {
   const dailyRows = daily.map((d) => ({ ...d, mcp_real_use: useDay[String(d.day).slice(0, 10)] || 0 }));
   const useRows = Object.entries(useBy).map(([k, hits]) => { const [client, agent, calls] = k.split("\t"); return { client, agent, calls, hits }; })
     .sort((a, b) => b.hits - a.hits).slice(0, 40);
+  const filed = [...new Set(galleryRows.map((x) => (/^submitted #(\d+)/.exec(x.detail) || [])[1]).filter(Boolean))];
+  const outcomes = await submissionOutcomes(env, filed).catch(() => null);
+  const skillTable = skills(skillRows.filter((x) => !isMonitor(x.client)));
   const t = totals[0] || {};
   const metrics = ["hits", "browser_like", "agents", "crawlers", "monitors", "mcp", "mcp_real_use", "mcp_errors"];
   return {
@@ -121,7 +126,9 @@ export async function agents(env, r) {
         "agent log from 2026-12-03; monitors as a kind from 2026-12-15; browser_like = Mozilla user agents, bots included: people are in the Web tab"],
       ["MCP real use", useRows, ["client", "agent", "calls", "hits"], "hits",
         `tools, prompts, resources and skills actually read, monitors excluded — ${num0(monitorMcp)} MCP requests from monitors in the period`],
-      ["Skills requested (web + MCP)", skills(skillRows), ["skill", "web", "mcp_prompt", "mcp_resource", "mcp_skill", "mcp_tool", "hits"], "hits", "monitors excluded"],
+      ["Gallery funnel", galleryFunnel(skillTable, galleryRows, outcomes), ["step", "hits"], "hits",
+        "agents only, monitors excluded; outcome of the issues filed in the period, from GitHub"],
+      ["Skills requested (web + MCP)", skillTable, ["skill", "web", "mcp_prompt", "mcp_resource", "mcp_skill", "mcp_tool", "hits"], "hits", "monitors excluded"],
       ["MCP clients", clients.map((c) => ({ ...c, type: isMonitor(c.client) ? "monitor" : "client" })), ["client", "type", "hits", "errors", "avg_ms"], "hits"],
       ["MCP tools", tools, ["calls", "hits", "errors", "avg_ms"], "hits"],
       ["Who arrives", who, ["kind", "agent", "operator", "hits"], "hits"],
@@ -131,6 +138,34 @@ export async function agents(env, r) {
   };
 }
 const num0 = (n) => Number(n || 0).toLocaleString("en-US");
+
+/** From reading the submit-to-gallery skill to the book online: one row per step of the agent path. */
+function galleryFunnel(skillTable, rows, outcomes) {
+  const read = (skillTable.find((x) => x.skill === "submit-to-gallery") || {}).hits || 0;
+  const c = { info: 0, "dry-run": 0, refused: 0, error: 0, submitted: 0, status: 0 };
+  for (const { detail, hits } of rows) {
+    const d = String(detail), n = Number(hits) || 0;
+    if (d === "info") c.info += n;
+    else if (d === "dry-run") c["dry-run"] += n;
+    else if (d.startsWith("submitted")) c.submitted += n;
+    else if (d.startsWith("status #")) c.status += n;
+    else if (d.startsWith("github-")) c.error += n;
+    else if (/^(invalid|bad-json|too-large|rate-limited|not-open|bad-method)$/.test(d)) c.refused += n;
+  }
+  const o = outcomes || {}, na = outcomes ? "" : " (GitHub unavailable)";
+  return [
+    { step: "1. skill read (web + MCP)", hits: read },
+    { step: "2. endpoint info (GET)", hits: c.info },
+    { step: "3. dry-run", hits: c["dry-run"] },
+    { step: "4. refused (invalid, rate limit…)", hits: c.refused },
+    { step: "5. send failed (GitHub error)", hits: c.error },
+    { step: "6. submitted", hits: c.submitted },
+    { step: "7. status checks", hits: c.status },
+    { step: "8. published" + na, hits: o.published || 0 },
+    { step: "9. rejected" + na, hits: o.rejected || 0 },
+    { step: "10. waiting for review" + na, hits: o.pending || 0 },
+  ];
+}
 
 /** Sums skill requests per skill across the channels: web page, MCP prompt, MCP resource, skills/get (SEP-2640), read_instruction tool. */
 function skills(rows) {

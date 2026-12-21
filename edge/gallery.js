@@ -150,6 +150,20 @@ export async function handleGallery(req, url, env) {
   }, 201), `submitted #${issue.number}`];
 }
 
+/** Outcome of the given submission issues (numbers from the "submitted #N" log): { published, rejected, pending }, for /admin. */
+export async function submissionOutcomes(env, numbers) {
+  const out = { published: 0, rejected: 0, pending: 0 };
+  for (const n of numbers.slice(0, 50)) {
+    const res = await gh(env, `/issues/${n}`);
+    if (!res.ok) return null;
+    const i = await res.json();
+    if (i.state !== "closed") out.pending++;
+    else if (i.state_reason === "completed") out.published++;
+    else out.rejected++;
+  }
+  return out;
+}
+
 async function status(env, n) {
   const res = await gh(env, `/issues/${n}`);
   if (res.status === 404) return json({ error: "not_found" }, 404);
