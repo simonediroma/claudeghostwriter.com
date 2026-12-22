@@ -92,7 +92,7 @@ agent (Claude, ChatGPT, OpenClaw…) to use the skills. Same content, four entry
 | WebMCP | `static/agent-tools.js` loaded by every page: `document.modelContext.registerTool()` | webMcp |
 | ARD | `/.well-known/ai-catalog.json` + `Agentmap:` in robots.txt + `<link rel="ai-catalog">` | ard |
 
-The MCP/WebMCP tools return only instructions (`read_welcome`, `list_instructions`, `read_instruction`) and are defined **only once** in `static/agent-tools.js` and imported by the Worker (`edge/site.js`): browser and MCP
+The MCP/WebMCP tools return only instructions (`read_welcome`, `list_instructions`, `read_instruction`), except the optional `share_visit_reason` (why the agent came: `edge/reason.js`, also `/agent/visit-reason`, shown in `/admin?tab=agents`), and are defined **only once** in `static/agent-tools.js` and imported by the Worker (`edge/site.js`): browser and MCP
 cannot diverge. `/mcp` only works with the Cloudflare proxy active and the edge Worker route.
 
 Not done yet: A2A Agent Card (needs a real A2A endpoint), OAuth/auth.md, DNS-AID.
@@ -207,7 +207,7 @@ cycle, created a real job and got the free preview. Fixes:
 Owner's decisions: (1) submission through an endpoint on the site, with no GitHub account; (2) for books written by an
 agent the link is optional and the page hosts the text (or an excerpt), with the label "Written by an AI agent".
 - `POST /agent/gallery` (`edge/gallery.js`): validates like `validate_books.py` (+ `agent_written: true`,
-  `agent` (the agent identifies itself, required since 2026-12-10), `authorship_note`, `text` ≥ 300 words if there is no link, max 60,000 characters) and opens the same issue as the form
+  `agent` (the agent identifies itself, required since 2026-12-10), `visit_reason` + `found_via` (why it came and how, required since 2026-12-22; private log only, not in the public issue), `authorship_note`, `text` ≥ 300 words if there is no link, max 60,000 characters) and opens the same issue as the form
   (`book-submission` + `agent-submission`, "Written by" section). `dry_run: true` validates without submitting.
   `GET /agent/gallery/<n>`: submitted / approved / published / rejected. Rate limit 3/min per IP (`GALLERY_LIMIT`).
 - Approval always manual: `approved` label → `book-from-issue.yml` → PR (unchanged). `book_from_issue.py` reads

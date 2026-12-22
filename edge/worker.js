@@ -11,6 +11,7 @@
  *  - /.well-known/search?q= → search for agents in Markdown (search.js) over the index generated at build time.
  *  - /a2a and /.well-known/agent-card.json → A2A (a2a.js): the same instructions via Agent2Agent.
  *  - /mcp → MCP server (Streamable HTTP) with the site tools defined in site.js (the same as WebMCP).
+ *  - /agent/visit-reason → optional: an agent says why it came (reason.js; the MCP tool share_visit_reason does the same).
  *  - /admin → private dashboard over the agent log (admin.js), Basic auth with the ADMIN_PASSWORD secret.
  *  - Log: every request (except static assets) is classified — agent, crawler or person — and
  *    written to Analytics Engine (agents.js). Observation only: no blocking.
@@ -24,6 +25,7 @@ import { handleA2A } from "./a2a.js";
 import { handleMcp } from "./mcp.js";
 import { handleAdmin } from "./admin.js";
 import { handleGallery } from "./gallery.js";
+import { allowed, handleReason, parseReason, THANKS } from "./reason.js";
 import { handleSearch } from "./search.js";
 import { handleOAuth, identify } from "./oauth.js";
 import { site } from "./site.js";
@@ -51,7 +53,16 @@ export default {
 
     if (url.pathname.startsWith("/agent/gallery")) {
       const g = await handleGallery(req, url, env);
-      if (g) return log(g[0], "gallery", g[1]);
+      if (g) {
+        // Why the agent came (required to submit): logged with the submission's path, so it can be matched to the book.
+        if (g[2]) log(g[0], "visit-reason", g[2].visit.reason, { path: `/agent/gallery/${g[2].number}`, foundVia: g[2].visit.found_via, goal: g[2].visit.goal });
+        return log(g[0], "gallery", g[1]);
+      }
+    }
+
+    if (url.pathname === "/agent/visit-reason") {
+      const [res, entry] = await handleReason(req, url, env);
+      return entry ? log(res, "visit-reason", entry.reason, { foundVia: entry.found_via, goal: entry.goal }) : res;
     }
 
     if (url.pathname === "/.well-known/search") {
@@ -65,11 +76,18 @@ export default {
     }
 
     if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
-      const calls = [], t0 = Date.now();
-      const ctx = { base: env.BASE || url.origin, fetch: (u, o) => fetch(u, o), onCall: (c) => calls.push(c) };
+      const calls = [], reasons = [], t0 = Date.now();
+      const ctx = { base: env.BASE || url.origin, fetch: (u, o) => fetch(u, o), onCall: (c) => calls.push(c),
+        saveReason: async (args) => {
+          const entry = parseReason(args);
+          if (!(await allowed(req, env))) throw new Error("Too many requests. No need to retry: this is optional.");
+          reasons.push(entry);
+          return THANKS;
+        } };
       const res = await handleMcp(req, site, ctx);
       // An MCP client that names itself as a probe/directory is a monitor, whatever its User-Agent.
       if (who.kind !== "monitor" && isMonitor(ctx.client)) Object.assign(who, { kind: "monitor", agent: monitorName(ctx.client), operator: "unknown" });
+      for (const e of reasons) log(res, "visit-reason", e.reason, { mcpClient: ctx.client, foundVia: e.found_via, goal: e.goal });
       return log(res, "mcp", calls.join(" ") || req.method, { mcpClient: ctx.client, ms: Date.now() - t0, errors: ctx.errors });
     }
     const [resource, detail] = resourceOf(url, req);

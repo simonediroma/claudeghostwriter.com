@@ -30,6 +30,12 @@ name = "GALLERY_LIMIT"
 namespace_id = "1101"
 simple = { limit = 3, period = 60 }
 
+# Optional visit reasons from agents (edge/reason.js)
+[[ratelimits]]
+name = "REASON_LIMIT"
+namespace_id = "1102"
+simple = { limit = 5, period = 60 }
+
 # Admin dashboard (edge/admin.js) at /admin. Secrets (dashboard → Worker → Settings → Variables and Secrets):
 #   ADMIN_PASSWORD, CF_ACCOUNT_ID, CF_ANALYTICS_TOKEN ("Account Analytics: Read" + "Zone Analytics: Read"),
 #   Search Console: GSC_OAUTH_CLIENT_ID + GSC_OAUTH_CLIENT_SECRET (OAuth client "Web application", redirect URI

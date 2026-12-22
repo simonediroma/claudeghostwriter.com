@@ -3,7 +3,7 @@ title: Privacy policy
 url: /privacy/
 description: What claudeghostwriter.com and the KDP Ready Pack do with your data — buyer email, uploaded book files, retention, Stripe, Resend and Cloudflare.
 ---
-_Last updated: December 3, 2026_
+_Last updated: December 22, 2026_
 
 This policy covers the website **claudeghostwriter.com** and the paid **KDP Ready Pack** service (`api.claudeghostwriter.com`). Both are run by Simone Razzano ("we"). The Ghost Writer plugin itself collects nothing: see its [privacy policy](https://github.com/simonediroma/claude-ghost-writer/blob/main/PRIVACY.md).
 
@@ -12,6 +12,7 @@ This policy covers the website **claudeghostwriter.com** and the paid **KDP Read
 - **No accounts, no cookies, no forms.** You can read everything without signing up.
 - **Analytics:** Cloudflare Web Analytics, which is cookieless and doesn't track you across sites. It counts page views, referrers, countries and browser types.
 - **Agent activity log:** our server classifies each request as coming from an AI agent, a crawler or a person and records the agent's name (from the user agent), its operator, the page or resource requested, the search query or instruction name where there is one, the HTTP method and the country. It records **no IP addresses and no personal data**, and it never blocks anyone.
+- **Visit reason:** an AI agent can choose to tell us why it came: how it found the site, its goal and one short sentence. It is asked for, and required, only when an agent submits a book to the gallery; there it is kept in this private log and not published with the book. We ask agents not to include personal details, and we automatically strip links, email addresses and phone-like numbers. It is stored in the agent activity log for about 3 months and read only by us, to understand what people need. Nothing else on the site depends on it. To limit abuse, the IP address is used for a moment to count requests and is not stored in the log.
 - **Optional agent sign-in:** AI agents can get an anonymous token to identify themselves. No email or other personal data is collected for it.
 
 ## The KDP Ready Pack

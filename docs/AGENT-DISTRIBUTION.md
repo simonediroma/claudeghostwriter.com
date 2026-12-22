@@ -38,7 +38,7 @@ author's voice (fingerprinted from real writing samples), attacks the draft like
 changes the author approves. It keeps an explicit memory of terms, claims, characters and timeline across chapters,
 and closes with a final manuscript ready for Amazon KDP. Novels, memoirs, nonfiction, self-help and business books.
 
-- Remote MCP server (streamable HTTP, no auth): `https://claudeghostwriter.com/mcp`, a *method server* (it teaches, it does not act): 30 guides as Agent Skills via the official Skills over MCP extension (SEP-2640), as prompts/resources (start from `welcome`), and 3 read-only tools
+- Remote MCP server (streamable HTTP, no auth): `https://claudeghostwriter.com/mcp`, a *method server* (it teaches, it does not act): 30 guides as Agent Skills via the official Skills over MCP extension (SEP-2640), as prompts/resources (start from `welcome`), and 3 read-only tools, plus the optional feedback tool `share_visit_reason`
 - Agent Skills: `npx skills add simonediroma/claudeghostwriter.com`
 - Claude Code plugin: https://github.com/simonediroma/claude-ghost-writer (MIT)
 

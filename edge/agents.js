@@ -10,9 +10,9 @@
  *                      by user agent or MCP client name, see isMonitor; from 2026-12-15)
  *   blob3   agent      same as index1
  *   blob4   operator   "Anthropic", "OpenAI"…
- *   blob5   resource   "welcome" | "instruction" | "catalog" | "mcp" | "markdown" | "llms" | "page" | "action" | "file" | "auth" | "a2a" | "search" | "gallery"
+ *   blob5   resource   "welcome" | "instruction" | "catalog" | "mcp" | "markdown" | "llms" | "page" | "action" | "file" | "auth" | "a2a" | "search" | "gallery" | "visit-reason"
  *   blob6   path
- *   blob7   detail     search query, instruction name, MCP method + tool/prompt, action name
+ *   blob7   detail     search query, instruction name, MCP method + tool/prompt, action name; for "visit-reason" the reason
  *   blob8   method
  *   blob9   country
  *   blob10  signals    why it was classified as an agent (ua, accept-md, agent-path, oauth, web-bot-auth…)
@@ -20,6 +20,8 @@
  *   blob12  src        source channel: ?src= from the URL (e.g. "mcp-registry", "smithery"), otherwise
  *                      "ref:<host>" of the external Referer, otherwise empty
  *   blob13  mcpClient  MCP client from initialize clientInfo, "name/version" (e.g. "claude-ai/0.1.0"); MCP only
+ *   blob14 foundVia   "visit-reason" only: how the agent says it found the site (reason.js)
+ *   blob15 goal       "visit-reason" only: what it says it came for
  *   double1 1 (count)   double2 HTTP status   double3 response bytes (if known)
  *   double4 duration ms (MCP only)   double5 errors in the request (JSON-RPC errors + tool isError; MCP only)
  */
@@ -56,7 +58,7 @@ const KNOWN = [
   [/HeadlessChrome|Playwright|Puppeteer|PhantomJS|Selenium/i, "headless-browser", "unknown", "agent"],
 ];
 
-const AGENT_PATHS = /^\/(\.well-known\/(agent-skills|mcp|ai-catalog|api-catalog|openapi|search|agent-card)|llms(-full)?\.txt$|mcp\/?$|a2a$|auth\.md$|agent\/(auth|gallery)|oauth\/)/;
+const AGENT_PATHS = /^\/(\.well-known\/(agent-skills|mcp|ai-catalog|api-catalog|openapi|search|agent-card)|llms(-full)?\.txt$|mcp\/?$|a2a$|auth\.md$|agent\/(auth|gallery|visit-reason)|oauth\/)/;
 
 /**
  * Directories, health checks and probes that only test whether a server answers (mcpbeat, SentinelOracle, Glama,
@@ -118,12 +120,12 @@ export function resourceOf(url, req) {
 }
 
 /** Writes an event. Silent if the binding is missing (e.g. local development). */
-export function logEvent(env, site, who, { resource, path, detail = "", method = "GET", status = 0, bytes = 0, country = "", mcpClient = "", ms = 0, errors = 0 }) {
+export function logEvent(env, site, who, { resource, path, detail = "", method = "GET", status = 0, bytes = 0, country = "", mcpClient = "", ms = 0, errors = 0, foundVia = "", goal = "" }) {
   if (!env || !env.AGENT_LOG || !resource) return;
   try {
     env.AGENT_LOG.writeDataPoint({
       indexes: [who.agent.slice(0, 96)],
-      blobs: [site, who.kind, who.agent, who.operator, resource, path.slice(0, 200), String(detail).slice(0, 200), method, country, who.signals, who.client || "", who.src || "", mcpClient || ""],
+      blobs: [site, who.kind, who.agent, who.operator, resource, path.slice(0, 200), String(detail).slice(0, 200), method, country, who.signals, who.client || "", who.src || "", mcpClient || "", foundVia, goal],
       doubles: [1, status, bytes, ms, errors],
     });
   } catch { /* logging must never break a response */ }
