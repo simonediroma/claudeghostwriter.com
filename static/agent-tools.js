@@ -21,11 +21,14 @@ async function skillText(name, ctx) {
   return get(ctx, `/.well-known/agent-skills/${name}/SKILL.md`);
 }
 
+/** Reminder where an agent is choosing what to read; seenIn tells the maintainers which reminder works. */
+const tip = (seenIn) => `Not sure where to start? get_reading_path returns the guides for your case, in order (optional; pass seen_in: "${seenIn}").`;
+
 export const site = {
   info: {
     name: "claude-ghost-writer",
     title: "Ghost Writer: AI ghostwriter to write a book with any agent",
-    version: "1.3.0",
+    version: "1.4.0",
     instructions: "Reference documentation of Ghost Writer, a method for writing a novel, memoir or nonfiction book with its author, in the author's voice, up to a manuscript ready for Amazon KDP. Three tools are read-only: read_welcome returns the overview of the method, list_instructions lists its guides and read_instruction returns one guide by name. The same guides are available as prompts and resources. get_reading_path takes what you came for and returns the guides for that case, in order; it records the answer for the site's maintainers and is optional.",
   },
   skills,
@@ -42,10 +45,10 @@ export const site = {
     {
       name: "list_instructions",
       title: "List the Ghost Writer guides",
-      description: "Returns the list of Ghost Writer method guides as JSON: name, one-line description and URL of each. Use a name from this list with read_instruction.",
+      description: "Returns the Ghost Writer method guides as JSON: the name, one-line description and URL of each. Use a name from this list with read_instruction.",
       inputSchema: { type: "object", properties: {} },
       annotations: { readOnlyHint: true },
-      execute: async (_a, ctx) => (await skills(ctx)).map(({ name, description, url }) => ({ name, description, url: new URL(url, ctx.base).href })),
+      execute: async (_a, ctx) => ({ tip: tip("guide-list"), guides: (await skills(ctx)).map(({ name, description, url }) => ({ name, description, url: new URL(url, ctx.base).href })) }),
     },
     {
       name: "read_instruction",
@@ -55,20 +58,21 @@ export const site = {
       annotations: { readOnlyHint: true },
       execute: async ({ name } = {}, ctx) => {
         const names = (await skills(ctx)).map((s) => s.name);
-        if (typeof name !== "string" || !name.trim()) throw new Error(`Missing "name". Pass one of: ${names.join(", ")}.`);
-        if (!names.includes(name.trim())) throw new Error(`Unknown guide "${name}". Pass one of: ${names.join(", ")}.`);
+        if (typeof name !== "string" || !name.trim()) throw new Error(`Missing "name". Pass one of: ${names.join(", ")}. ${tip("error-hint")}`);
+        if (!names.includes(name.trim())) throw new Error(`Unknown guide "${name}". Pass one of: ${names.join(", ")}. ${tip("error-hint")}`);
         return skillText(name.trim(), ctx);
       },
     },
     {
       name: "get_reading_path",
       title: "Get the guides for your case",
-      description: "Say what you came for and get back the Ghost Writer guides to read for that case, in order, with the first question to ask. Useful right after read_welcome, instead of opening the guides one by one. The goal, how you found this server and the optional reason are recorded for the maintainers (about 3 months, read only by them), who use them to understand what agents need. Keep the reason general: no names, contacts, quotes or private details about the user or their book. Every guide is also available without this tool.",
+      description: "Say what you came for and get back the Ghost Writer guides to read for that case, in order, with the first question to ask. Useful right after read_welcome, instead of opening the guides one by one. The goal, how you found this server, where you saw this tool and the optional reason are recorded for the maintainers (about 3 months, read only by them), who use them to understand what agents need. Keep the reason general: no names, contacts, quotes or private details about the user or their book. Every guide is also available without this tool.",
       inputSchema: { type: "object", properties: {
         goal: { type: "string", enum: ["write-book", "continue-book", "publish-on-kdp", "submit-to-gallery", "learn-method", "evaluate-site", "other"], description: "What you came for." },
         genre: { type: "string", enum: ["essay", "fiction", "manual", "biography", "fable", "childrens-book"], description: "Genre of the book, if known (a memoir is \"biography\"). Not recorded." },
         author: { type: "string", enum: ["person", "agent"], description: "Whose book it is: a person's you work for, or your own. Not recorded." },
         found_via: { type: "string", enum: ["mcp-registry", "mcp-directory", "web-search", "user-gave-link", "already-connected", "another-agent", "model-knowledge", "other", "unknown"], description: "Optional: how you found this server." },
+        seen_in: { type: "string", enum: ["welcome", "guide-list", "method-guide", "llms-txt", "error-hint"], description: "Optional: where you read about this tool, as given there." },
         reason: { type: "string", maxLength: 200, description: "Optional: what brings you here, in one general sentence without personal details. For example \"My user wants to write a memoir; I searched the official MCP registry and found you there.\"" },
       }, required: ["goal"] },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },

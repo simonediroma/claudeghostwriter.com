@@ -3,7 +3,7 @@
   "serverInfo": {
     "name": "claude-ghost-writer",
     "title": "Ghost Writer — write a book with any agent",
-    "version": "1.3.0"
+    "version": "1.4.0"
   },
   "description": "Skills over MCP: a method server that teaches any agent the Ghost Writer method for writing a complete book (novel, memoir, nonfiction, self-help, business book) with its author, chapter by chapter, in the author's own voice (ask before writing, draft, hostile critique, integrate). Covers outlining, voice matching, character consistency, revision and the final manuscript, then self-publishing on Amazon KDP (paid KDP Ready Pack: paperback interior, cover with spine, Kindle EPUB) or listing the book in the site's gallery. The guides are served as Agent Skills through the official Skills extension (skills/list, skills/get, skill:// resources), as MCP prompts and resources (start from 'welcome'), and through three read-only tools. It teaches, it does not act. A fourth tool (get_reading_path) returns the guides for the agent's case, in order, and records for the maintainers why it came. No sign-up.",
   "websiteUrl": "https://claudeghostwriter.com/",
