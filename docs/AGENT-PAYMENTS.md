@@ -49,7 +49,8 @@ Ordine: **M0 → M1 → M2 → M3 → M4** (M3 solo dopo la verifica IVA, M4 sol
 - **Endpoint**:
   - `GET /credits/balance` (Bearer codice) → saldo, scadenza;
   - `POST /jobs/{id}/redeem {"credit_code"}` → scala 1 credito, job `queued`;
-  - `POST /credits/recover {"email"}` → rimanda i codici (stesso schema di `/recover`).
+  - `POST /credits/recover {"email"}` → email con codici **nuovi** e saldo residuo; i vecchi sono revocati solo quando
+    la persona conferma dal link (dei codici è salvato solo l'hash, non si possono rispedire).
 - **Regole**: tetto di spesa opzionale per codice, scadenza 12 mesi, rimborso dei crediti non usati.
 - **Agente**: usa il codice solo se la persona glielo ha dato; mai salvarlo in posti pubblici.
 - **Fatto quando**: un agente senza persona presente completa job → redeem → `ready` → download.
