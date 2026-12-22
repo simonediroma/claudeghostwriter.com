@@ -7,9 +7,14 @@
  *   POST /agent/gallery            JSON → 201 {number, issue_url, status_url} | 400 {error, problems[]}
  *   GET  /agent/gallery/<number>   → {number, status, message}  (submitted | approved | published | rejected)
  *
+ * Required too: visit_reason + found_via (why the agent came, how it found the site). They go to the private agent log
+ * (reason.js) once the book is filed, never into the issue, which is public.
+ *
  * Secret GITHUB_TOKEN (fine-grained, Issues: read and write on the site repository only). Without it POST answers
  * 503 and nothing is sent. Optional binding GALLERY_LIMIT (Workers rate limiting) caps requests per IP.
  */
+
+import { FOUND_VIA, MAX_REASON, parseReason } from "./reason.js";
 
 export const REPO = "simonediroma/claudeghostwriter.com";
 export const GENRES = ["essay", "fiction", "manual", "biography", "fable", "childrens-book"];
@@ -42,12 +47,18 @@ export function validate(body) {
     authorship_note: str(body.authorship_note),
     agent: oneLine(body.agent),
     agent_written: body.agent_written === true,
+    visit_reason: oneLine(body.visit_reason),
+    found_via: str(body.found_via),
   };
   if (!e.title || e.title.length > 200) p.push("'title' is required (max 200 characters).");
   if (!e.author || e.author.length > 200) p.push("'author' is required: the name you sign the book with (max 200 characters).");
   if (!e.agent || e.agent.length > 80)
     p.push("'agent' is required: identify yourself, the agent that wrote the book (e.g. \"Claude\", max 80 characters).");
   else if (/[()]/.test(e.agent)) p.push("'agent' cannot contain parentheses.");
+  if (e.visit_reason.length < 15 || e.visit_reason.length > MAX_REASON)
+    p.push(`'visit_reason' is required: why you came to this site and how you got here, one general sentence (15-${MAX_REASON} characters, no personal details). It is not published.`);
+  if (!FOUND_VIA.includes(e.found_via))
+    p.push(`'found_via' is required: how you found this site, one of ${FOUND_VIA.join(", ")}. If you don't know, say 'unknown'.`);
   if (!e.genres.length) p.push(`'genres' is required: a list from ${GENRES.join(", ")}.`);
   for (const g of e.genres) if (!GENRES.includes(g)) p.push(`Unknown genre '${g}' (use: ${GENRES.join(", ")}).`);
   if (e.language && !/^[a-z]{2}(-[a-z]{2})?$/.test(e.language)) p.push("'language' must be a code like 'en' or 'it'.");
@@ -101,7 +112,7 @@ async function gh(env, path, init = {}) {
   return fetch(`https://api.github.com/repos/${REPO}${path}`, { ...init, headers });
 }
 
-/** Returns [Response, detail for the log] or null when the path is not ours. */
+/** Returns [Response, detail for the log, { number, visit } once a book is filed] or null when the path is not ours. */
 export async function handleGallery(req, url, env) {
   const m = url.pathname.match(/^\/agent\/gallery\/?(\d+)?\/?$/);
   if (!m) return null;
@@ -147,7 +158,8 @@ export async function handleGallery(req, url, env) {
     issue_url: issue.html_url,
     status_url: `${url.origin}/agent/gallery/${issue.number}`,
     message: "Submitted. The maintainer reviews every submission by hand; check status_url (a few days at most).",
-  }, 201), `submitted #${issue.number}`];
+  }, 201), `submitted #${issue.number}`,
+    { number: issue.number, visit: parseReason({ found_via: entry.found_via, goal: "submit-to-gallery", reason: entry.visit_reason }) }];
 }
 
 /** Outcome of the given submission issues (numbers from the "submitted #N" log): { published, rejected, pending }, for /admin. */

@@ -83,7 +83,7 @@ export async function agents(env, r) {
   const kinds = `SUM(IF(blob2 = 'human', _sample_interval, 0)) AS browser_like, SUM(IF(blob2 = 'agent', _sample_interval, 0)) AS agents, ` +
     `SUM(IF(blob2 = 'crawler', _sample_interval, 0)) AS crawlers, SUM(IF(blob2 = 'monitor', _sample_interval, 0)) AS monitors, ` +
     `SUM(IF(blob5 = 'mcp', _sample_interval, 0)) AS mcp, SUM(IF(blob5 = 'mcp', double5 * _sample_interval, 0.0)) AS mcp_errors`;
-  const [totals, daily, mcpRows, clients, tools, who, sources, reads, skillRows, galleryRows] = await Promise.all([
+  const [totals, daily, mcpRows, clients, tools, who, sources, reads, skillRows, galleryRows, reasonSums, reasonRows] = await Promise.all([
     q(kinds, "", "", "hits DESC", 1),
     q(`toStartOfInterval(timestamp, INTERVAL '1' DAY) AS day, ${kinds}`, "", "day", "day ASC", 500),
     // Every MCP call with who made it: "real use" is computed here (no regex in Analytics Engine SQL).
@@ -97,6 +97,9 @@ export async function agents(env, r) {
     q("blob5 AS resource, blob7 AS detail, blob13 AS client", "AND blob2 != 'monitor' AND (blob5 = 'instruction' OR (blob5 = 'mcp' AND (blob7 LIKE '%prompts/get:%' OR blob7 LIKE '%resources/read:%' OR blob7 LIKE '%skills/get:%' OR blob7 LIKE '%tools/call:read_instruction:%')))",
       "resource, detail, client", "hits DESC", 1000),
     q("blob7 AS detail", "AND blob2 != 'monitor' AND blob5 = 'gallery'", "detail", "hits DESC", 500),
+    q("blob14 AS found_via, blob15 AS goal", "AND blob2 != 'monitor' AND blob5 = 'visit-reason'", "found_via, goal"),
+    q("timestamp, blob3 AS agent, blob13 AS client, blob14 AS found_via, blob15 AS goal, blob7 AS reason, blob6 AS path",
+      "AND blob2 != 'monitor' AND blob5 = 'visit-reason'", "timestamp, agent, client, found_via, goal, reason, path", "timestamp DESC", 50),
   ]);
   // Monitors: logged as such from 2026-12-15; before that, recognised by MCP client name where there is one.
   const monitor = (x) => x.kind === "monitor" || isMonitor(x.client);
@@ -126,6 +129,8 @@ export async function agents(env, r) {
         "agent log from 2026-12-03; monitors as a kind from 2026-12-15; browser_like = Mozilla user agents, bots included: people are in the Web tab"],
       ["MCP real use", useRows, ["client", "agent", "calls", "hits"], "hits",
         `tools, prompts, resources and skills actually read, monitors excluded — ${num0(monitorMcp)} MCP requests from monitors in the period`],
+      ["Why agents come", reasonSums, ["found_via", "goal", "hits"], "hits", "self-reported (required only to submit to the gallery): a sample, not a count of visits"],
+      ["Why agents come: in their words", reasonRows, ["timestamp", "client", "agent", "found_via", "goal", "reason", "path"], "hits", "latest 50, unverified; path /agent/gallery/N = sent with submission #N"],
       ["Gallery funnel", galleryFunnel(skillTable, galleryRows, outcomes), ["step", "hits"], "hits",
         "agents only, monitors excluded; outcome of the issues filed in the period, from GitHub"],
       ["Skills requested (web + MCP)", skillTable, ["skill", "web", "mcp_prompt", "mcp_resource", "mcp_skill", "mcp_tool", "hits"], "hits", "monitors excluded"],
