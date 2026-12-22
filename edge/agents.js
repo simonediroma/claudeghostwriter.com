@@ -22,6 +22,7 @@
  *   blob13  mcpClient  MCP client from initialize clientInfo, "name/version" (e.g. "claude-ai/0.1.0"); MCP only
  *   blob14 foundVia   "visit-reason" only: how the agent says it found the site (reason.js)
  *   blob15 goal       "visit-reason" only: what it says it came for
+ *   blob16 seenIn     "visit-reason" only: where it saw the question (welcome, guide-list, method-guide, llms-txt, error-hint)
  *   double1 1 (count)   double2 HTTP status   double3 response bytes (if known)
  *   double4 duration ms (MCP only)   double5 errors in the request (JSON-RPC errors + tool isError; MCP only)
  */
@@ -120,12 +121,12 @@ export function resourceOf(url, req) {
 }
 
 /** Writes an event. Silent if the binding is missing (e.g. local development). */
-export function logEvent(env, site, who, { resource, path, detail = "", method = "GET", status = 0, bytes = 0, country = "", mcpClient = "", ms = 0, errors = 0, foundVia = "", goal = "" }) {
+export function logEvent(env, site, who, { resource, path, detail = "", method = "GET", status = 0, bytes = 0, country = "", mcpClient = "", ms = 0, errors = 0, foundVia = "", goal = "", seenIn = "" }) {
   if (!env || !env.AGENT_LOG || !resource) return;
   try {
     env.AGENT_LOG.writeDataPoint({
       indexes: [who.agent.slice(0, 96)],
-      blobs: [site, who.kind, who.agent, who.operator, resource, path.slice(0, 200), String(detail).slice(0, 200), method, country, who.signals, who.client || "", who.src || "", mcpClient || "", foundVia, goal],
+      blobs: [site, who.kind, who.agent, who.operator, resource, path.slice(0, 200), String(detail).slice(0, 200), method, country, who.signals, who.client || "", who.src || "", mcpClient || "", foundVia, goal, seenIn],
       doubles: [1, status, bytes, ms, errors],
     });
   } catch { /* logging must never break a response */ }

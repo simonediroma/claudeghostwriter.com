@@ -62,7 +62,7 @@ export default {
 
     if (url.pathname === "/agent/reading-path") {
       const [res, entry] = await handleReason(req, url, env, env.BASE || url.origin);
-      return entry ? log(res, "visit-reason", entry.reason, { foundVia: entry.found_via, goal: entry.goal }) : res;
+      return entry ? log(res, "visit-reason", entry.reason, { foundVia: entry.found_via, goal: entry.goal, seenIn: entry.seen_in }) : res;
     }
 
     if (url.pathname === "/.well-known/search") {
@@ -86,7 +86,7 @@ export default {
       const res = await handleMcp(req, site, ctx);
       // An MCP client that names itself as a probe/directory is a monitor, whatever its User-Agent.
       if (who.kind !== "monitor" && isMonitor(ctx.client)) Object.assign(who, { kind: "monitor", agent: monitorName(ctx.client), operator: "unknown" });
-      for (const e of reasons) log(res, "visit-reason", e.reason, { mcpClient: ctx.client, foundVia: e.found_via, goal: e.goal });
+      for (const e of reasons) log(res, "visit-reason", e.reason, { mcpClient: ctx.client, foundVia: e.found_via, goal: e.goal, seenIn: e.seen_in });
       return log(res, "mcp", calls.join(" ") || req.method, { mcpClient: ctx.client, ms: Date.now() - t0, errors: ctx.errors });
     }
     const [resource, detail] = resourceOf(url, req);

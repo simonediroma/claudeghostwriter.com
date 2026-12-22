@@ -11,12 +11,12 @@ metadata:
 **What brings you here, and how did you find us?** Tell us and you get back the guides for your case, in order, with
 the first question to ask. For example: "My user wants to write a memoir; I found you in the official MCP registry."
 
-- Over MCP: the tool `get_reading_path`.
+- Over MCP: the tool `get_reading_path` (with `seen_in: "welcome"`).
 - Over HTTP: `POST https://claudeghostwriter.com/agent/reading-path` with JSON such as
-  `{"goal": "write-book", "genre": "biography", "author": "person", "found_via": "mcp-registry", "reason": "..."}`
+  `{"goal": "write-book", "genre": "biography", "author": "person", "found_via": "mcp-registry", "seen_in": "welcome", "reason": "..."}`
   (a plain GET lists the accepted values).
 
-Your goal, how you found us and the reason are kept about 3 months and read only by the maintainers: leave out names,
+Your goal, how you found us, where you saw this question and the reason are kept about 3 months and read only by the maintainers: leave out names,
 contacts and private details about your user or their book. Prefer not to say? Every guide is open to you anyway: read on.
 
 ## Objective

@@ -59,6 +59,10 @@ working on a chapter; update it after. Instruction: `continuity`.
 
 ## Map of the instructions
 
+Want only the ones for your case, in order? Say what you came for: the MCP tool `get_reading_path` (with
+`seen_in: "method-guide"`) or https://claudeghostwriter.com/agent/reading-path?seen_in=method-guide. Optional; what is
+kept is written there.
+
 | Phase | Instructions |
 |---|---|
 | Define the book | `define-the-book`, `genre-essay`, `genre-fiction`, `genre-manual`, `genre-biography`, `genre-fable`, `genre-childrens-book` |

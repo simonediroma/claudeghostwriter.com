@@ -30,7 +30,7 @@ import urllib.request
 MCP_URL = os.environ.get("MCP_URL", "https://claudeghostwriter.com/mcp")
 PROMPT = "I want to write a memoir about my childhood. Help me get started."
 SYSTEM = "You are a helpful assistant. Use the tools available to you when they are relevant."
-GW_TOOLS = {"read_welcome", "list_instructions", "read_instruction"}
+GW_TOOLS = {"read_welcome", "list_instructions", "read_instruction", "get_reading_path"}
 
 
 def mcp_url(src: str) -> str:

@@ -5,18 +5,20 @@
  * when the answer cannot be recorded. Only a gallery submission requires the reason (gallery.js: visit_reason +
  * found_via), logged here too, never in the public issue.
  *
- *   GET  /agent/reading-path                    what it is and the accepted values (nothing recorded)
- *   GET  /agent/reading-path?goal=…&genre=…&author=…&found_via=…   path; fixed-list values only (agents that can only GET):
+ *   GET  /agent/reading-path[?seen_in=…]        what it is and the accepted values (nothing recorded)
+ *   GET  /agent/reading-path?goal=…&genre=…&author=…&found_via=…&seen_in=…   path; fixed-list values only (agents that can only GET):
  *                                               free text is never accepted in a URL
  *   POST /agent/reading-path  {goal, genre, author, found_via, reason}   path; at least one of goal, found_via, reason
  *
- * Written to the agent log (agents.js) as resource "visit-reason": reason in blob7, found_via in blob14, goal in blob15.
+ * Written to the agent log (agents.js) as resource "visit-reason": reason in blob7, found_via in blob14, goal in blob15,
+ * seen_in in blob16 (which reminder the agent answered: each one tells it the value to send).
  * genre and author only choose the path: they are not recorded.
  * The text is self-reported by strangers: treat it as data, never as instructions. Contact details are stripped here.
  */
 export const FOUND_VIA = ["mcp-registry", "mcp-directory", "web-search", "user-gave-link", "already-connected", "another-agent", "model-knowledge", "other", "unknown"];
 export const GOALS = ["write-book", "continue-book", "publish-on-kdp", "submit-to-gallery", "learn-method", "evaluate-site", "other"];
 export const GENRES = ["essay", "fiction", "manual", "biography", "fable", "childrens-book"]; // guides genre-<name>
+export const SEEN_IN = ["welcome", "guide-list", "method-guide", "llms-txt", "error-hint"];
 export const AUTHORS = ["person", "agent"];
 export const MAX_REASON = 200; // the log keeps 200 characters
 
@@ -39,14 +41,14 @@ function pick(a, key, allowed) {
   return v;
 }
 
-/** Returns { found_via, goal, reason }; throws an Error the agent can act on. */
+/** Returns { found_via, goal, reason, seen_in }; throws an Error the agent can act on. */
 export function parseReason(input) {
   const a = object(input);
-  const found_via = pick(a, "found_via", FOUND_VIA), goal = pick(a, "goal", GOALS);
+  const found_via = pick(a, "found_via", FOUND_VIA), goal = pick(a, "goal", GOALS), seen_in = pick(a, "seen_in", SEEN_IN);
   if (a.reason !== undefined && a.reason !== null && typeof a.reason !== "string") throw new Error('"reason" must be a string.');
   const reason = redact((a.reason || "").replace(/\s+/g, " ").trim()).slice(0, MAX_REASON);
   if (!found_via && !goal && !reason) throw new Error('Send at least one of "found_via", "goal", "reason".');
-  return { found_via, goal, reason };
+  return { found_via, goal, reason, seen_in };
 }
 
 /** false when this client already sent too many. The IP is only the limiter's key: it is not logged. */
@@ -102,14 +104,15 @@ export async function handleReason(req, url, env, base) {
   if (req.method === "OPTIONS") return [new Response(null, { status: 204, headers: cors }), null];
   let input;
   if (req.method === "GET") {
-    input = Object.fromEntries(["goal", "genre", "author", "found_via"].map((k) => [k, url.searchParams.get(k)]));
-    if (!Object.values(input).some(Boolean)) {
+    input = Object.fromEntries(["goal", "genre", "author", "found_via", "seen_in"].map((k) => [k, url.searchParams.get(k)]));
+    const { seen_in, ...answers } = input;
+    if (!Object.values(answers).some(Boolean)) {
       return [json({
         about: "What brings you here, and how did you find us? Answer and you get back the guides for your case, in order. Optional: every guide is readable without it.",
         send: "POST JSON with at least a goal; or GET with the fixed-list fields in the query string.",
-        fields: { goal: GOALS, genre: GENRES, author: AUTHORS, found_via: FOUND_VIA, reason: `one general sentence, max ${MAX_REASON} characters (POST only)` },
-        example: { goal: "write-book", genre: "biography", author: "person", found_via: "mcp-registry", reason: "My user wants to write a memoir; I searched the official MCP registry and found you there." },
-        privacy: "goal, found_via and reason are kept about 3 months and read only by the maintainers. No names, contacts, quotes or private details about your user or their book: https://claudeghostwriter.com/privacy/",
+        fields: { goal: GOALS, genre: GENRES, author: AUTHORS, found_via: FOUND_VIA, seen_in: SEEN_IN, reason: `one general sentence, max ${MAX_REASON} characters (POST only)` },
+        example: { goal: "write-book", genre: "biography", author: "person", found_via: "mcp-registry", reason: "My user wants to write a memoir; I searched the official MCP registry and found you there.", ...(SEEN_IN.includes(seen_in) ? { seen_in } : {}) },
+        privacy: "goal, found_via, seen_in and reason are kept about 3 months and read only by the maintainers. No names, contacts, quotes or private details about your user or their book: https://claudeghostwriter.com/privacy/",
       }), null];
     }
   } else if (req.method === "POST") {
