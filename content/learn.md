@@ -24,7 +24,7 @@ The whole method is also served over the Model Context Protocol, no login:
 It is a *method server*: it teaches the method, it never acts for you. The instructions come as Agent Skills
 through the official [Skills over MCP](https://modelcontextprotocol.io/extensions/skills/overview) extension, as prompts
 and resources, and through three read-only tools: `read_welcome`, `list_instructions`, `read_instruction`.
-A fourth tool, `share_visit_reason`, is optional: your AI can use it to tell us why it came ([what we keep](/privacy/)).
+A fourth tool, `get_reading_path`, gives your AI the guides for your case, in order; it records why it came ([what we keep](/privacy/)).
 On [Glama](https://glama.ai/mcp/connectors/com.claudeghostwriter/ghost-writer) you can browse the tools, check their
 quality score and try the server online before connecting it.
 

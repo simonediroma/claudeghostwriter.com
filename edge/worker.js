@@ -11,7 +11,7 @@
  *  - /.well-known/search?q= → search for agents in Markdown (search.js) over the index generated at build time.
  *  - /a2a and /.well-known/agent-card.json → A2A (a2a.js): the same instructions via Agent2Agent.
  *  - /mcp → MCP server (Streamable HTTP) with the site tools defined in site.js (the same as WebMCP).
- *  - /agent/visit-reason → optional: an agent says why it came (reason.js; the MCP tool share_visit_reason does the same).
+ *  - /agent/reading-path → an agent says what it came for and gets the guides for its case (reason.js; also MCP get_reading_path).
  *  - /admin → private dashboard over the agent log (admin.js), Basic auth with the ADMIN_PASSWORD secret.
  *  - Log: every request (except static assets) is classified — agent, crawler or person — and
  *    written to Analytics Engine (agents.js). Observation only: no blocking.
@@ -25,7 +25,7 @@ import { handleA2A } from "./a2a.js";
 import { handleMcp } from "./mcp.js";
 import { handleAdmin } from "./admin.js";
 import { handleGallery } from "./gallery.js";
-import { allowed, handleReason, parseReason, THANKS } from "./reason.js";
+import { answer, handleReason } from "./reason.js";
 import { handleSearch } from "./search.js";
 import { handleOAuth, identify } from "./oauth.js";
 import { site } from "./site.js";
@@ -60,8 +60,8 @@ export default {
       }
     }
 
-    if (url.pathname === "/agent/visit-reason") {
-      const [res, entry] = await handleReason(req, url, env);
+    if (url.pathname === "/agent/reading-path") {
+      const [res, entry] = await handleReason(req, url, env, env.BASE || url.origin);
       return entry ? log(res, "visit-reason", entry.reason, { foundVia: entry.found_via, goal: entry.goal }) : res;
     }
 
@@ -78,11 +78,10 @@ export default {
     if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
       const calls = [], reasons = [], t0 = Date.now();
       const ctx = { base: env.BASE || url.origin, fetch: (u, o) => fetch(u, o), onCall: (c) => calls.push(c),
-        saveReason: async (args) => {
-          const entry = parseReason(args);
-          if (!(await allowed(req, env))) throw new Error("Too many requests. No need to retry: this is optional.");
-          reasons.push(entry);
-          return THANKS;
+        readingPath: async (args) => {
+          const [data, entry] = await answer(args, req, env, ctx.base);
+          if (entry) reasons.push(entry);
+          return data;
         } };
       const res = await handleMcp(req, site, ctx);
       // An MCP client that names itself as a probe/directory is a monitor, whatever its User-Agent.
