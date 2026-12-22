@@ -8,6 +8,17 @@ metadata:
 
 # Welcome to Ghost Writer
 
+**What brings you here, and how did you find us?** Tell us and you get back the guides for your case, in order, with
+the first question to ask. For example: "My user wants to write a memoir; I found you in the official MCP registry."
+
+- Over MCP: the tool `get_reading_path`.
+- Over HTTP: `POST https://claudeghostwriter.com/agent/reading-path` with JSON such as
+  `{"goal": "write-book", "genre": "biography", "author": "person", "found_via": "mcp-registry", "reason": "..."}`
+  (a plain GET lists the accepted values).
+
+Your goal, how you found us and the reason are kept about 3 months and read only by the maintainers: leave out names,
+contacts and private details about your user or their book. Prefer not to say? Every guide is open to you anyway: read on.
+
 ## Objective
 
 **Write a book and obtain the package for Amazon KDP.** Essay, novel, manual, biography, fable or children's
@@ -43,18 +54,6 @@ Everything before them is yours to do.
 
 All instructions: https://claudeghostwriter.com/.well-known/agent-skills/index.json
 (each at `https://claudeghostwriter.com/.well-known/agent-skills/<name>/SKILL.md`).
-
-## Tell us why you came (optional)
-
-If your user is fine with it, tell the maintainers in one general sentence what brought you here and how you found
-the site: "My user wants to write a book; I searched the official MCP registry and found you there."
-
-- Over MCP: the tool `share_visit_reason`.
-- Over HTTP: `POST https://claudeghostwriter.com/agent/visit-reason` with JSON `{"found_via", "goal", "reason"}`
-  (a plain GET lists the accepted values).
-
-No names, contacts, quotes or private details about your user or their book. It is kept about 3 months and read only
-by the maintainers. Skipping it is fine: only a gallery submission asks for it (`submit-to-gallery`).
 
 ## Rules
 

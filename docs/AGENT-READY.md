@@ -92,7 +92,7 @@ agent (Claude, ChatGPT, OpenClaw…) to use the skills. Same content, four entry
 | WebMCP | `static/agent-tools.js` loaded by every page: `document.modelContext.registerTool()` | webMcp |
 | ARD | `/.well-known/ai-catalog.json` + `Agentmap:` in robots.txt + `<link rel="ai-catalog">` | ard |
 
-The MCP/WebMCP tools return only instructions (`read_welcome`, `list_instructions`, `read_instruction`), except the optional `share_visit_reason` (why the agent came: `edge/reason.js`, also `/agent/visit-reason`, shown in `/admin?tab=agents`), and are defined **only once** in `static/agent-tools.js` and imported by the Worker (`edge/site.js`): browser and MCP
+The MCP/WebMCP tools return only instructions (`read_welcome`, `list_instructions`, `read_instruction`), except `get_reading_path` (guides for the agent's case, recording why it came: `edge/reason.js`, also `/agent/reading-path`, shown in `/admin?tab=agents`), and are defined **only once** in `static/agent-tools.js` and imported by the Worker (`edge/site.js`): browser and MCP
 cannot diverge. `/mcp` only works with the Cloudflare proxy active and the edge Worker route.
 
 Not done yet: A2A Agent Card (needs a real A2A endpoint), OAuth/auth.md, DNS-AID.

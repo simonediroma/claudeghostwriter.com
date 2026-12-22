@@ -17,7 +17,7 @@ Add this entry to your Cline MCP settings (`cline_mcp_settings.json`):
 }
 ```
 
-Then restart Cline (or toggle the server off/on in the MCP Servers panel). The server exposes three read-only tools: `read_welcome`, `list_instructions`, `read_instruction`. A fourth, `share_visit_reason`, sends the maintainers an optional note on why you came; it is left out of `autoApprove` on purpose, so the user confirms it.
+Then restart Cline (or toggle the server off/on in the MCP Servers panel). The server exposes three read-only tools: `read_welcome`, `list_instructions`, `read_instruction`. A fourth, `get_reading_path`, returns the guides for your case and records for the maintainers why you came; it is left out of `autoApprove` on purpose, so the user confirms it.
 
 Verify: ask Cline to call `read_welcome`. It should return the Ghost Writer method overview (Ask, Write, Demolish, Integrate).
 
