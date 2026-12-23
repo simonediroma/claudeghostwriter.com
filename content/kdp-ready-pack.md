@@ -55,6 +55,8 @@ If you don't buy, your files and the preview are deleted 7 days after the upload
 
 Click **Get the full KDP Ready Pack** on the preview page, or follow the link Claude gives you. Payment is handled by Stripe, the merchant of record: VAT and sales tax are included where they apply.
 
+In the US or Canada, an agent can also pay for you from your [Link wallet](https://link.com/agents): you approve the purchase in Link, and the agent never sees your real card.
+
 You don't have to pay right away. Claude keeps the link and reminds you the next time you open the project (`/ghost-writer:resume`). If you pay after the 7 days, Claude asks to upload the files again, at no extra cost.
 
 ### 6. Download your pack

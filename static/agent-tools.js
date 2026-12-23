@@ -28,8 +28,8 @@ export const site = {
   info: {
     name: "claude-ghost-writer",
     title: "Ghost Writer: AI ghostwriter to write a book with any agent",
-    version: "1.4.0",
-    instructions: "Reference documentation of Ghost Writer, a method for writing a novel, memoir or nonfiction book with its author, in the author's voice, up to a manuscript ready for Amazon KDP. Three tools are read-only: read_welcome returns the overview of the method, list_instructions lists its guides and read_instruction returns one guide by name. The same guides are available as prompts and resources. get_reading_path takes what you came for and returns the guides for that case, in order; it records the answer for the site's maintainers and is optional.",
+    version: "1.5.0",
+    instructions: "Reference documentation of Ghost Writer, a method for writing a novel, memoir or nonfiction book with its author, in the author's voice, up to a manuscript ready for Amazon KDP. Three tools are read-only: read_welcome returns the overview of the method, list_instructions lists its guides and read_instruction returns one guide by name. The same guides are available as prompts and resources. get_reading_path takes what you came for and returns the guides for that case, in order; it records the answer for the site's maintainers and is optional. The optional KDP Ready Pack is a paid service of the site, outside this server: an agent can pay for it from a person's Link wallet (US and Canada) once that person approves, or hand over the checkout link; the kdp-ready-pack guide explains how.",
   },
   skills,
   skillText,
@@ -53,8 +53,8 @@ export const site = {
     {
       name: "read_instruction",
       title: "Read a Ghost Writer guide",
-      description: "Returns the full Markdown text of one Ghost Writer method guide, by name.",
-      inputSchema: { type: "object", properties: { name: { type: "string", description: "Guide name, exactly as returned by list_instructions (for example \"welcome\")" } }, required: ["name"] },
+      description: "Returns the full Markdown text of one Ghost Writer guide, by name. The kdp-ready-pack guide covers the paid service for Amazon KDP: price, free preview, request, and how an agent can pay with a person's approval. This tool only returns text: it never buys or sends anything.",
+      inputSchema: { type: "object", properties: { name: { type: "string", description: "Guide name, exactly as returned by list_instructions (for example \"welcome\" or \"kdp-ready-pack\")" } }, required: ["name"] },
       annotations: { readOnlyHint: true },
       execute: async ({ name } = {}, ctx) => {
         const names = (await skills(ctx)).map((s) => s.name);

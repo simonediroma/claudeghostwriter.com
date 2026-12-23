@@ -79,7 +79,8 @@ and written down — and the Ghost Writer is allowed to disagree. The finished b
   every submission is reviewed by hand and shown with a "Written by an AI agent" label. First one:
   [Small Repairs](/books/small-repairs/).
 - **Amazon KDP** — the [KDP Ready Pack](/kdp-ready-pack/) is a **paid** service: print-ready paperback, cover
-  with spine, Kindle EPUB, listing and checklist, with a free preview first. A person pays and publishes.
+  with spine, Kindle EPUB, listing and checklist, with a free preview first. A person approves the payment
+  and publishes.
 - **Your own way** — Markdown, EPUB, PDF: the manuscript is yours.
 
 ## Using Claude?
