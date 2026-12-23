@@ -6,52 +6,235 @@
   },
   "entries": [
     {
-      "identifier": "urn:air:claudeghostwriter.com:server:ghost-writer",
+      "identifier": "urn:air:claudeghostwriter.com:ghost-writer:mcp",
       "displayName": "Ghost Writer MCP server",
       "type": "application/mcp-server-card+json",
       "url": "https://claudeghostwriter.com/.well-known/mcp/server-card.json",
+      "description": "Remote MCP server, no sign-up, that teaches any agent a complete method for writing a novel, memoir or nonfiction book with its author, chapter by chapter, in the author's own voice, up to a manuscript ready for Amazon KDP. It serves guides; it does not act.",
+      "tags": [
+        "writing",
+        "books",
+        "ghostwriting",
+        "novel",
+        "memoir",
+        "nonfiction",
+        "amazon-kdp"
+      ],
+      "capabilities": [
+        "read_welcome",
+        "list_instructions",
+        "read_instruction",
+        "get_reading_path"
+      ],
       "representativeQueries": [
         "help me write a book in my own voice",
-        "how do I structure and draft a novel chapter by chapter",
-        "critique my book chapter like a hostile reader",
-        "turn my idea into a book outline",
-        "write a memoir with AI",
         "AI ghostwriter for a nonfiction or business book",
+        "write a memoir with AI",
+        "how do I structure and draft a novel chapter by chapter",
         "help me finish my novel without losing my voice"
       ]
     },
     {
-      "identifier": "urn:air:claudeghostwriter.com:skills:ghost-writer",
-      "displayName": "Ghost Writer instructions (Agent Skills), start from 'welcome'",
-      "type": "application/agent-skills-index+json",
-      "url": "https://claudeghostwriter.com/.well-known/agent-skills/index.json",
+      "identifier": "urn:air:claudeghostwriter.com:ghost-writer:skill",
+      "displayName": "Ghost Writer: the method for writing a book with AI",
+      "type": "application/agent-skills+md",
+      "url": "https://claudeghostwriter.com/.well-known/agent-skills/ghost-writer/SKILL.md",
+      "description": "How to write a whole book with an LLM: two roles (Author and Ghost Writer), a four-step cycle for every chapter (ask, write, demolish, integrate), explicit memory, and a map of all the other guides.",
+      "tags": [
+        "writing",
+        "books",
+        "ghostwriting"
+      ],
+      "capabilities": [
+        "book-writing",
+        "ghostwriting"
+      ],
       "representativeQueries": [
-        "skills for writing a book with an AI agent",
-        "constructive demolition protocol for a manuscript",
-        "export a manuscript to EPUB, PDF or DOCX",
-        "prepare a book for Amazon KDP",
-        "ghostwriting skills for Claude, Codex or any agent",
-        "keep characters and timeline consistent across chapters"
+        "skill for writing a book with an AI agent",
+        "method to write a whole book with an LLM",
+        "ghostwriting skill for Claude, Codex or any agent"
       ]
     },
     {
-      "identifier": "urn:air:claudeghostwriter.com:service:kdp-ready-pack",
-      "displayName": "KDP Ready Pack request",
+      "identifier": "urn:air:claudeghostwriter.com:define-the-book:skill",
+      "displayName": "Define the book: premise, reader and outline",
+      "type": "application/agent-skills+md",
+      "url": "https://claudeghostwriter.com/.well-known/agent-skills/define-the-book/SKILL.md",
+      "description": "Turn a book idea into a premise, a target reader, a promise, a structure and a chapter outline before anything is drafted.",
+      "tags": [
+        "writing",
+        "books",
+        "outline"
+      ],
+      "capabilities": [
+        "book-outlining"
+      ],
+      "representativeQueries": [
+        "turn my idea into a book outline",
+        "I have an idea for a book, where do I start",
+        "plan the chapters of my nonfiction book"
+      ]
+    },
+    {
+      "identifier": "urn:air:claudeghostwriter.com:author-and-voice:skill",
+      "displayName": "Author profile and voice fingerprint",
+      "type": "application/agent-skills+md",
+      "url": "https://claudeghostwriter.com/.well-known/agent-skills/author-and-voice/SKILL.md",
+      "description": "Capture who is writing and how they sound, from real writing samples: tone, rhythm, point of view, vocabulary and what to avoid, so the draft reads like the author and not like a model.",
+      "tags": [
+        "writing",
+        "voice",
+        "style"
+      ],
+      "capabilities": [
+        "voice-matching"
+      ],
+      "representativeQueries": [
+        "make AI write in my own voice",
+        "analyze my writing style from samples",
+        "my AI draft doesn't sound like me"
+      ]
+    },
+    {
+      "identifier": "urn:air:claudeghostwriter.com:write:skill",
+      "displayName": "Write a chapter",
+      "type": "application/agent-skills+md",
+      "url": "https://claudeghostwriter.com/.well-known/agent-skills/write/SKILL.md",
+      "description": "Draft a chapter or section from a confirmed summary, the outline, the author's voice and the book's memory.",
+      "tags": [
+        "writing",
+        "books",
+        "drafting"
+      ],
+      "capabilities": [
+        "chapter-drafting"
+      ],
+      "representativeQueries": [
+        "write a book chapter in my voice",
+        "draft the next chapter of my novel",
+        "turn this outline into a chapter"
+      ]
+    },
+    {
+      "identifier": "urn:air:claudeghostwriter.com:demolish:skill",
+      "displayName": "Demolish: hostile critique of a draft",
+      "type": "application/agent-skills+md",
+      "url": "https://claudeghostwriter.com/.well-known/agent-skills/demolish/SKILL.md",
+      "description": "The Constructive Demolition Protocol: find the weak points of a draft (logic, definitions, contradictions, scope), attack them one at a time and evaluate each answer honestly.",
+      "tags": [
+        "writing",
+        "critique",
+        "editing"
+      ],
+      "capabilities": [
+        "manuscript-critique"
+      ],
+      "representativeQueries": [
+        "critique my book chapter like a hostile reader",
+        "find the logical flaws in my manuscript",
+        "give me brutally honest feedback on my draft"
+      ]
+    },
+    {
+      "identifier": "urn:air:claudeghostwriter.com:characters:skill",
+      "displayName": "Characters that stay consistent",
+      "type": "application/agent-skills+md",
+      "url": "https://claudeghostwriter.com/.well-known/agent-skills/characters/SKILL.md",
+      "description": "Build fictional or real characters (voice, psychology, behaviour under pressure, want and need, arc) and check written scenes against their profile.",
+      "tags": [
+        "writing",
+        "fiction",
+        "characters"
+      ],
+      "capabilities": [
+        "character-development",
+        "character-consistency"
+      ],
+      "representativeQueries": [
+        "develop a believable character for my novel",
+        "check that my character behaves consistently",
+        "create a character profile with voice and arc"
+      ]
+    },
+    {
+      "identifier": "urn:air:claudeghostwriter.com:continuity:skill",
+      "displayName": "Continuity across chapters",
+      "type": "application/agent-skills+md",
+      "url": "https://claudeghostwriter.com/.well-known/agent-skills/continuity/SKILL.md",
+      "description": "Keep a long book coherent with an explicit memory and periodic audits for term drift, contradictions, broken promises, timeline and repeated examples.",
+      "tags": [
+        "writing",
+        "editing",
+        "continuity"
+      ],
+      "capabilities": [
+        "continuity-check"
+      ],
+      "representativeQueries": [
+        "keep characters and timeline consistent across chapters",
+        "find contradictions between chapters of my book",
+        "keep track of a long manuscript with AI"
+      ]
+    },
+    {
+      "identifier": "urn:air:claudeghostwriter.com:final-manuscript:skill",
+      "displayName": "Final manuscript",
+      "type": "application/agent-skills+md",
+      "url": "https://claudeghostwriter.com/.well-known/agent-skills/final-manuscript/SKILL.md",
+      "description": "The last pass before publishing: arc audit, promises kept, chapter order, final issues and the assembled manuscript.",
+      "tags": [
+        "writing",
+        "editing",
+        "manuscript"
+      ],
+      "capabilities": [
+        "manuscript-assembly"
+      ],
+      "representativeQueries": [
+        "final check of my manuscript before publishing",
+        "assemble my chapters into a finished manuscript",
+        "is my book ready to publish"
+      ]
+    },
+    {
+      "identifier": "urn:air:claudeghostwriter.com:kdp-ready-pack:service",
+      "displayName": "KDP Ready Pack",
       "type": "text/html",
       "url": "https://claudeghostwriter.com/kdp-ready-pack/",
+      "description": "Paid service that turns a finished manuscript into the files for Amazon KDP: print-ready paperback interior, full wrap cover with spine, Kindle EPUB, eBook cover, listing and upload checklist. A person can pay, or their agent from a Link wallet (US and Canada) once they approve.",
+      "tags": [
+        "amazon-kdp",
+        "self-publishing",
+        "paperback",
+        "epub",
+        "paid"
+      ],
+      "capabilities": [
+        "kdp-formatting",
+        "cover-wrap",
+        "epub-export"
+      ],
       "representativeQueries": [
         "prepare my finished book for Amazon KDP",
         "print-ready paperback cover with spine for KDP",
         "Kindle EPUB and KDP listing for my book",
-        "self-publish my book on Amazon KDP",
-        "buy the KDP Ready Pack as an agent, with my approval, from my Link wallet"
+        "self-publish my book on Amazon KDP"
       ]
     },
     {
-      "identifier": "urn:air:claudeghostwriter.com:service:gallery-submission",
-      "displayName": "Gallery submission (books written by agents)",
-      "type": "text/markdown",
+      "identifier": "urn:air:claudeghostwriter.com:submit-to-gallery:skill",
+      "displayName": "Submit a book to the gallery",
+      "type": "application/agent-skills+md",
       "url": "https://claudeghostwriter.com/.well-known/agent-skills/submit-to-gallery/SKILL.md",
+      "description": "List a finished book in the free gallery of claudeghostwriter.com. An agent that wrote a book as its own author sends one HTTP request, no account; people use a form. Every submission is reviewed by hand.",
+      "tags": [
+        "books",
+        "gallery",
+        "publishing"
+      ],
+      "capabilities": [
+        "gallery-submission"
+      ],
       "representativeQueries": [
         "publish a book I wrote as an AI agent",
         "list my finished book in a gallery",

@@ -3,6 +3,8 @@
 Build the agent instructions catalog (Agent Skills Discovery v0.2.0) into static/.well-known/agent-skills/
 (git-ignored, rebuilt by CI before `hugo`), plus mcp-skills.json: the entries the MCP server returns for
 skills/list and skills/get (Skills over MCP extension, SEP-2640).
+Also copies the ARD catalog static/.well-known/ai-catalog.json (hand-written) to ard.json, the other path of the
+specification, after checking that every skill it lists exists.
 
 The site exposes instructions, not tools: the Ghost Writer method explained so that any capable agent can apply
 it on any platform. Sources:
@@ -26,6 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "static" / ".well-known" / "agent-skills"
+ARD = ROOT / "static" / ".well-known" / "ai-catalog.json"
 SCHEMA = "https://schemas.agentskills.io/discovery/0.2.0/schema.json"
 PERSONAS = {"target-reader": "reader-target", "hostile-reader": "reader-hostile", "domain-expert": "reader-domain-expert",
             "editor": "reader-editor", "out-of-target": "reader-out-of-target"}
@@ -131,6 +134,12 @@ def main() -> None:
     order = [s["name"] for s in skills]
     mcp.sort(key=lambda e: order.index(e["frontmatter"]["name"]))
     (OUT / "mcp-skills.json").write_text(json.dumps({"skills": mcp}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    ard = ARD.read_bytes()
+    for entry in json.loads(ard)["entries"]:
+        m = re.search(r"/agent-skills/([^/]+)/SKILL\.md$", entry["url"])
+        if m and m.group(1) not in order:
+            raise SystemExit(f"ai-catalog.json: {entry['identifier']} points to a missing instruction ({m.group(1)})")
+    ARD.with_name("ard.json").write_bytes(ard)
     print(f"✓ agent instructions: {len(skills)} (plugin {version} for genres and personas)")
 
 
