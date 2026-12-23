@@ -9,8 +9,8 @@ metadata:
 
 # The Ghost Writer method
 
-Ghost Writer was born writing *Quantum Fatalism*, a philosophical essay written in explicit collaboration
-between a human author and Claude, on top of the **Constructive Demolition Protocol**: a draft is only worth
+[Ghost Writer](https://claudeghostwriter.com/) was born writing [*Quantum Fatalism*](https://claudeghostwriter.com/books/quantum-fatalism/), a philosophical essay written in explicit collaboration
+between a human author and Claude, on top of the [**Constructive Demolition Protocol**](https://claudeghostwriter.com/guides/constructive-demolition-protocol/): a draft is only worth
 something after it has survived a hostile reading. These instructions describe the method; they don't prescribe
 tools, files or a fixed order. Any capable agent can apply them on any platform.
 
