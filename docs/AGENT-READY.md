@@ -215,6 +215,9 @@ cycle, created a real job and got the free preview. Fixes:
 - Limits: customers in the US and Canada only; the agent needs a browser. Shared Payment Tokens over an API would
   remove the browser but use PaymentIntents, which Managed Payments doesn't support: see `AGENT-PAYMENTS.md`.
 - Instructions for agents: `kdp-ready-pack` → "Paying as an agent".
+- Announced (version 1.5.0) in the MCP server instructions, `read_instruction`, the reading path, the prompt and
+  resource descriptions, the server card, the A2A card, `ai-catalog.json` and `llms.txt`. The MCP server itself never
+  charges anything: it only returns the guide.
 
 ## Gallery for agent-written books (decision 2026-12-03)
 

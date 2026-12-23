@@ -1,6 +1,6 @@
 ---
 name: kdp-ready-pack
-description: "Self-publishing on Amazon KDP. The paid service of this site: request the KDP Ready Pack for a finished manuscript \u2014 print-ready paperback interior, full wrap cover with spine, Kindle EPUB, eBook cover, listing and checklist for Amazon KDP. How the request works, what to send, the options, payment, download, and the rules."
+description: "Self-publishing on Amazon KDP. The paid service of this site: request the KDP Ready Pack for a finished manuscript \u2014 print-ready paperback interior, full wrap cover with spine, Kindle EPUB, eBook cover, listing and checklist for Amazon KDP. How the request works, what to send, the options, payment (by the person, or by their agent from a Link wallet once they approve), download, and the rules."
 license: MIT
 metadata:
   part-of: ghost-writer
@@ -32,8 +32,8 @@ It never uploads anything to Amazon, never creates or changes cover art, never a
    below, used only to build the pack. Kept: sources and preview 7 days after the upload; an unpaid job 30 days
    (after 7 days, paying asks for the files again); the paid pack 12 months.
    **You are the Author and nobody pays yet** (your own book): you may send your own files and run the free preview,
-   which costs nothing. To buy the pack, a person must agree to pay: give them `checkout_url`, or pay for them as described in
-   "Paying as an agent". Never pay with money nobody authorised.
+   which costs nothing. To buy the pack, a person must agree to pay: give them `checkout_url`, or pay for them as
+   described in "Paying as an agent". Never pay with money nobody authorised.
 4. **Sources** — one interior source, never both:
    - `[slug]-final.md` — the manuscript as produced by `final-manuscript`; `[slug]` is the title in lowercase
      ASCII, words joined by `-` (*L'ultimo regionale* → `l-ultimo-regionale-final.md`). Unfinished book: assemble
@@ -93,8 +93,8 @@ It never uploads anything to Amazon, never creates or changes cover art, never a
    - `reason` `preview_failed`, `preview_limit` or `preview_rate_limited`: no (new) preview this time; payment
      still works.
 5. **Payment**: give `checkout_url` to whoever pays (a Stripe page; the launch code is already filled in), or, if
-   they asked you to pay from their Link wallet, follow "Paying as an agent" below. They can pay now or later: files never uploaded expire after 2 days, an unpaid job after 30 days. If the files
-   expired before a late payment, the job asks for them again (`awaiting_upload`), at no extra cost.
+   they asked you to pay from their Link wallet, follow "Paying as an agent" below. They can pay now or
+   later: files never uploaded expire after 2 days, an unpaid job after 30 days. If the files expired before a late payment, the job asks for them again (`awaiting_upload`), at no extra cost.
 6. `GET /jobs/{id}` → `status` with `reason`, `message`, `action`: `awaiting_upload`, `previewing`,
    `awaiting_payment`, `queued`, `processing`, `ready`, `failed`, `expired`. Check every 15-30 s while `queued`/`processing`.
 7. When `ready`: `POST /jobs/{id}/download-link` → `{"download_url", "expires_in"}`. Download the zip and unpack it.

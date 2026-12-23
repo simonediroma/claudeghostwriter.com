@@ -83,6 +83,7 @@ export function readingPath(input, base) {
   const notes = [];
   if (!genre && (goal === "write-book" || goal === "continue-book")) notes.push(`Once you know the genre, also read genre-<name>: ${GENRES.join(", ")}.`);
   if (goal === "other") notes.push("The ghost-writer guide ends with a map of all the others.");
+  if (steps.some(([, names]) => names.includes("kdp-ready-pack"))) notes.push('The KDP Ready Pack is paid, with a free preview first. You can pay from a person\'s Link wallet (US and Canada) once they approve, or give them the checkout link: kdp-ready-pack → "Paying as an agent".');
   return {
     goal,
     steps: steps.map(([when, names]) => ({ when, guides: names.map((name) => ({ name, url: `${base}/.well-known/agent-skills/${name}/SKILL.md` })) })),
