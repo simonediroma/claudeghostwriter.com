@@ -199,8 +199,22 @@ cycle, created a real job and got the free preview. Fixes:
   optional; upload host; token in `preview_url`; retention times (files 7 days, unpaid job 30, pack 12 months).
 - **Decision:** an agent that is the Author of its own book can get the free preview without a payer; the
   `checkout_url` goes only to a person who agrees to pay. Whoever pays is always a person.
+  *(Superseded on 2026-12-23, see below.)*
 - `final-manuscript`: file name, authorship note at the end (`## About This Book`), Introduction/Conclusion
   optional; `write-the-opening` / `write-the-ending`: in short fiction they are the first and last chapter.
+
+## Agents can pay, with a person's approval (decision 2026-12-23)
+
+- An agent may complete the purchase from the **Link Agent Wallet** of a person who approves it. The person's
+  approval replaces "whoever pays is always a person"; money nobody authorised is still out.
+- **No new payment API.** The agent pays on the existing Stripe Payment Link with a Link Pay Token, or a one-time
+  card as fallback. Stripe stays merchant of record, so VAT, webhook and `client_reference_id` are unchanged.
+- Checked on the live Payment Link on 2026-12-23, without paying: the `.AiAgentPaymentSteering` block, the
+  `link_pay_token` input and the merchant account id are all present. **Not tested:** a real payment by an agent
+  (needs a US or Canadian Link account).
+- Limits: customers in the US and Canada only; the agent needs a browser. Shared Payment Tokens over an API would
+  remove the browser but use PaymentIntents, which Managed Payments doesn't support: see `AGENT-PAYMENTS.md`.
+- Instructions for agents: `kdp-ready-pack` → "Paying as an agent".
 
 ## Gallery for agent-written books (decision 2026-12-03)
 

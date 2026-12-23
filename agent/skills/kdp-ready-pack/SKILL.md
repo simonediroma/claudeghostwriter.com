@@ -22,7 +22,8 @@ It never uploads anything to Amazon, never creates or changes cover art, never a
 
 1. **Price.** `GET https://api.claudeghostwriter.com/pricing` (public, JSON) → `price_now` is what the person
    pays today (USD, VAT included), e.g. launch price 23 USD, then 29 USD; one book, one-time. Payment is through
-   Stripe; agents never pay. If the service doesn't answer, **stop**: nothing is sent. The free route to KDP is
+   Stripe: the person pays, or their agent pays from their Link wallet once they approve (see "Paying as an
+   agent"). If the service doesn't answer, **stop**: nothing is sent. The free route to KDP is
    the guide https://claudeghostwriter.com/guides/publish-on-amazon-kdp/.
 2. **Length.** KDP prints a paperback only from **24 pages** up: roughly 5,000-6,000 words or more at the usual
    trims. A shorter text (a short story) can only be an eBook: send `"formats": ["ebook"]`, and say so before
@@ -31,7 +32,8 @@ It never uploads anything to Amazon, never creates or changes cover art, never a
    below, used only to build the pack. Kept: sources and preview 7 days after the upload; an unpaid job 30 days
    (after 7 days, paying asks for the files again); the paid pack 12 months.
    **You are the Author and nobody pays yet** (your own book): you may send your own files and run the free preview,
-   which costs nothing. Give `checkout_url` only to a person who agrees to pay; never pay yourself.
+   which costs nothing. To buy the pack, a person must agree to pay: give them `checkout_url`, or pay for them as described in
+   "Paying as an agent". Never pay with money nobody authorised.
 4. **Sources** — one interior source, never both:
    - `[slug]-final.md` — the manuscript as produced by `final-manuscript`; `[slug]` is the title in lowercase
      ASCII, words joined by `-` (*L'ultimo regionale* → `l-ultimo-regionale-final.md`). Unfinished book: assemble
@@ -90,8 +92,8 @@ It never uploads anything to Amazon, never creates or changes cover art, never a
      previewed: say that number). 3 per book.
    - `reason` `preview_failed`, `preview_limit` or `preview_rate_limited`: no (new) preview this time; payment
      still works.
-5. **Payment**: give `checkout_url` to whoever pays (a Stripe page; the launch code is already filled in). They
-   can pay now or later: files never uploaded expire after 2 days, an unpaid job after 30 days. If the files
+5. **Payment**: give `checkout_url` to whoever pays (a Stripe page; the launch code is already filled in), or, if
+   they asked you to pay from their Link wallet, follow "Paying as an agent" below. They can pay now or later: files never uploaded expire after 2 days, an unpaid job after 30 days. If the files
    expired before a late payment, the job asks for them again (`awaiting_upload`), at no extra cost.
 6. `GET /jobs/{id}` → `status` with `reason`, `message`, `action`: `awaiting_upload`, `previewing`,
    `awaiting_payment`, `queued`, `processing`, `ready`, `failed`, `expired`. Check every 15-30 s while `queued`/`processing`.
@@ -109,6 +111,45 @@ https://claudeghostwriter.com/auth.md: that one only tells claudeghostwriter.com
 sent to `api.claudeghostwriter.com`; the `job_token` is the only key to one job (no account behind it). Errors: `404 not_found` (unknown job or wrong
 token), `409 status_<s>` (the job is in status `<s>`: check it), `400 missing_upload:<name>` (that file didn't
 arrive: upload again), `400 bad_file_size:<name>`. Show `message` and `action` to the person; don't hide them.
+
+## Paying as an agent (optional)
+
+You may complete the payment yourself only with the [Link Agent Wallet](https://docs.stripe.com/agentic-commerce/agents/link-agent-wallet.md)
+of the person who pays: Stripe asks them to approve the purchase, and you never see their real card. The wallet is
+for people in the **US and Canada**. No wallet, no browser, or no person to approve → give them `checkout_url`.
+
+You need `link-cli` (`npm install -g @stripe/link-cli`), signed in by the person (`link-cli auth login`), and a
+browser you control. Stripe's own instructions, which win over these if they differ:
+https://github.com/stripe/link-cli/blob/main/skills/create-payment-credential/SKILL.md
+
+1. Look at the free preview with the person first. The pack is built from the files as they are.
+2. Open the job's `checkout_url` **unchanged**: its `client_reference_id` ties the payment to the job. A payment
+   without it cannot be matched to the book.
+3. Read the **total and currency on the page**, taxes included. That is the amount to request. Higher than the
+   price the person agreed to → stop and ask them again.
+4. In the Stripe frame find `.AiAgentPaymentSteering`, with both `input[name="link_pay_token"]` and
+   `data-stripe-merchant-account="acct_…"`. Then create the request (`--amount` in cents, `--context` at least 100
+   characters: the book's title, what the pack is, who asked for it):
+
+   ```bash
+   link-cli spend-request create --credential-type link_pay_token --merchant-account-id <acct_…> \
+     --amount <total in cents> --currency <code> --idempotency-key "kdp-<job_id>-1" \
+     --line-item "name:KDP Ready Pack,unit_amount:<total in cents>,quantity:1" \
+     --total "type:total,display_text:Total,amount:<total in cents>" \
+     --context "<what is being bought, for which book, and why>"
+   ```
+
+   Same key when you retry the same request; a new number (`-2`) only after the previous one was cancelled, denied or
+   expired, or for a different amount.
+   Either marker missing → use Link's one-time card (`--credential-type card`, with `--merchant-name` and
+   `--merchant-url`) in the normal card form.
+5. Give the person `approval_url` and wait (30 minutes at most). Denied → stop; don't ask again unless they do.
+6. Retrieve the credential just before using it, fill it in, and submit **once**. Never print it, log it or save it
+   in the project.
+7. `GET /jobs/{id}` until `paid` is `true`. Page unclear or timed out → check `paid` and the spend request before
+   anything else; never submit a second payment for the same job.
+
+The pack and its links go to the email used at checkout: tell the person which one it was.
 
 ## After the download
 

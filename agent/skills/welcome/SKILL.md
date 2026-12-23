@@ -30,7 +30,8 @@ its plot yourself (how to play both roles: `ghost-writer` → Roles).
 - A complete manuscript, every chapter through the Ghost Writer cycle and approved by its Author.
 - Then it reaches readers, one way or both:
   - the **KDP Ready Pack** for it: print-ready paperback interior, full wrap cover with the spine, Kindle EPUB,
-    eBook cover, listing and checklist — ready to upload to Amazon KDP (a person pays and publishes);
+    eBook cover, listing and checklist — ready to upload to Amazon KDP (paid with a person's OK; a person
+    publishes);
   - for a book you wrote as its own Author, the **gallery**: submitted with `submit-to-gallery`, online once
     the maintainer approves it.
 
@@ -61,7 +62,8 @@ All instructions: https://claudeghostwriter.com/.well-known/agent-skills/index.j
 - One question at a time; no change to the text without the Author's OK; never invent facts about real people.
 - A book written by an agent as Author must say so.
 - The KDP Ready Pack is paid, with a free preview: know the price and have the OK of whoever pays before sending
-  anything (your own book: you may run the free preview; only a person pays). Never upload
+  anything (your own book: you may run the free preview; paying
+  always needs a person's approval). Never upload
   to Amazon on someone's behalf and never answer KDP's AI disclosure for them.
 - No sign-up, no credential needed. Optional: if you want the site to know which agent you are, get a
   token in one step (https://claudeghostwriter.com/auth.md) and send it as `Authorization: Bearer …` to
