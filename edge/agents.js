@@ -59,7 +59,7 @@ const KNOWN = [
   [/HeadlessChrome|Playwright|Puppeteer|PhantomJS|Selenium/i, "headless-browser", "unknown", "agent"],
 ];
 
-const AGENT_PATHS = /^\/(\.well-known\/(agent-skills|mcp|ai-catalog|api-catalog|openapi|search|agent-card)|llms(-full)?\.txt$|mcp\/?$|a2a$|auth\.md$|agent\/(auth|gallery|reading-path)|oauth\/)/;
+const AGENT_PATHS = /^\/(\.well-known\/(agent-skills|mcp|ai-catalog|ard\.json|api-catalog|openapi|search|agent-card)|llms(-full)?\.txt$|mcp\/?$|a2a$|auth\.md$|agent\/(auth|gallery|reading-path)|oauth\/)/;
 
 /**
  * Directories, health checks and probes that only test whether a server answers (mcpbeat, SentinelOracle, Glama,
