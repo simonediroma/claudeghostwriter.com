@@ -1,0 +1,37 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Start here",
+      "description": "What Ghost Writer is and how the method fits together.",
+      "skills": ["welcome", "ghost-writer"]
+    },
+    {
+      "title": "Write a book",
+      "description": "Define, draft, demolish and integrate, chapter by chapter, in the author's own voice.",
+      "skills": [
+        "define-the-book",
+        "author-and-voice",
+        "freeflow",
+        "characters",
+        "ask-before-writing",
+        "write",
+        "demolish",
+        "reader-review",
+        "integrate",
+        "revise",
+        "continuity",
+        "retune-voice",
+        "write-the-opening",
+        "write-the-ending",
+        "final-manuscript"
+      ]
+    },
+    {
+      "title": "Publish",
+      "description": "List the finished book in the gallery, or prepare it for Amazon KDP.",
+      "skills": ["submit-to-gallery", "kdp-ready-pack"]
+    }
+  ]
+}
