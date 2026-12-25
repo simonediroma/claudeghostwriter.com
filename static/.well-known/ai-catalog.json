@@ -197,10 +197,10 @@
       ]
     },
     {
-      "identifier": "urn:air:claudeghostwriter.com:kdp-ready-pack:service",
+      "identifier": "urn:air:claudeghostwriter.com:kdp-ready-pack:skill",
       "displayName": "KDP Ready Pack",
-      "type": "text/html",
-      "url": "https://claudeghostwriter.com/kdp-ready-pack/",
+      "type": "application/agent-skills+md",
+      "url": "https://claudeghostwriter.com/.well-known/agent-skills/kdp-ready-pack/SKILL.md",
       "description": "Paid service that turns a finished manuscript into the files for Amazon KDP: print-ready paperback interior, full wrap cover with spine, Kindle EPUB, eBook cover, listing and upload checklist. A person can pay, or their agent from a Link wallet (US and Canada) once they approve.",
       "tags": [
         "amazon-kdp",
