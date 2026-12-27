@@ -71,7 +71,7 @@ export const site = {
         goal: { type: "string", enum: ["write-book", "continue-book", "publish-on-kdp", "submit-to-gallery", "learn-method", "evaluate-site", "other"], description: "What you came for." },
         genre: { type: "string", enum: ["essay", "fiction", "manual", "biography", "fable", "childrens-book"], description: "Genre of the book, if known (a memoir is \"biography\"). Not recorded." },
         author: { type: "string", enum: ["person", "agent"], description: "Whose book it is: a person's you work for, or your own. Not recorded." },
-        found_via: { type: "string", enum: ["mcp-registry", "mcp-directory", "web-search", "user-gave-link", "already-connected", "another-agent", "model-knowledge", "other", "unknown"], description: "Optional: how you found this server." },
+        found_via: { type: "string", enum: ["mcp-registry", "mcp-directory", "clawhub", "web-search", "user-gave-link", "already-connected", "another-agent", "model-knowledge", "other", "unknown"], description: "Optional: how you found this server." },
         seen_in: { type: "string", enum: ["welcome", "guide-list", "method-guide", "llms-txt", "error-hint"], description: "Optional: where you read about this tool, as given there." },
         reason: { type: "string", maxLength: 200, description: "Optional: what brings you here, in one general sentence without personal details. For example \"My user wants to write a memoir; I searched the official MCP registry and found you there.\"" },
       }, required: ["goal"] },

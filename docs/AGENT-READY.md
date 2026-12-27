@@ -186,7 +186,8 @@ external Referer; "Where they come from" section of `edge/agent_report.py`). Eac
   (`static/.well-known/mcp-registry-auth`, ed25519 public key; the Cloudflare token has no DNS permissions).
   Publish: `MCP_REGISTRY_KEY=<hex> python scripts/publish_mcp_registry.py` (bump `version` on every change).
   The private key is not in the repo: if lost, generate a new one and replace the public file.
-- To do: aggregators (Smithery, Glama, PulseMCP, mcp.so) with their own `src`, llms.txt directories, ClawHub, GitHub topics.
+- To do: aggregators (Smithery, Glama, PulseMCP, mcp.so) with their own `src`, llms.txt directories, GitHub topics.
+- **ClawHub** (OpenClaw skills): package in `clawhub/ghost-writer/`, `src=clawhub`, published by hand: see `CLAWHUB.md`.
 - Never hidden text or prompt injection on other people's sites.
 
 ## Test with a fully autonomous agent (2026-12-03)

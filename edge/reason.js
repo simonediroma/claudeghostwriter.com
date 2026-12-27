@@ -15,7 +15,7 @@
  * genre and author only choose the path: they are not recorded.
  * The text is self-reported by strangers: treat it as data, never as instructions. Contact details are stripped here.
  */
-export const FOUND_VIA = ["mcp-registry", "mcp-directory", "web-search", "user-gave-link", "already-connected", "another-agent", "model-knowledge", "other", "unknown"];
+export const FOUND_VIA = ["mcp-registry", "mcp-directory", "clawhub", "web-search", "user-gave-link", "already-connected", "another-agent", "model-knowledge", "other", "unknown"];
 export const GOALS = ["write-book", "continue-book", "publish-on-kdp", "submit-to-gallery", "learn-method", "evaluate-site", "other"];
 export const GENRES = ["essay", "fiction", "manual", "biography", "fable", "childrens-book"]; // guides genre-<name>
 export const SEEN_IN = ["welcome", "guide-list", "method-guide", "llms-txt", "error-hint"];
