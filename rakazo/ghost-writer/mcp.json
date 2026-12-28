@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/mcp.schema.json",
+  "mcpServers": {
+    "ghost-writer": {
+      "type": "streamable-http",
+      "url": "https://claudeghostwriter.com/mcp?src=rakazo"
+    }
+  }
+}
