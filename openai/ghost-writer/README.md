@@ -1,6 +1,9 @@
 # Ghost Writer for the OpenAI Plugin Directory (ChatGPT and Codex)
 
-One skill and the public MCP server `https://claudeghostwriter.com/mcp` (no sign-in, four tools that return text).
+One skill and the public MCP server `https://claudeghostwriter.com/openai/mcp` (no sign-in, four tools that return text).
+It is `/mcp` without the paid KDP Ready Pack: OpenAI allows no sale of digital services, direct or indirect. The texts of
+the server are in `edge/openai.js`, its guides in `/openai/skills/`, built by `scripts/build_agent_catalog.py` from the same
+source as the others. The build stops if a guide mentions the paid service again.
 **Not submitted.** A person signs in, uploads, submits and publishes. This file is not part of the ZIP.
 
 ## Build and check
@@ -20,15 +23,13 @@ commit the ZIP: the same files always give the same hash.
 - [ ] **Project** with global data residency, and a user who is owner or has Apps Management Write.
 - [ ] **Terms.** `content/terms.md` is a draft, so `/terms/` answers 404. Approve the text, resolve every
       `[DA APPROVARE SIMONE]`, then remove `draft: true`. The footer link appears by itself.
-- [ ] **Paid guide.** The server also returns the guide `kdp-ready-pack`, with checkout and payment steps. OpenAI allows
-      no sale of digital services, direct or indirect. Until this is solved, `commerce: false` is not true.
 - [ ] **Video.** Replace `[VIDEO URL DA INSERIRE]` with a URL reviewers can open without signing in.
 - [ ] **Texts** approved, including the Italian translation, which was written for this package.
 
 ## In the portal
 
 1. https://platform.openai.com/plugins → **Upload new or existing plugin** → developer identity → the ZIP.
-2. **MCPs** → **Connect**: URL `https://claudeghostwriter.com/mcp`, no authentication.
+2. **MCPs** → **Connect**: URL `https://claudeghostwriter.com/openai/mcp`, no authentication.
 3. Domain challenge: the portal shows a token. Put exactly that token, with nothing else and no final newline, in
    `static/.well-known/openai-apps-challenge`:
    ```bash

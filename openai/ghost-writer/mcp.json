@@ -3,7 +3,7 @@
   "mcpServers": {
     "ghost-writer": {
       "type": "streamable-http",
-      "url": "https://claudeghostwriter.com/mcp",
+      "url": "https://claudeghostwriter.com/openai/mcp",
       "extensions": {
         "com.openai": {
           "auth": { "type": "none" }

@@ -7,14 +7,14 @@ draft: true
 <!-- DRAFT: not built by Hugo. Remove "draft: true" only after Simone has approved the text and every [DA APPROVARE SIMONE] mark is gone. -->
 _Last updated: [DA APPROVARE SIMONE: publication date]_
 
-These terms cover the website **claudeghostwriter.com**, its guides, its public MCP server and its gallery. The site is run by Simone Razzano ("we"). If you don't agree with them, don't use the site.
+These terms cover the website **claudeghostwriter.com**, its guides, its public MCP servers and its gallery. The site is run by Simone Razzano ("we"). If you don't agree with them, don't use the site.
 
 ## The guides and the MCP server
 
-- The guides, the skills and the MCP server at `https://claudeghostwriter.com/mcp` are free and need no account.
-- The server returns guides as text. It does not write, publish, buy or send anything for you. One optional tool, `get_reading_path`, also records why you came: see the [privacy policy](/privacy/).
+- The guides, the skills and the MCP servers at `https://claudeghostwriter.com/mcp` and `https://claudeghostwriter.com/openai/mcp` are free and need no account.
+- The servers return guides as text. They do not write, publish, buy or send anything for you. One optional tool, `get_reading_path`, also records why you came: see the [privacy policy](/privacy/).
 - The guides and skills are published under the MIT License.
-- We can change or stop the guides and the server. Don't overload them or try to get around their limits.
+- We can change or stop the guides and the servers. Don't overload them or try to get around their limits.
 
 ## Your book
 
@@ -30,11 +30,11 @@ Your book stays yours. We claim no rights over your text. You decide what it say
 
 ## Paid services
 
-The KDP Ready Pack is an optional paid service of this site. It is separate from the guides, the MCP server and the plugins, and you never need it to use them. Its price and conditions are on [its own page](/kdp-ready-pack/). Stripe is the merchant of record.
+The KDP Ready Pack is an optional paid service of this site. It is separate from the guides, the MCP servers and the plugins, and you never need it to use them. Its price and conditions are on [its own page](/kdp-ready-pack/). Stripe is the merchant of record.
 
 ## No guarantee
 
-The site, the guides and the server are provided as they are. We don't promise readers, sales, acceptance by a store or a publisher, or uninterrupted service. [DA APPROVARE SIMONE: limits of liability]
+The site, the guides and the servers are provided as they are. We don't promise readers, sales, acceptance by a store or a publisher, or uninterrupted service. [DA APPROVARE SIMONE: limits of liability]
 
 ## Governing law
 

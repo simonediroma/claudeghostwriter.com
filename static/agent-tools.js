@@ -5,7 +5,7 @@
  *  - the remote MCP server at /mcp (edge/worker.js imports this file): the skills are also MCP prompts and resources.
  * The only actions are the ones the site already offers to everyone (the KDP Ready Pack request, the gallery submission), described in the skills.
  * One tool records something: get_reading_path, the guides for the agent's case in exchange for why it came (edge/reason.js).
- * ctx = { base: "https://claudeghostwriter.com", fetch }
+ * ctx = { base: "https://claudeghostwriter.com", fetch, catalog } (catalog: folder of the guides, default CATALOG)
  */
 const get = async (ctx, path, as = "text") => {
   const r = await ctx.fetch(new URL(path, ctx.base).href);
@@ -13,12 +13,13 @@ const get = async (ctx, path, as = "text") => {
   return as === "json" ? r.json() : r.text();
 };
 
+const CATALOG = "/.well-known/agent-skills";
 async function skills(ctx) {
-  return (await get(ctx, "/.well-known/agent-skills/index.json", "json")).skills;
+  return (await get(ctx, `${ctx.catalog || CATALOG}/index.json`, "json")).skills;
 }
 async function skillText(name, ctx) {
   if (!/^[a-z0-9-]+$/.test(name)) throw new Error("Invalid instruction name");
-  return get(ctx, `/.well-known/agent-skills/${name}/SKILL.md`);
+  return get(ctx, `${ctx.catalog || CATALOG}/${name}/SKILL.md`);
 }
 
 /** Reminder where an agent is choosing what to read; seenIn tells the maintainers which reminder works. */

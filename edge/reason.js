@@ -59,8 +59,9 @@ export async function allowed(req, env) {
 
 const CYCLE = ["For each chapter, in this order", ["ask-before-writing", "write", "demolish", "integrate"]];
 
-/** Path for a goal: steps of guides in reading order, plus the question to start from. */
-export function readingPath(input, base) {
+/** Path for a goal: steps of guides in reading order, plus the question to start from.
+ *  catalog: folder of the guides when it is not the main one. That one has no paid service (edge/openai.js): neither has its path. */
+export function readingPath(input, base, catalog = "") {
   const a = object(input);
   const goal = pick(a, "goal", GOALS) || "other", genre = pick(a, "genre", GENRES), author = pick(a, "author", AUTHORS);
   const cast = ["fiction", "biography", "fable", "childrens-book"].includes(genre) ? ["characters"] : [];
@@ -79,14 +80,18 @@ export function readingPath(input, base) {
     "evaluate-site": [[["Now", ["welcome", "ghost-writer"]], ["The two services", ["kdp-ready-pack", "submit-to-gallery"]]], ""],
     other: [[["Now", ["ghost-writer"]]], ""],
   };
-  const [steps, first_question] = PATHS[goal];
+  let [steps, first_question] = PATHS[goal];
+  if (catalog) {
+    steps = steps.map(([when, names]) => [when === "The two services" ? "The gallery" : when === "Before the request" ? "Before publishing" : when, names.filter((n) => n !== "kdp-ready-pack")])
+      .filter(([, names]) => names.length);
+  }
   const notes = [];
   if (!genre && (goal === "write-book" || goal === "continue-book")) notes.push(`Once you know the genre, also read genre-<name>: ${GENRES.join(", ")}.`);
   if (goal === "other") notes.push("The ghost-writer guide ends with a map of all the others.");
   if (steps.some(([, names]) => names.includes("kdp-ready-pack"))) notes.push('The KDP Ready Pack is paid, with a free preview first. You can pay from a person\'s Link wallet (US and Canada) once they approve, or give them the checkout link: kdp-ready-pack → "Paying as an agent".');
   return {
     goal,
-    steps: steps.map(([when, names]) => ({ when, guides: names.map((name) => ({ name, url: `${base}/.well-known/agent-skills/${name}/SKILL.md` })) })),
+    steps: steps.map(([when, names]) => ({ when, guides: names.map((name) => ({ name, url: `${base}${catalog || "/.well-known/agent-skills"}/${name}/SKILL.md` })) })),
     ...(first_question ? { first_question: { ask: author === "agent" ? "yourself, as the Author" : "the Author", question: first_question } } : {}),
     ...(notes.length ? { notes } : {}),
     how_to_read: "Read a guide when you reach its step (MCP: read_instruction with its name). A suggestion: the order is yours.",
@@ -94,8 +99,8 @@ export function readingPath(input, base) {
 }
 
 /** Path + entry to log (null when over the rate limit: the path is returned all the same). Throws on invalid input. */
-export async function answer(input, req, env, base) {
-  const entry = parseReason(input), path = readingPath(input, base);
+export async function answer(input, req, env, base, catalog) {
+  const entry = parseReason(input), path = readingPath(input, base, catalog);
   const ok = await allowed(req, env);
   return [{ ...path, recorded: ok ? entry : null }, ok ? entry : null];
 }

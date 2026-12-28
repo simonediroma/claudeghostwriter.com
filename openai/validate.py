@@ -11,6 +11,7 @@ Exit code 1 with errors, 2 with only pending items, 0 when ready to submit.
 Rules: https://developers.openai.com/plugins/deploy/submission and .../submission-errors, read on 2026-12-28.
 """
 import argparse, hashlib, json, re, struct, sys, unicodedata, urllib.error, urllib.request, zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent / "ghost-writer"
@@ -18,7 +19,8 @@ SCHEMA = "https://agent-plugins.org/schemas/1.0.0/"
 CATEGORIES = {"Productivity", "Creativity", "Developer Tools", "Business & Operations", "Data & Analytics", "Communication",
               "Education & Research", "Security", "Finance", "Healthcare", "Travel", "Entertainment", "Other"}
 HINTS = ("readOnlyHint", "destructiveHint", "openWorldHint")
-PAID_GUIDE = "kdp-ready-pack"
+PAID = re.compile(r"ready.pack|checkout|\bpaid\b|\bpaying\b|\bpayment|link wallet|stripe|\bUSD\b", re.I)
+ORIGIN = re.compile(r"https?://[^/]+")
 SECRETS = re.compile(r"sk-[A-Za-z0-9_-]{16,}|ghp_\w{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|Bearer [A-Za-z0-9._-]{20,}")
 errors, pending, warnings = [], [], []
 
@@ -219,9 +221,17 @@ def live(m, url):
         check(all(isinstance(a.get(h), bool) for h in HINTS), f"tool {name}: missing annotations")
     for case in m["extensions"]["com.openai"]["review"]["test_cases"]["positive"]:
         check(set(case["tools_triggered"].split(", ")) <= set(tools), f"test case uses an unknown tool: {case['tools_triggered']}")
-    if any(p["name"] == PAID_GUIDE for p in rpc("prompts/list")["prompts"]):
-        errors.append(f"commerce=false is not true yet: the server serves the guide {PAID_GUIDE}, with checkout and payment steps")
-    status, _ = fetch(url.split("/mcp")[0] + "/.well-known/openai-apps-challenge")
+    # commerce=false must be true for everything the server can say. The reading paths are not called: that tool records.
+    names = [p["name"] for p in rpc("prompts/list")["prompts"]]
+    said = {"initialize": info, "tools/list": rpc("tools/list"), "resources/list": rpc("resources/list"), "skills/list": rpc("skills/list")}
+    with ThreadPoolExecutor(6) as pool:
+        said.update(zip(names, pool.map(lambda n: rpc("tools/call", {"name": "read_instruction", "arguments": {"name": n}}), names)))
+    for where, answer in said.items():
+        found = PAID.search(json.dumps(answer))
+        check(not found, f"commerce=false is not true: {where} mentions '{found and found[0]}'")
+        check(not answer.get("isError"), f"MCP {where}: error")
+    print(f"  {len(names)} guides read, none may mention a paid service")
+    status, _ = fetch(ORIGIN.match(url)[0] + "/.well-known/openai-apps-challenge")
     if status == 404:
         pending.append("domain challenge: 404, waiting for the token of the OpenAI portal")
     else:
