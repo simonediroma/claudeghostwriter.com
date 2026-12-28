@@ -39,7 +39,7 @@ export const site = {
       title: "Read the Ghost Writer overview",
       description: "Returns the overview of the Ghost Writer book-writing method as Markdown: what it produces, the guides it is made of and how they fit together. Useful when a user wants to write a book (novel, memoir, nonfiction) with AI or to self-publish on Amazon KDP.",
       inputSchema: { type: "object", properties: {} },
-      annotations: { readOnlyHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       execute: async (_a, ctx) => skillText("welcome", ctx),
     },
     {
@@ -47,7 +47,7 @@ export const site = {
       title: "List the Ghost Writer guides",
       description: "Returns the Ghost Writer method guides as JSON: the name, one-line description and URL of each. Use a name from this list with read_instruction.",
       inputSchema: { type: "object", properties: {} },
-      annotations: { readOnlyHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       execute: async (_a, ctx) => ({ tip: tip("guide-list"), guides: (await skills(ctx)).map(({ name, description, url }) => ({ name, description, url: new URL(url, ctx.base).href })) }),
     },
     {
@@ -55,7 +55,7 @@ export const site = {
       title: "Read a Ghost Writer guide",
       description: "Returns the full Markdown text of one Ghost Writer guide, by name. The kdp-ready-pack guide covers the paid service for Amazon KDP: price, free preview, request, and how an agent can pay with a person's approval. This tool only returns text: it never buys or sends anything.",
       inputSchema: { type: "object", properties: { name: { type: "string", description: "Guide name, exactly as returned by list_instructions (for example \"welcome\" or \"kdp-ready-pack\")" } }, required: ["name"] },
-      annotations: { readOnlyHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       execute: async ({ name } = {}, ctx) => {
         const names = (await skills(ctx)).map((s) => s.name);
         if (typeof name !== "string" || !name.trim()) throw new Error(`Missing "name". Pass one of: ${names.join(", ")}. ${tip("error-hint")}`);
