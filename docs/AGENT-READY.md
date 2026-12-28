@@ -83,11 +83,12 @@ to reach it is up to the agent** (no mandatory path).
 ## Exposure: MCP, WebMCP, ARD (implemented)
 
 Principle: just as the CDP manifesto alone is enough for a capable LLM to apply its rules, the site alone is enough for an
-agent (Claude, ChatGPT, OpenClaw…) to use the skills. Same content, four entry points:
+agent (Claude, ChatGPT, OpenClaw…) to use the skills. Same content, five entry points:
 
 | Entry point | Where | agentready check |
 |---|---|---|
 | Agent Skills | `/.well-known/agent-skills/index.json` | agentSkills |
+| Agent Skills for Hermes Agent | `/.well-known/skills/index.json` + `/.well-known/skills/<name>/SKILL.md`: same skills, built by the same script in the format Hermes reads (`hermes skills install well-known:https://claudeghostwriter.com/.well-known/skills/ghost-writer`) | – |
 | Remote MCP (Streamable HTTP, stateless) | `/mcp` in the edge Worker (`edge/mcp.js`): tools + skills as **prompts**, **resources** and through the **Skills over MCP** extension (`io.modelcontextprotocol/skills`, SEP-2640): `skills/list`, `skills/get`, `resources/read` on `skill://<name>/SKILL.md`, entries from `/.well-known/agent-skills/mcp-skills.json` (built by `scripts/build_agent_catalog.py`, with SHA-256 digest and size of each file) | mcpServerCard (`/.well-known/mcp/server-card.json`) |
 | WebMCP | `static/agent-tools.js` loaded by every page: `document.modelContext.registerTool()` | webMcp |
 | ARD | `/.well-known/ai-catalog.json`, hand-written: one entry per main skill, 2-5 `representativeQueries` each, identifiers `urn:air:<domain>:<name>:<kind>`; `scripts/build_agent_catalog.py` copies it to `/.well-known/ard.json` + `Agentmap:` in robots.txt + `<link rel="ai-catalog">` | ard |
