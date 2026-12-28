@@ -3,6 +3,8 @@
 Build the agent instructions catalog (Agent Skills Discovery v0.2.0) into static/.well-known/agent-skills/
 (git-ignored, rebuilt by CI before `hugo`), plus mcp-skills.json: the entries the MCP server returns for
 skills/list and skills/get (Skills over MCP extension, SEP-2640).
+The same SKILL.md files also go to static/.well-known/skills/ (git-ignored too), with an index in the format read by
+Hermes Agent, which only looks under /.well-known/skills/.
 Also copies the ARD catalog static/.well-known/ai-catalog.json (hand-written) to ard.json, the other path of the
 specification, after checking that every skill it lists exists.
 
@@ -28,6 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "static" / ".well-known" / "agent-skills"
+HERMES = OUT.with_name("skills")  # alias of OUT for Hermes Agent
 ARD = ROOT / "static" / ".well-known" / "ai-catalog.json"
 SCHEMA = "https://schemas.agentskills.io/discovery/0.2.0/schema.json"
 PERSONAS = {"target-reader": "reader-target", "hostile-reader": "reader-hostile", "domain-expert": "reader-domain-expert",
@@ -84,16 +87,18 @@ def main() -> None:
         raise SystemExit("No static/downloads/ghost-writer-<version>.plugin found")
     package = packages[-1]
     version = package.stem.removeprefix("ghost-writer-")
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    OUT.mkdir(parents=True)
+    for out in (OUT, HERMES):
+        if out.exists():
+            shutil.rmtree(out)
+        out.mkdir(parents=True)
     skills = []
     mcp = []  # Skills over MCP (io.modelcontextprotocol/skills): entries for skills/list and skills/get
 
     def add(name: str, text: str) -> None:
         data = text.encode("utf-8")
-        (OUT / name).mkdir(parents=True, exist_ok=True)
-        (OUT / name / "SKILL.md").write_bytes(data)
+        for out in (OUT, HERMES):
+            (out / name).mkdir(parents=True, exist_ok=True)
+            (out / name / "SKILL.md").write_bytes(data)
         skills.append({"name": name, "type": "skill-md", "description": frontmatter(text)["description"],
                        "url": f"/.well-known/agent-skills/{name}/SKILL.md",
                        "digest": "sha256:" + hashlib.sha256(data).hexdigest()})
@@ -131,6 +136,8 @@ def main() -> None:
     skills.sort(key=lambda s: ({"welcome": 0, "ghost-writer": 1}.get(s["name"], 2), s["name"]))
     (OUT / "index.json").write_text(json.dumps({"$schema": SCHEMA, "skills": skills}, indent=2, ensure_ascii=False)
                                     + "\n", encoding="utf-8")
+    hermes = [{"name": s["name"], "description": s["description"], "files": ["SKILL.md"]} for s in skills]
+    (HERMES / "index.json").write_text(json.dumps({"skills": hermes}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     order = [s["name"] for s in skills]
     mcp.sort(key=lambda e: order.index(e["frontmatter"]["name"]))
     (OUT / "mcp-skills.json").write_text(json.dumps({"skills": mcp}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

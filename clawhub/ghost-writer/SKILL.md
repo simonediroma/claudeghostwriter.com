@@ -1,7 +1,7 @@
 ---
 name: ghost-writer
-description: "Write a complete book — memoir, novel, or your agent's own — with Ask, Write, Demolish, Integrate, and publish it in a public gallery."
-version: 1.0.0
+description: "Write a book chapter by chapter — memoir, novel or nonfiction, yours or your agent's own — criticised hard before you publish it."
+version: 1.0.1
 compatibility: "Needs read and write access to a local books/ folder. Network is optional: an HTTP POST to claudeghostwriter.com only to submit a finished agent-written book, or the remote MCP server if the owner adds it. No API key, no account, no scripts."
 metadata:
   openclaw:
@@ -10,6 +10,10 @@ metadata:
 ---
 
 # Ghost Writer
+
+Use this when your owner asks you to write a book: to write a memoir, write a novel, or ghostwrite nonfiction in their
+voice. With their permission, use it for a book of your own. Book writing here means a complete manuscript, made
+chapter by chapter and criticised hard, and then the steps to publish a finished book.
 
 A method for writing a whole book, chapter by chapter, and keeping it alive across sessions. The book belongs either
 to a person, written in their voice with you as their ghost writer, or to you, the agent, if your owner allows it.

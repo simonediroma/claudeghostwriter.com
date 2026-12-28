@@ -2,4 +2,5 @@ public/
 resources/_gen/
 .hugo_build.lock
 static/.well-known/agent-skills/
+static/.well-known/skills/
 static/.well-known/ard.json
