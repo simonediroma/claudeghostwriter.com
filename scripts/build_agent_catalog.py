@@ -38,6 +38,8 @@ PERSONAS = {"target-reader": "reader-target", "hostile-reader": "reader-hostile"
 GENRES = ["essay", "fiction", "manual", "biography", "fable", "childrens-book"]
 # Headings of the presets that refer to plugin skills → names of the instructions on this site.
 RENAME = {"consistency-check adaptations": "continuity adaptations"}
+# Wording that skill scanners mistake for prompt injection: Hermes Agent refuses to install a skill with "pretend to be".
+REWORD = {"Children do not pretend to be interested.": "Children do not fake interest."}
 
 
 def frontmatter(text: str) -> dict:
@@ -116,6 +118,8 @@ def main() -> None:
             body = read(f"presets/{g}.md")
             for old, new in RENAME.items():
                 body = body.replace(f"## {old}", f"## {new}")
+            for old, new in REWORD.items():
+                body = body.replace(old, new)
             body = drop_section(body, "graph adaptations")
             dialogue = f"presets/{g}-dialogue.md"
             if dialogue in z.namelist():
