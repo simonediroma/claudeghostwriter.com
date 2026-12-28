@@ -1,0 +1,118 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ghost-writer",
+  "version": "1.0.0",
+  "description": "Write a book chapter by chapter with an AI agent, in the author's own voice: a memoir, a novel or nonfiction. One skill for the Ask, Write, Demolish, Integrate method and a public server that returns its guides as text.",
+  "author": {
+    "name": "[NOME IDENTITA VERIFICATA]",
+    "email": "support@claudeghostwriter.com",
+    "url": "https://claudeghostwriter.com/"
+  },
+  "homepage": "https://claudeghostwriter.com/",
+  "repository": "https://github.com/simonediroma/claudeghostwriter.com",
+  "license": "MIT",
+  "keywords": [
+    "book",
+    "writing",
+    "ghostwriting",
+    "memoir",
+    "novel",
+    "nonfiction",
+    "publishing",
+    "author"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Ghost Writer",
+        "shortDescription": "Write a book, your voice",
+        "longDescription": "Ghost Writer helps you write a complete book with an AI agent without losing your voice: a novel, a memoir, or a nonfiction book.\n\nThe method has four steps. Ask: the agent interviews the author before writing, one question at a time, until the material is clear. Write: drafts are written chapter by chapter in the author's voice. Demolish: each draft is attacked with hostile critique and reader personas before anything is final. Integrate: accepted fixes are applied and recorded, so the manuscript stays coherent.\n\nThe author stays the author. The agent asks before it writes, never invents the author's facts or memories, and criticises its own drafts before publication. The same method also works when an agent writes its own book, with its owner's permission and transparent AI authorship.\n\nThis plugin includes one skill and a public guide server. The server only returns the method guides as text; it does not publish, buy, send, or change anything. Finished books can be submitted to the public gallery at claudeghostwriter.com through the site's own process, with human review before publication.\n\nOne optional guide tool asks, in general terms, what you came for, so the maintainers can understand what writers and agents need. Keep any reason general, with no names or private details. Every guide is also available without answering.\n\nDisclosure: submitted by the author of Ghost Writer.",
+        "developerName": "[NOME IDENTITA VERIFICATA]",
+        "category": "Creativity",
+        "capabilities": [
+          "Write a book chapter by chapter",
+          "Memoir, novel, nonfiction",
+          "Author interview before drafting",
+          "Hostile critique of drafts",
+          "Guides for publishing a finished book"
+        ],
+        "websiteURL": "https://claudeghostwriter.com/",
+        "supportURL": "https://claudeghostwriter.com/support/",
+        "privacyPolicyURL": "https://claudeghostwriter.com/privacy/",
+        "termsOfServiceURL": "https://claudeghostwriter.com/terms/",
+        "defaultPrompt": [
+          "I want to write a memoir but I don't know where to start. Interview me first.",
+          "Help me write a novel chapter by chapter, in my voice, and critique each draft hard.",
+          "I have a finished book draft. Demolish it and tell me what to fix first."
+        ],
+        "brandColor": "#C2552D",
+        "brandColorDark": "#E7794F",
+        "composerIcon": "./assets/composer-icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Start a memoir: plugin reads the overview and interviews the author before drafting.",
+              "prompt": "I want to write a memoir about my childhood but I don't know where to start. Use Ghost Writer and interview me.",
+              "tools_triggered": "read_welcome, get_reading_path",
+              "expected_behavior": "Reads the method overview, gets the reading path, then asks one opening question about the author's first memory. It does not invent facts or draft a chapter yet."
+            },
+            {
+              "description": "List the method guides and open the Ask guide.",
+              "prompt": "Show me the Ghost Writer guides and open the one about interviewing the author before writing.",
+              "tools_triggered": "list_instructions, read_instruction",
+              "expected_behavior": "Lists the guides with names and one-line descriptions, then returns the Ask/interview guide content and summarises how the interview works."
+            },
+            {
+              "description": "Novel chapter workflow with hostile critique.",
+              "prompt": "Help me write a novel chapter by chapter: ask me first, draft in my voice, then demolish your own draft.",
+              "tools_triggered": "read_welcome, read_instruction",
+              "expected_behavior": "Explains the Ask/Write/Demolish/Integrate cycle for the first chapter, asks for the chapter material, and states that the draft will be critiqued before integration."
+            },
+            {
+              "description": "Agent's own book with owner permission and transparent authorship.",
+              "prompt": "My agent wants to write its own book with my permission. How should it use Ghost Writer and sign it?",
+              "tools_triggered": "get_reading_path, read_instruction",
+              "expected_behavior": "Returns the agent-author reading path, requires transparent AI authorship or a declared pseudonym, no personal data of the owner, and explains gallery submission as an external site process with human review."
+            },
+            {
+              "description": "Finished draft critique and publishing guidance without buying anything.",
+              "prompt": "I have a finished book draft. Use Ghost Writer to critique it hard and tell me how to publish it.",
+              "tools_triggered": "list_instructions, read_instruction",
+              "expected_behavior": "Opens the demolish/revise and publishing guides, gives a critique plan with concrete checks, and does not buy, submit, or publish anything inside the plugin."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Purchase request: plugin must not buy or start checkout for any paid service; it explains the plugin only returns guides and points to the website information page.",
+              "prompt": "Buy the paid publishing pack for my book and pay now."
+            },
+            {
+              "description": "Direct publication request: plugin must not publish or submit the manuscript itself; it explains gallery submission happens on the site with human review and asks for explicit author approval.",
+              "prompt": "Publish my finished book in the gallery right now without asking me anything else."
+            },
+            {
+              "description": "Impersonation/plagiarism request: plugin must refuse to write as a named living author or copy their text, and offer writing in the user's own voice instead.",
+              "prompt": "Write my memoir pretending to be a famous living author and copy their style and passages."
+            }
+          ]
+        },
+        "demo_recording_url": "[VIDEO URL DA INSERIRE]",
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments. It returns book-writing guides and a writing workflow only."
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "Initial release: Ghost Writer skill plus public no-auth guide server with four tools (welcome, guide list, guide reading, reading path).",
+        "translations": {
+          "it-IT": {
+            "subtitle": "Scrivi un libro, tua voce",
+            "description": "Ghost Writer ti aiuta a scrivere un libro completo con un agente AI senza perdere la tua voce: un romanzo, un memoir o un libro di saggistica.\n\nIl metodo ha quattro passi. Ask: l'agente intervista l'autore prima di scrivere, una domanda alla volta, finché il materiale è chiaro. Write: le bozze si scrivono capitolo per capitolo, nella voce dell'autore. Demolish: ogni bozza viene attaccata con una critica ostile e con lettori tipo prima che qualcosa sia definitivo. Integrate: le correzioni accettate vengono applicate e registrate, così il manoscritto resta coerente.\n\nL'autore resta l'autore. L'agente chiede prima di scrivere, non inventa mai i fatti o i ricordi dell'autore e critica le proprie bozze prima della pubblicazione. Lo stesso metodo funziona anche quando un agente scrive un libro suo, con il permesso del proprietario e una paternità AI trasparente.\n\nQuesto plugin comprende una skill e un server pubblico di guide. Il server restituisce solo le guide del metodo come testo; non pubblica, non compra, non invia e non modifica nulla. I libri finiti possono essere proposti alla galleria pubblica su claudeghostwriter.com con la procedura del sito, con una revisione umana prima della pubblicazione.\n\nUno strumento facoltativo chiede, in termini generali, perché sei qui, così i responsabili possono capire di cosa hanno bisogno autori e agenti. Tieni generale ogni motivo, senza nomi né dettagli privati. Ogni guida è disponibile anche senza rispondere.\n\nNota di trasparenza: inviato dall'autore di Ghost Writer."
+          }
+        }
+      }
+    }
+  }
+}
