@@ -4,3 +4,4 @@ resources/_gen/
 static/.well-known/agent-skills/
 static/.well-known/skills/
 static/.well-known/ard.json
+static/openai/skills/

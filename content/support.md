@@ -11,7 +11,7 @@ Write to **[support@claudeghostwriter.com](mailto:support@claudeghostwriter.com)
 - **Where you use Ghost Writer:** Claude, ChatGPT, Codex, another app, or the website.
 - **For the MCP server:** the name of the tool or guide, and the time of the problem with your time zone.
 - **For the gallery:** the title of the book and its issue number or `status_url`.
-- **For a KDP Ready Pack order:** the request id (job id) from your email.
+- **For a KDP Ready Pack order:** the title of the book, and the email address you paid with if you have paid.
 
 ## What to leave out
 

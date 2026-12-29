@@ -29,6 +29,7 @@ import { answer, handleReason } from "./reason.js";
 import { handleSearch } from "./search.js";
 import { handleOAuth, identify } from "./oauth.js";
 import { site } from "./site.js";
+import { OPENAI_CATALOG, openaiSite } from "./openai.js";
 
 export default {
   async fetch(req, env) {
@@ -75,15 +76,16 @@ export default {
       return log(res, url.pathname === "/a2a" ? "a2a" : "catalog", detail);
     }
 
-    if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
+    const openai = /^\/openai\/mcp\/?$/.test(url.pathname);
+    if (openai || url.pathname === "/mcp" || url.pathname === "/mcp/") {
       const calls = [], reasons = [], t0 = Date.now();
-      const ctx = { base: env.BASE || url.origin, fetch: (u, o) => fetch(u, o), onCall: (c) => calls.push(c),
+      const ctx = { base: env.BASE || url.origin, fetch: (u, o) => fetch(u, o), onCall: (c) => calls.push(c), ...(openai ? { catalog: OPENAI_CATALOG } : {}),
         readingPath: async (args) => {
-          const [data, entry] = await answer(args, req, env, ctx.base);
+          const [data, entry] = await answer(args, req, env, ctx.base, ctx.catalog);
           if (entry) reasons.push(entry);
           return data;
         } };
-      const res = await handleMcp(req, site, ctx);
+      const res = await handleMcp(req, openai ? openaiSite : site, ctx);
       // An MCP client that names itself as a probe/directory is a monitor, whatever its User-Agent.
       if (who.kind !== "monitor" && isMonitor(ctx.client)) Object.assign(who, { kind: "monitor", agent: monitorName(ctx.client), operator: "unknown" });
       for (const e of reasons) log(res, "visit-reason", e.reason, { mcpClient: ctx.client, foundVia: e.found_via, goal: e.goal, seenIn: e.seen_in });
@@ -144,6 +146,7 @@ export function agentType(path) {
   if (path === "/.well-known/api-catalog") return "application/linkset+json";
   if (path === "/.well-known/ai-catalog.json" || path === "/.well-known/ard.json") return "application/ai-catalog+json";
   if (path === "/welcome.json") return "application/json";
+  if (path === "/.well-known/openai-apps-challenge") return "text/plain; charset=utf-8"; // token file: see openai/ghost-writer/README.md
   if (path.startsWith("/.well-known/") && path.endsWith(".json")) return "application/json";
   if (path.endsWith(".md")) return "text/markdown; charset=utf-8";
   if (/^\/llms(-full)?\.txt$/.test(path)) return "text/plain; charset=utf-8";

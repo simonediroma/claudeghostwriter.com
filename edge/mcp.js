@@ -10,14 +10,16 @@
  * Telemetry (no server state): on initialize the client's clientInfo (name/version) is encoded in the
  * Mcp-Session-Id it gets back; clients echo that header on every later request, so each call can be
  * attributed to its MCP client. Stateless clients (2026-07-28) send clientInfo in _meta on each request instead.
+ * ctx.catalog: folder of the guides when it is not the site's main catalog (edge/openai.js); then only its guides are readable.
  * ctx.client and ctx.errors are read by the Worker for the log.
  */
 const SKILLS_EXT = "io.modelcontextprotocol/skills";
+const CATALOG = "/.well-known/agent-skills";
 const CACHE = { resultType: "complete", ttlMs: 300000, cacheScope: "public" };
 const invalid = (message) => Object.assign(new Error(message), { code: -32602 });
 
 async function skillEntries(ctx) {
-  const r = await ctx.fetch(new URL("/.well-known/agent-skills/mcp-skills.json", ctx.base).href);
+  const r = await ctx.fetch(new URL(`${ctx.catalog || CATALOG}/mcp-skills.json`, ctx.base).href);
   if (!r.ok) throw new Error(`Skills manifest: HTTP ${r.status}`);
   return (await r.json()).skills;
 }
@@ -41,7 +43,7 @@ export async function handleMcp(req, site, ctx) {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method === "GET") {
     // No server-side SSE stream: info for whoever opens the URL in a browser.
-    return Response.json({ name: site.info.name, transport: "streamable-http", usage: "POST JSON-RPC 2.0 messages here", card: "/.well-known/mcp/server-card.json" },
+    return Response.json({ name: site.info.name, transport: "streamable-http", usage: "POST JSON-RPC 2.0 messages here", ...(ctx.catalog ? {} : { card: "/.well-known/mcp/server-card.json" }) },
       { status: 405, headers: { ...cors, Allow: "POST, OPTIONS" } });
   }
   if (req.method !== "POST") return new Response(null, { status: 405, headers: cors });
@@ -143,11 +145,11 @@ async function call(method, params, site, ctx) {
       const name = skillName(uri);
       if (name) {
         if (!(await skillEntries(ctx)).some((e) => e.uri === uri)) throw invalid(`Unknown skill: ${uri}`);
-        const r = await ctx.fetch(new URL(`/.well-known/agent-skills/${name}/SKILL.md`, ctx.base).href);
+        const r = await ctx.fetch(new URL(`${ctx.catalog || CATALOG}/${name}/SKILL.md`, ctx.base).href);
         if (!r.ok) throw new Error(`Skill ${name}: HTTP ${r.status}`);
         return { contents: [{ uri, mimeType: "text/markdown", text: await r.text() }], ...CACHE };
       }
-      if (!uri.startsWith(ctx.base)) throw Object.assign(new Error("Unknown resource"), { code: -32602 });
+      if (ctx.catalog ? !(await site.skills(ctx)).some((s) => new URL(s.url, ctx.base).href === uri) : !uri.startsWith(ctx.base)) throw Object.assign(new Error("Unknown resource"), { code: -32602 });
       const r = await ctx.fetch(uri);
       if (!r.ok) throw Object.assign(new Error("Resource not found"), { code: -32602 });
       return { contents: [{ uri, mimeType: "text/markdown", text: await r.text() }] };
