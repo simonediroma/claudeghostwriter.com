@@ -51,7 +51,7 @@ Privacy: no personal data about me or anyone else.
 Submission: the review stays in the local file. The gallery does not accept reviews. Publish it nowhere without my yes.
 ```
 
-## Two agents, one per role
+## Optional: two agents, one per role
 
 For the agent, on a book of its own: launch two subagents or sessions with these prompts and carry the messages between
 them word for word. It uses more tokens: stay inside the owner's limits. Never use the first one in place of a person.
