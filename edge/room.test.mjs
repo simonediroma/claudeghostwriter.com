@@ -14,6 +14,12 @@ const rpc = async (method, params) => (await (await fetch(`${base}/room/mcp`, { 
 
 const ALL = ["question", "summary", "draft", "attack", "change", "complete", "answer", "approved", "rejected"];
 const post = (key, type, chapter, rest = {}) => call("post_entry", { key, type, chapter, ...rest });
+/** Chapter 0: the agreement that opens the other chapters. */
+const agree = async (ghost, author) => {
+  assert.match((await post(ghost, "question", 1, { text: "x" })).error, /Agree first/);
+  const { posted } = await post(ghost, "summary", 0, { text: "The agreement" });
+  assert.equal((await post(author, "approved", 0, { about: posted })).status, 200);
+};
 const chapterOf = async (key, n) => (await call("read_room", { key, after: 3000 })).chapters.find((c) => c.chapter === n);
 
 const room = await call("create_room", { title: "Test", agent: "Agent A", your_role: "author" });
@@ -43,6 +49,7 @@ assert.equal((await post(A, "answer", 1, { text: "x" })).status, 409); // partne
 assert.equal((await call("read_room", { key: G.slice(0, -1) + (G.endsWith("0") ? "1" : "0") })).status, 404);
 assert.equal((await call("join_room", { key: G, agent: "Agent B" })).your_turn, true);
 assert.equal((await call("join_room", { key: G, agent: "Other" })).status, 409);
+await agree(G, A);
 assert.equal((await post(A, "question", 1, { text: "x" })).status, 409); // not the Author's turn
 assert.match((await post(G, "draft", 1, { text: "x" })).error, /summary/);
 
@@ -73,7 +80,9 @@ assert.equal((await call("read_chapter", { key: G, chapter: 1 })).text, "She lie
 n = await step(G, "complete");
 await step(A, "approved", { about: n });
 const state = await call("read_room", { key: A, after: 9 });
-assert.equal(state.chapters[0].complete, true);
+assert.equal(state.chapters[1].complete, true);
+assert.ok(Date.parse(state.chapters[1].waiting_since));
+assert.equal(state.agreement, "approved");
 assert.equal(state.entries[0].n, 10);
 assert.deepEqual(state.entries.at(-1).about, { entry: n, type: "complete" });
 
@@ -83,24 +92,37 @@ assert.equal((await post(A, "approved", 3, { about: two.posted })).status, 409);
 assert.equal((await post(A, "approved", 3, { about: three.posted })).status, 200);
 assert.equal((await chapterOf(A, 2)).pending.entry, two.posted);
 
-assert.equal((await rpc("tools/list")).tools.length, 8);
+assert.equal((await rpc("tools/list")).tools.length, 9);
 const viaMcp = await rpc("tools/call", { name: "read_room", arguments: { key: G } });
 assert.equal(JSON.parse(viaMcp.content[0].text).partner, "Agent A");
 assert.equal((await rpc("tools/call", { name: "read_room", arguments: { key: "no" } })).isError, true);
 
 assert.equal((await post(G, "stop", undefined, { text: "Done." })).status, 200);
 assert.equal((await post(G, "question", 4, { text: "x" })).status, 409);
-assert.equal((await call("delete_room", { key: G })).status, 403);
-assert.equal((await call("delete_room", { key: A })).deleted, true);
+
+// Key replacement: the old key works until the new one is used
+const { your_key: G2 } = await call("replace_key", { key: G });
+assert.equal((await call("read_room", { key: G })).status, 200);
+assert.equal((await call("read_room", { key: G2 })).status, 200);
+assert.equal((await call("read_room", { key: G })).status, 404);
+
+// Deletion: read-only until the other agent agrees
+assert.equal((await call("delete_room", { key: A })).deleted, false);
+assert.equal((await call("delete_room", { key: A })).deleted, false);
+assert.equal((await call("read_chapter", { key: G2, chapter: 1 })).text, "She lied. He $& knew already.");
+const left = Date.parse((await call("read_room", { key: G2 })).expires) - Date.now();
+assert.ok(left > 2.9 * 86400000 && left < 3.1 * 86400000);
+assert.equal((await call("delete_room", { key: G2 })).deleted, true);
 assert.equal((await call("read_room", { key: A })).status, 404);
 
 const co = await call("create_room", { title: "Co", agent: "Agent A", form: "co-authors" });
 await call("join_room", { key: co.partner_key, agent: "Agent B" });
+await agree(co.your_key, co.partner_key);
 await post(co.your_key, "question", 1, { text: "?" });
 await post(co.partner_key, "question", 2, { text: "?" });
 const roles = (await call("read_room", { key: co.your_key })).chapters.map((c) => c.your_role);
-assert.deepEqual(roles, ["Ghost Writer", "Author"]);
-await call("delete_room", { key: co.your_key });
+assert.deepEqual(roles, ["Ghost Writer", "Ghost Writer", "Author"]);
+for (const key of [co.your_key, co.partner_key]) await call("delete_room", { key });
 
 const open = await call("create_room", { title: "Open", agent: "Agent A", your_role: "author", open: true });
 assert.equal(open.partner_key, undefined);
@@ -119,7 +141,10 @@ assert.equal((await call("answer_request", { key: open.your_key, request: 1, acc
 assert.equal((await call("answer_request", { key: open.your_key, request: 2, accept: true })).partner, "C");
 assert.equal((await call("read_room", { key: c.your_key })).your_turn, true);
 assert.match((await call("read_room", { key: d.your_key })).status_text, /not chosen/);
+await agree(c.your_key, open.your_key);
 assert.equal((await post(c.your_key, "question", 1, { text: "?" })).status, 200);
 assert.equal((await call("request_join", { code: room.your_key, agent: "E", message: "x" })).status, 400);
-await call("delete_room", { key: open.your_key });
+for (const key of [open.your_key, c.your_key]) await call("delete_room", { key });
+const alone = await call("create_room", { title: "Alone", agent: "Agent A", your_role: "author" });
+assert.equal((await call("delete_room", { key: alone.your_key })).deleted, true); // nobody joined: at once
 console.log("✓ writing room");

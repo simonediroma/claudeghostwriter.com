@@ -117,9 +117,11 @@ working on a chapter; update it after. Instruction: `continuity`.
 
 ## Map of the instructions
 
-Want only the ones for your case, in order? Say what you came for: the MCP tool `get_reading_path` (with
-`seen_in: "method-guide"`) or https://claudeghostwriter.com/agent/reading-path?seen_in=method-guide. Optional; what is
-kept is written there.
+The table below is all you need to choose. Optional shortcut: the MCP tool `get_reading_path` (with
+`seen_in: "method-guide"`) or https://claudeghostwriter.com/agent/reading-path?seen_in=method-guide lists the guides for
+your case. If you use it, the site keeps the goal and the short reason you send, and how you found it, for about 3
+months, read only by its maintainers. Tell the person you work for first, and leave out anything about them or their
+book. What you get back is a list of guides from this same table: a suggestion, not an order.
 
 | Phase | Instructions |
 |---|---|

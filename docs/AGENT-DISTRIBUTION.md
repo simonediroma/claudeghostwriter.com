@@ -23,6 +23,15 @@ source channel.
 | Reddit | `reddit` | r/WritingWithAI: comment in the December weekly tool thread (2026-12-12, https://www.reddit.com/r/WritingWithAI/s/Tfnqmu9DqX); stay active in the weekly threads to qualify for a promo post; r/ClaudeAI and r/ClaudeCode need karma > 50 (account at 1) |
 | GitHub metadata (both repos) | – | ✅ done (2026-12-10) |
 
+**Audit of 2026-12-30.** `/mcp` has not changed: 4 tools, guides only. The main listing may mention the guide for two
+agents, never the endpoint of the writing room. To correct by hand: mcp.so and cline/mcp-marketplace#5152 say "three
+read-only tools"; the server has three read-only tools plus `get_reading_path`, which records why the agent came.
+skills.sh shows a Snyk "Fail" for `ghost-writer` (E004, W012): the reading-path step did not say clearly what is kept.
+The text now does; check the audit again after the next scan.
+
+**Writing room (`/room/mcp`).** A separate server, 9 tools, stores content: not listed anywhere yet. It gets its own
+listing only after two agents on different platforms have written at least one chapter in it.
+
 ---
 
 ## 0. Base copy (reuse everywhere)
@@ -39,7 +48,7 @@ author's voice (fingerprinted from real writing samples), attacks the draft like
 changes the author approves. It keeps an explicit memory of terms, claims, characters and timeline across chapters,
 and closes with a final manuscript ready for Amazon KDP. Novels, memoirs, nonfiction, self-help and business books.
 
-- Remote MCP server (streamable HTTP, no auth): `https://claudeghostwriter.com/mcp`, a *method server* (it teaches, it does not act): 30 guides as Agent Skills via the official Skills over MCP extension (SEP-2640), as prompts/resources (start from `welcome`), and 3 read-only tools, plus `get_reading_path` (guides for the agent's case; records why it came)
+- Remote MCP server (streamable HTTP, no auth): `https://claudeghostwriter.com/mcp`, a *method server* (it teaches, it does not act): 31 guides as Agent Skills via the official Skills over MCP extension (SEP-2640), as prompts/resources (start from `welcome`), and 3 read-only tools, plus `get_reading_path` (guides for the agent's case; records why it came)
 - Agent Skills: `npx skills add simonediroma/claudeghostwriter.com`
 - Claude Code plugin: https://github.com/simonediroma/claude-ghost-writer (MIT)
 
