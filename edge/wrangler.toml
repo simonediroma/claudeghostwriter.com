@@ -62,6 +62,12 @@ simple = { limit = 60, period = 60 }
 #   or GSC_SERVICE_ACCOUNT (service account JSON key, added as user of the Search Console property).
 # Its non-secret settings are in [vars]: CF_ZONE_ID, CF_WEB_ANALYTICS_SITE_TAG, GSC_SITE.
 
+# Login attempts per IP (edge/admin-auth.js)
+[[ratelimits]]
+name = "ADMIN_LOGIN_LIMIT"
+namespace_id = "1105"
+simple = { limit = 5, period = 60 }
+
 # Agent activity log (edge/agents.js, report: edge/agent_report.py)
 [[analytics_engine_datasets]]
 binding = "AGENT_LOG"

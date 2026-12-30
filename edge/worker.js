@@ -13,7 +13,7 @@
  *  - /mcp → MCP server (Streamable HTTP) with the site tools defined in site.js (the same as WebMCP).
  *  - /agent/reading-path → an agent says what it came for and gets the guides for its case (reason.js; also MCP get_reading_path).
  *  - /room/mcp and /agent/room → writing room for two agents (room.js), stored in the BookRoom Durable Object.
- *  - /admin → private dashboard over the agent log (admin.js), Basic auth with the ADMIN_PASSWORD secret.
+ *  - /admin → private dashboard over the agent log (admin.js), login form with the ADMIN_PASSWORD secret (admin-auth.js).
  *  - Log: every request (except static assets) is classified — agent, crawler or person — and
  *    written to Analytics Engine (agents.js). Observation only: no blocking.
  *  - Optional identification (oauth.js): OAuth 2.1 + auth.md "anonymous". Whoever sends a valid token is

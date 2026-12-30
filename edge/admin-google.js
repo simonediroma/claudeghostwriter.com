@@ -7,7 +7,7 @@
  *
  * Secrets: GSC_OAUTH_CLIENT_ID, GSC_OAUTH_CLIENT_SECRET (Google Cloud → OAuth client, type "Web application",
  * authorized redirect URI <BASE>/admin/google/callback), then GSC_REFRESH_TOKEN.
- * Both routes sit behind the /admin Basic auth (admin.js).
+ * Both routes sit behind the /admin login (admin-auth.js).
  */
 const SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
 const STATE_COOKIE = "gsc_oauth_state";

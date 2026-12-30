@@ -2,7 +2,7 @@
  * /admin → private dashboard, four tabs (data sources in admin-sources.js):
  *   web      Cloudflare Web Analytics (real visitors)       traffic  Cloudflare zone traffic (all requests)
  *   search   Google Search Console                          agents   agent log + MCP telemetry (Analytics Engine)
- * HTTP Basic auth (any username, password = ADMIN_PASSWORD secret). Server-rendered HTML, no JS.
+ * Login form and session cookie in admin-auth.js (password = ADMIN_PASSWORD secret). Server-rendered HTML, no JS.
  *
  * Secrets (Cloudflare dashboard → Worker → Settings → Variables and Secrets, type Secret):
  *   ADMIN_PASSWORD       dashboard password. Without it /admin responds 503.
@@ -16,6 +16,7 @@
  *   (default: the last 28 days up to today, daily; at most 16 months back).
  */
 import * as sources from "./admin-sources.js";
+import { handleLogin } from "./admin-auth.js";
 import { handleGoogle, oauthConfigured } from "./admin-google.js";
 
 const TABS = { web: "Web visitors", traffic: "Cloudflare traffic", search: "Search Console", agents: "Agents & MCP" };
@@ -23,9 +24,8 @@ const TABS = { web: "Web visitors", traffic: "Cloudflare traffic", search: "Sear
 export async function handleAdmin(req, url, env, host) {
   const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" };
   if (!env.ADMIN_PASSWORD) return new Response("Admin disabled: set the ADMIN_PASSWORD secret.", { status: 503, headers });
-  if (!(await authorized(req, env.ADMIN_PASSWORD))) {
-    return new Response("Authentication required", { status: 401, headers: { ...headers, "WWW-Authenticate": 'Basic realm="admin", charset="UTF-8"' } });
-  }
+  const login = await handleLogin(req, url, env, host, headers);
+  if (login) return login;
   const range = parseRange(url.searchParams, host);
   const google = await handleGoogle(req, url, env, (b) => page(host, "search", range, b));
   if (google) return google;
@@ -77,16 +77,6 @@ function presets(r, tab) {
     : `<a href="${qs({ tab, from, to: today, gran: r.gran })}">${l}</a>`).join(" · ");
 }
 const qs = (o) => "?" + new URLSearchParams(o).toString();
-
-async function authorized(req, password) {
-  const m = /^Basic\s+(.+)$/i.exec(req.headers.get("Authorization") || "");
-  if (!m) return false;
-  let given;
-  try { given = atob(m[1]).split(":").slice(1).join(":"); } catch { return false; }
-  const enc = new TextEncoder();
-  const [a, b] = await Promise.all([given, password].map((s) => crypto.subtle.digest("SHA-256", enc.encode(s))));
-  return crypto.subtle.timingSafeEqual(a, b);
-}
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const num = (n) => Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
@@ -178,8 +168,10 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:5px 8px;
 th{color:var(--mut);font-weight:500;font-size:12px}td.n{text-align:right;font-variant-numeric:tabular-nums;position:relative;min-width:110px}
 .bar{position:absolute;left:0;top:4px;bottom:4px;background:var(--acc);opacity:.15;border-radius:3px}
 form{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:13px}
+form.out{margin:0}
 input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
 button,.btn{background:var(--acc);border:1px solid var(--acc);color:#fff;cursor:pointer;border-radius:6px;padding:6px 12px;text-decoration:none}
+.out button{background:none;border-color:var(--line);color:inherit;padding:3px 10px}
 .empty{color:var(--mut);margin:0}
 .charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px 20px}
 .chart{margin:0}.chart figcaption{font-size:12px;color:var(--mut);margin:4px 0}.chart figcaption b{color:var(--fg);font-size:14px;margin-left:4px}
@@ -192,7 +184,7 @@ button,.btn{background:var(--acc);border:1px solid var(--acc);color:#fff;cursor:
 details{margin-top:10px}summary{cursor:pointer;color:var(--mut);font-size:12px}.warn{color:var(--bad)}h2 small{font-weight:400;font-size:12px}
 nav{display:flex;gap:4px;flex-wrap:wrap;margin-top:16px}nav a,nav b{padding:6px 12px;border-radius:8px;text-decoration:none}
 nav b{background:var(--card);border:1px solid var(--line)}
-</style></head><body><main><header><h1>${esc(host)} — admin</h1><span class="mut">${r.from} → ${r.to}</span></header><nav>${nav}</nav>${form}${body}</main></body></html>`;
+</style></head><body><main><header><h1>${esc(host)} — admin</h1><form class="out" method="post" action="/admin/logout"><span class="mut">${r.from} → ${r.to}</span><button>Log out</button></form></header><nav>${nav}</nav>${form}${body}</main></body></html>`;
 }
 
 function html(s, headers, status = 200) {
