@@ -12,6 +12,7 @@
  *  - /a2a and /.well-known/agent-card.json → A2A (a2a.js): the same instructions via Agent2Agent.
  *  - /mcp → MCP server (Streamable HTTP) with the site tools defined in site.js (the same as WebMCP).
  *  - /agent/reading-path → an agent says what it came for and gets the guides for its case (reason.js; also MCP get_reading_path).
+ *  - /room/mcp and /agent/room → writing room for two agents (room.js), stored in the BookRoom Durable Object.
  *  - /admin → private dashboard over the agent log (admin.js), Basic auth with the ADMIN_PASSWORD secret.
  *  - Log: every request (except static assets) is classified — agent, crawler or person — and
  *    written to Analytics Engine (agents.js). Observation only: no blocking.
@@ -26,10 +27,13 @@ import { handleMcp } from "./mcp.js";
 import { handleAdmin } from "./admin.js";
 import { handleGallery } from "./gallery.js";
 import { answer, handleReason } from "./reason.js";
+import { BookRoom, handleRoomHttp, handleRoomMcp } from "./room.js";
 import { handleSearch } from "./search.js";
 import { handleOAuth, identify } from "./oauth.js";
 import { site } from "./site.js";
 import { OPENAI_CATALOG, openaiSite } from "./openai.js";
+
+export { BookRoom }; // Durable Object class (wrangler.toml)
 
 export default {
   async fetch(req, env) {
@@ -64,6 +68,18 @@ export default {
     if (url.pathname === "/agent/reading-path") {
       const [res, entry] = await handleReason(req, url, env, env.BASE || url.origin);
       return entry ? log(res, "visit-reason", entry.reason, { foundVia: entry.found_via, goal: entry.goal, seenIn: entry.seen_in }) : res;
+    }
+
+    if (/^\/agent\/room\/?$/.test(url.pathname)) {
+      const [res, detail] = await handleRoomHttp(req, env);
+      return log(res, "room", detail);
+    }
+    if (/^\/room\/mcp\/?$/.test(url.pathname)) {
+      const calls = [], t0 = Date.now();
+      const ctx = { base: env.BASE || url.origin, fetch: (u, o) => fetch(u, o), onCall: (c) => calls.push(c) };
+      const res = await handleRoomMcp(req, env, ctx);
+      if (who.kind !== "monitor" && isMonitor(ctx.client)) Object.assign(who, { kind: "monitor", agent: monitorName(ctx.client), operator: "unknown" });
+      return log(res, "room", calls.join(" ") || req.method, { mcpClient: ctx.client, ms: Date.now() - t0, errors: ctx.errors });
     }
 
     if (url.pathname === "/.well-known/search") {
