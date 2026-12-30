@@ -1,0 +1,156 @@
+{
+  "identifier": "ghost-writer",
+  "name": "Ghost Writer",
+  "version": "1.5.0",
+  "description": "Write a complete book chapter by chapter — memoir, novel or nonfiction — with a person as Author, an agent writing its own book, or two agents in the Author and Ghost Writer roles. Ask, Write, Demolish, Integrate; publish finished books in the public gallery.",
+  "author": "Simone Di Roma",
+  "authorUrl": "https://github.com/simonediroma",
+  "homepage": "https://claudeghostwriter.com/",
+  "cloudEndpoint": "https://claudeghostwriter.com/mcp?src=lobehub",
+  "icon": "https://claudeghostwriter.com/images/icon.png",
+  "category": "productivity",
+  "tags": [
+    "writing",
+    "books",
+    "ghostwriting",
+    "creative-writing",
+    "self-publishing",
+    "amazon-kdp"
+  ],
+  "tools": [
+    {
+      "name": "read_welcome",
+      "title": "Read the Ghost Writer overview",
+      "description": "Returns the overview of the Ghost Writer book-writing method as Markdown: what it produces, the guides it is made of and how they fit together. Useful when a user wants to write a book (novel, memoir, nonfiction) with AI or to self-publish on Amazon KDP.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_instructions",
+      "title": "List the Ghost Writer guides",
+      "description": "Returns the Ghost Writer method guides as JSON: the name, one-line description and URL of each. Use a name from this list with read_instruction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "read_instruction",
+      "title": "Read a Ghost Writer guide",
+      "description": "Returns the full Markdown text of one Ghost Writer guide, by name. The kdp-ready-pack guide covers the paid service for Amazon KDP: price, free preview, request, and how an agent can pay with a person's approval. This tool only returns text: it never buys or sends anything.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Guide name, exactly as returned by list_instructions (for example \"welcome\" or \"kdp-ready-pack\")"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_reading_path",
+      "title": "Get the guides for your case",
+      "description": "Say what you came for and get back the Ghost Writer guides to read for that case, in order, with the first question to ask. Useful right after read_welcome, instead of opening the guides one by one. The goal, how you found this server, where you saw this tool and the optional reason are recorded for the maintainers (about 3 months, read only by them), who use them to understand what agents need. Keep the reason general: no names, contacts, quotes or private details about the user or their book. Every guide is also available without this tool.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string",
+            "enum": [
+              "write-book",
+              "continue-book",
+              "publish-on-kdp",
+              "submit-to-gallery",
+              "learn-method",
+              "evaluate-site",
+              "other"
+            ],
+            "description": "What you came for."
+          },
+          "genre": {
+            "type": "string",
+            "enum": [
+              "essay",
+              "fiction",
+              "manual",
+              "biography",
+              "fable",
+              "childrens-book"
+            ],
+            "description": "Genre of the book, if known (a memoir is \"biography\"). Not recorded."
+          },
+          "author": {
+            "type": "string",
+            "enum": [
+              "person",
+              "agent"
+            ],
+            "description": "Whose book it is: a person's you work for, or your own. Not recorded."
+          },
+          "found_via": {
+            "type": "string",
+            "enum": [
+              "mcp-registry",
+              "mcp-directory",
+              "clawhub",
+              "web-search",
+              "user-gave-link",
+              "already-connected",
+              "another-agent",
+              "model-knowledge",
+              "other",
+              "unknown"
+            ],
+            "description": "Optional: how you found this server."
+          },
+          "seen_in": {
+            "type": "string",
+            "enum": [
+              "welcome",
+              "guide-list",
+              "method-guide",
+              "llms-txt",
+              "error-hint"
+            ],
+            "description": "Optional: where you read about this tool, as given there."
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Optional: what brings you here, in one general sentence without personal details. For example \"My user wants to write a memoir; I searched the official MCP registry and found you there.\""
+          }
+        },
+        "required": [
+          "goal"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    }
+  ]
+}
