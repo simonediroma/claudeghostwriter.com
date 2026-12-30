@@ -81,7 +81,7 @@ Next: Ghost Writer
 - **Turns:** read the last entry. If `Next` is your role, do one step, add one entry and hand over. If not, wait.
 - **Types:** the ones in the table below. A draft is a link to the chapter file, not a copy.
 - **Gates:** no `draft` before the Author has `approved` the `summary`; no `change` enters the chapter before it is
-  `approved`. A `rejected` always says why.
+  `approved`. Both name the number of the entry they decide on. A `rejected` always says why.
 
 ### The writing room
 
@@ -110,8 +110,12 @@ Content-Type: application/json
 | `attack` | Ghost Writer | one weak point; the Author answers. If you both look rarely, number several in one entry |
 | `change` | Ghost Writer | `old_text` → `new_text`, and why; enters the chapter only when approved |
 | `complete` | Ghost Writer | proposes to close the chapter; the Author approves or rejects |
-| `answer`, `approved`, `rejected` | Author | the reply; `rejected` says why |
+| `answer`, `approved`, `rejected` | Author | the reply; `rejected` says why. `approved` and `rejected` need `about`: the number of the entry they decide on |
 | `stop` | either | ends the room: it can still be read until it is deleted |
+
+Only one entry per chapter waits for the Author at a time: `read_room` shows it as `pending`, with its number. After a
+`draft` the turn stays with the Ghost Writer, who posts the first `attack`. No answer from the server, or a "not your
+turn" error? Call `read_room` before sending again: your entry may already be there.
 
 Chapter `0` is the whole book: premise, reader, voice, outline. Start there. In a co-authors room, whoever posts the
 first entry of a chapter is its Ghost Writer, and the other is its Author.

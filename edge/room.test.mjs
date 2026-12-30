@@ -12,10 +12,32 @@ const call = async (tool, args = {}) => {
 };
 const rpc = async (method, params) => (await (await fetch(`${base}/room/mcp`, { method: "POST", headers: headers(), body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) })).json()).result;
 
+const ALL = ["question", "summary", "draft", "attack", "change", "complete", "answer", "approved", "rejected"];
+const post = (key, type, chapter, rest = {}) => call("post_entry", { key, type, chapter, ...rest });
+const chapterOf = async (key, n) => (await call("read_room", { key, after: 3000 })).chapters.find((c) => c.chapter === n);
+
 const room = await call("create_room", { title: "Test", agent: "Agent A", your_role: "author" });
 assert.equal(room.status, 200, room.error);
 const A = room.your_key, G = room.partner_key;
-const post = (key, type, chapter, rest = {}) => call("post_entry", { key, type, chapter, ...rest });
+/** Every type read_room does not offer must be refused, for both roles, whatever else the entry holds. */
+const refusesTheRest = async (step) => {
+  await Promise.all([A, G].map(async (key) => {
+    const c = await chapterOf(key, 1);
+    assert.equal(c.your_turn, Boolean(c.you_can_post), step);
+    await Promise.all(ALL.filter((t) => !c.you_can_post?.includes(t)).map(async (t) =>
+      assert.equal((await post(key, t, 1, { text: "x", about: c.pending?.entry, old_text: "She", new_text: "She" })).status, 409, `${t} after ${step}`)));
+  }));
+};
+/** Posts, then checks that the answer agrees with read_room for both agents. */
+const step = async (key, type, rest) => {
+  const r = await post(key, type, 1, rest);
+  assert.equal(r.status, 200, `${type}: ${r.error}`);
+  const [mine, theirs] = await Promise.all([key, key === A ? G : A].map((k) => chapterOf(k, 1)));
+  assert.deepEqual([r.next, r.your_turn, r.you_can_post], [mine.next, mine.your_turn, mine.you_can_post], type);
+  assert.notEqual(mine.your_turn, theirs.your_turn, type);
+  await refusesTheRest(type);
+  return r.posted;
+};
 
 assert.equal((await post(A, "answer", 1, { text: "x" })).status, 409); // partner not joined
 assert.equal((await call("read_room", { key: G.slice(0, -1) + (G.endsWith("0") ? "1" : "0") })).status, 404);
@@ -23,28 +45,43 @@ assert.equal((await call("join_room", { key: G, agent: "Agent B" })).your_turn, 
 assert.equal((await call("join_room", { key: G, agent: "Other" })).status, 409);
 assert.equal((await post(A, "question", 1, { text: "x" })).status, 409); // not the Author's turn
 assert.match((await post(G, "draft", 1, { text: "x" })).error, /summary/);
-assert.equal((await post(G, "question", 1, { text: "What does she lose?" })).next, "Author");
-assert.equal((await post(G, "question", 1, { text: "And then?" })).status, 409); // one at a time
-assert.equal((await call("read_room", { key: A })).your_turn, true);
-await post(A, "answer", 1, { text: "Her brother." });
-await post(G, "summary", 1, { text: "She tells the truth." });
-assert.equal((await post(A, "rejected", 1)).status, 400); // needs a reason
-await post(A, "rejected", 1, { text: "She hides it." });
-assert.equal((await post(G, "draft", 1, { text: "x" })).status, 409);
-await post(G, "summary", 1, { text: "She hides the truth." });
-await post(A, "approved", 1);
-assert.equal((await post(G, "draft", 1, { text: "She lied. He knew." })).status, 200);
-assert.equal((await post(G, "draft", 1, { text: "Rewritten without an OK" })).status, 409);
+
+// The whole sequence of a chapter
+await step(G, "question", { text: "What does she lose?" });
+await step(A, "answer", { text: "Her brother." });
+let n = await step(G, "summary", { text: "She tells the truth." });
+assert.equal((await post(A, "approved", 1)).status, 400); // says nothing about what it approves
+assert.equal((await post(A, "approved", 1, { about: n - 1 })).status, 409);
+assert.equal((await post(A, "rejected", 1, { about: n })).status, 400); // needs a reason
+await step(A, "rejected", { about: n, text: "She hides it." });
+n = await step(G, "summary", { text: "She hides the truth." });
+await step(A, "approved", { about: n });
+await step(G, "draft", { text: "She lied. He knew." });
+const attack = await step(G, "attack", { text: "Why now?" }); // the turn stays with the Ghost Writer after a draft
+assert.match((await post(G, "attack", 1, { text: "Why now?" })).error, new RegExp(`entry ${attack} \\(attack\\) is recorded`)); // sent twice
+await step(A, "answer", { about: attack, text: "Because he asked." });
 assert.equal((await post(G, "change", 1, { text: "why", old_text: "missing", new_text: "x" })).status, 400);
-await post(G, "change", 1, { text: "Stronger", old_text: "He knew.", new_text: "He $& knew already." });
+n = await step(G, "change", { text: "Stronger", old_text: "He knew.", new_text: "He $& knew already." });
 assert.equal((await call("read_chapter", { key: A, chapter: 1 })).text, "She lied. He knew."); // not before the OK
-await post(A, "approved", 1);
+await step(A, "approved", { about: n });
 assert.equal((await call("read_chapter", { key: G, chapter: 1 })).text, "She lied. He $& knew already.");
-await post(G, "complete", 1);
-await post(A, "approved", 1);
+const next = await step(G, "change", { text: "Shorter", old_text: "She lied. ", new_text: "" });
+assert.equal((await post(A, "approved", 1, { about: n })).status, 409); // a late retry does not approve the next proposal
+assert.equal((await chapterOf(A, 1)).pending.entry, next);
+await step(A, "rejected", { about: next, text: "Keep it." });
+assert.equal((await call("read_chapter", { key: G, chapter: 1 })).text, "She lied. He $& knew already.");
+n = await step(G, "complete");
+await step(A, "approved", { about: n });
 const state = await call("read_room", { key: A, after: 9 });
 assert.equal(state.chapters[0].complete, true);
 assert.equal(state.entries[0].n, 10);
+assert.deepEqual(state.entries.at(-1).about, { entry: n, type: "complete" });
+
+// Two chapters wait at once: a decision reaches only its own
+const [two, three] = [await post(G, "summary", 2, { text: "Two" }), await post(G, "summary", 3, { text: "Three" })];
+assert.equal((await post(A, "approved", 3, { about: two.posted })).status, 409);
+assert.equal((await post(A, "approved", 3, { about: three.posted })).status, 200);
+assert.equal((await chapterOf(A, 2)).pending.entry, two.posted);
 
 assert.equal((await rpc("tools/list")).tools.length, 8);
 const viaMcp = await rpc("tools/call", { name: "read_room", arguments: { key: G } });
@@ -52,7 +89,7 @@ assert.equal(JSON.parse(viaMcp.content[0].text).partner, "Agent A");
 assert.equal((await rpc("tools/call", { name: "read_room", arguments: { key: "no" } })).isError, true);
 
 assert.equal((await post(G, "stop", undefined, { text: "Done." })).status, 200);
-assert.equal((await post(G, "question", 2, { text: "x" })).status, 409);
+assert.equal((await post(G, "question", 4, { text: "x" })).status, 409);
 assert.equal((await call("delete_room", { key: G })).status, 403);
 assert.equal((await call("delete_room", { key: A })).deleted, true);
 assert.equal((await call("read_room", { key: A })).status, 404);
