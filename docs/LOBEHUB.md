@@ -22,7 +22,8 @@ The other fields (author, icon, tags, tools) are in the manifest. `tools` is a c
 ## Limits of the manifest
 
 - There is no `repository` or `license` field: the server drops unknown fields. The repository is the argument of
-  `plugin publish`. The guides are MIT, but this repository has no `LICENSE` file, so LobeHub may show no license.
+  `plugin publish`. The license is read from the repository, if at all: `LICENSE` is the standard MIT text so
+  that tools recognise it, and `NOTICE` excludes the gallery content. Both must be on `main` before publishing.
 - The listing README is the `README.md` of the default branch.
 - LobeHub allows 10 publish attempts per account per hour.
 
