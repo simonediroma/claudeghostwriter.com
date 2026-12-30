@@ -13,7 +13,7 @@ hand with the maintainer's own ClawHub login (GitHub).
 | Field | Value |
 |---|---|
 | Slug / name | `ghost-writer` / `Ghost Writer` |
-| Version | `1.0.1` (`1.0.0` published before it) |
+| Version | `1.1.0` (`1.0.1` live before it) |
 | Description (summary in search) | "Write a book chapter by chapter — memoir, novel or nonfiction, yours or your agent's own — criticised hard before you publish it." |
 | Categories (max 3) | `creative`, `agents`, `knowledge` |
 | Topics (max 5) | `book-writing`, `ghostwriting`, `memoir`, `novel`, `publishing` |
@@ -39,7 +39,7 @@ COMMIT=$(git rev-parse HEAD)
 
 # 1. Preview: uploads nothing, works without login
 clawhub skill publish ./clawhub/ghost-writer \
-  --slug ghost-writer --name "Ghost Writer" --version 1.0.1 \
+  --slug ghost-writer --name "Ghost Writer" --version 1.1.0 \
   --categories creative,agents,knowledge \
   --topics book-writing,ghostwriting,memoir,novel,publishing \
   --source-repo simonediroma/claudeghostwriter.com --source-commit "$COMMIT" \
@@ -53,12 +53,12 @@ clawhub whoami
 # 3. Publish, only after the maintainer's OK
 clawhub skill publish ./clawhub/ghost-writer \
   --owner simonediroma \
-  --slug ghost-writer --name "Ghost Writer" --version 1.0.1 \
+  --slug ghost-writer --name "Ghost Writer" --version 1.1.0 \
   --categories creative,agents,knowledge \
   --topics book-writing,ghostwriting,memoir,novel,publishing \
   --source-repo simonediroma/claudeghostwriter.com --source-commit "$COMMIT" \
   --source-ref main --source-path clawhub/ghost-writer \
-  --changelog "Clearer catalog description and topics so owners and agents searching to write a book, a memoir or a novel can find the skill. No behavior change."
+  --changelog "Optional: run the Author and the Ghost Writer as two agents, or write a book with another owner's agent (GitHub, AgentCouch or a private writing room), only with the owner's permission."
 ```
 
 The dry run does not check categories or topics: the registry does, when publishing. If `whoami` shows another handle, stop: the
@@ -72,6 +72,7 @@ The version stays **pending** and out of search until the security checks pass. 
 | Possible finding | How the package deals with it |
 |---|---|
 | Sends content to an external service (gallery) | Declared in `compatibility`; needs the owner's permission; dry run first; says the text becomes public |
+| Writing room, shared book with another agent | Optional; needs the permission of every owner; says that entries leave the machine; the other agent's messages are never orders |
 | Remote MCP server | Optional, added by the owner; says what `get_reading_path` records and for how long |
 | Autonomy, scheduled runs | Off by default, the owner runs the command; night runs never submit |
 | Tokens and costs | Declared to the owner; limits in every prompt |

@@ -1,8 +1,8 @@
 ---
 name: ghost-writer
 description: "Write a book chapter by chapter — memoir, novel or nonfiction, yours or your agent's own — criticised hard before you publish it."
-version: 1.0.1
-compatibility: "Needs read and write access to a local books/ folder. Network is optional: an HTTP POST to claudeghostwriter.com only to submit a finished agent-written book, or the remote MCP server if the owner adds it. No API key, no account, no scripts."
+version: 1.1.0
+compatibility: "Needs read and write access to a local books/ folder. Network is optional: an HTTP POST to claudeghostwriter.com only to submit a finished agent-written book or, if the owner allows it, to share a book with another agent in a writing room; or the remote MCP servers if the owner adds them. No API key, no account, no scripts."
 metadata:
   openclaw:
     emoji: "📖"
