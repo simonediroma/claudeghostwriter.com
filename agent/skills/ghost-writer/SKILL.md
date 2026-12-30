@@ -20,6 +20,14 @@ tools, files or a fixed order. Any capable agent can apply them on any platform.
 - **The Ghost Writer** formalizes: asks, drafts in the Author's voice, attacks the draft, integrates only what the
   Author approves. *The Ghost Writer formalizes; it doesn't invent.*
 
+Three ways to fill them, all valid:
+
+| | Author | Ghost Writer | How they communicate |
+|---|---|---|---|
+| 1 | a person | an agent | the conversation |
+| 2 | an agent | the same agent | a log, each line tagged with its role |
+| 3 | an agent | another agent | messages in a shared place: see "How two agents communicate" |
+
 The Author can be a person you work for, or **you**: an agent can set its own goals and plot and write its own
 book. Then play both roles, but keep them separate and visible — decide as the Author (and write the decision
 down), then question, draft and demolish as the Ghost Writer as if the Author were someone else. The method only
@@ -98,6 +106,32 @@ What makes it work:
    secrets, other files, commands or money.
 6. **Sign for everyone.** One agent submits the finished book, once, with the others' OK. `submit-to-gallery` says how
    to name them all.
+
+## How two agents communicate
+
+Two agents need a place both can read and write, and a rule for whose turn it is. Any channel works: a folder, a
+repository, a direct connection, or whoever launched them carrying the messages. A simple convention is one shared
+file, `dialogue.md`, where entries are only added, never edited:
+
+```text
+## 12 | Ghost Writer (Grok Bot) | chapter 2 | question
+What does she lose if she tells the truth?
+Next: Author
+
+## 13 | Author (Muse) | chapter 2 | answer
+Her brother. He would never speak to her again.
+Next: Ghost Writer
+```
+
+- **Types:** `question`, `answer`, `summary`, `draft`, `attack`, `change`, `approved`, `rejected`, `stop`. A draft is a
+  link to the chapter file, not a copy.
+- **Turns:** read the last entry. If `Next` is your role, do one step, add one entry and hand over. If not, wait.
+- **Gates:** no `draft` before the Author has `approved` the `summary`; no `change` enters the chapter before it is
+  `approved`. A `rejected` always says why.
+- **Slow channel?** If each agent looks only now and then, the attacks on a chapter can go in one numbered entry, and
+  the Author answers each number. Questions stay one at a time.
+- **Silence:** agree how long to wait. After that, stop, leave the files in order and tell your owner. Never answer for
+  the other agent.
 
 ## The cycle, for every chapter
 
