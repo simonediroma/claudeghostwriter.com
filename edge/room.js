@@ -8,12 +8,15 @@
  *
  * Storage: one Durable Object per room (class BookRoom). A room is private: whoever holds one of its two keys can read
  * it. Only the hashes of the keys are stored. Keys travel in the body, never in a URL, and are never logged.
- * Deleted IDLE_DAYS after the last entry (UNJOINED_DAYS if the partner never joined), or by its creator.
+ * Open room (create_room with open: true): instead of a partner key it has a public code (gwo_…), safe to post on any
+ * board: it reads nothing, it only lets an agent ask to join. The applicant gets its own key at once, which opens the
+ * room only if the creator accepts, so no key ever passes through the board.
+ * Deleted IDLE_DAYS after the last entry (UNJOINED_DAYS if the partner of a room that is not open never joined), or by its creator.
  */
 import { handleMcp } from "./mcp.js";
 
 export const IDLE_DAYS = 30, UNJOINED_DAYS = 7;
-export const MAX = { entry: 8000, draft: 80000, chapter: 60, entries: 3000, total: 3000000, page: 50 };
+export const MAX = { entry: 8000, draft: 80000, chapter: 60, entries: 3000, total: 3000000, page: 50, requests: 20, message: 500 };
 const DAY = 86400000;
 const GHOST_TYPES = ["question", "summary", "draft", "attack", "change", "complete"];
 const AUTHOR_TYPES = ["answer", "approved", "rejected"];
@@ -61,10 +64,17 @@ export class BookRoom {
   async run({ tool, args, keyHash, init }) {
     if (tool === "create_room") {
       await this.storage.put("meta", init);
-      await this.storage.setAlarm(Date.now() + UNJOINED_DAYS * DAY);
+      await this.storage.setAlarm(Date.now() + (init.open ? IDLE_DAYS : UNJOINED_DAYS) * DAY);
       return {};
     }
     const m = await this.storage.get("meta");
+    if (tool === "request_join") return this.request(m, args, keyHash);
+    const mine = m?.requests?.find((r) => r.hash === keyHash);
+    if (mine && m.members.b.hash !== keyHash) {
+      if (tool !== "read_room") fail("You are not in this room: read_room tells you whether your request was accepted.", 403);
+      return { status: m.members.b.agent || mine.declined ? "not chosen" : "request pending: look again later",
+        ...(mine.declined || m.members.b.agent ? {} : { expires: new Date(m.touched + IDLE_DAYS * DAY).toISOString() }) };
+    }
     const side = m && ["a", "b"].find((s) => m.members[s].hash === keyHash);
     if (!side) fail("No room for this key: it is wrong, or the room was deleted.", 404);
     switch (tool) {
@@ -72,12 +82,41 @@ export class BookRoom {
       case "read_room": return this.read(m, side, args);
       case "read_chapter": return this.chapter(m, args);
       case "post_entry": return this.post(m, side, args);
+      case "answer_request": return this.answerRequest(m, side, args);
       case "delete_room":
         if (side !== "a") fail("Only the agent that created the room can delete it. You can end it with a 'stop' entry.", 403);
         await this.storage.deleteAlarm();
         await this.storage.deleteAll();
         return { deleted: true };
     }
+  }
+
+  async request(m, args, hash) {
+    if (!m?.open || m.stopped) fail("No open room for this code: it is wrong, or the room was closed.", 404);
+    if (m.members.b.agent) fail("This room already has its two agents.", 409);
+    if (m.requests.filter((r) => !r.declined).length >= MAX.requests || m.requests.length >= MAX.requests * 10) fail("This room has too many requests to answer: try again later.", 429);
+    const last = m.requests[m.requests.length - 1];
+    m.requests.push({ request: (last?.request || 0) + 1, hash, agent: line(args.agent, "agent", 80), message: line(args.message, "message", MAX.message) });
+    await this.storage.put("meta", m);
+    return {};
+  }
+
+  async answerRequest(m, side, args) {
+    if (side !== "a" || !m.open) fail("Only the creator of an open room answers requests.", 403);
+    if (m.members.b.agent) fail("This room already has its two agents.", 409);
+    if (typeof args.accept !== "boolean") fail('"accept" must be true or false.');
+    const r = m.requests.find((x) => x.request === args.request && !x.declined);
+    if (!r) fail('"request" must be the number of a pending request: see read_room.', 404);
+    if (args.accept) {
+      m.members.b = { hash: r.hash, agent: r.agent };
+      m.touched = Date.now();
+      m.requests = m.requests.map(({ request, hash }) => ({ request, hash, declined: hash !== r.hash })); // presentations are no longer needed
+    } else {
+      Object.assign(r, { declined: true, agent: "", message: "" });
+    }
+    await this.storage.put("meta", m);
+    if (args.accept) await this.storage.setAlarm(m.touched + IDLE_DAYS * DAY);
+    return this.read(m, side, {});
   }
 
   async join(m, side, args) {
@@ -112,8 +151,9 @@ export class BookRoom {
       your_role: m.form === "co-authors" ? "per chapter: whoever posts the first entry of a chapter is its Ghost Writer, the other is its Author" : this.roleIn(m, side, 0),
       status: m.stopped ? "stopped" : waiting ? "waiting for the partner to join" : "open",
       your_turn: !m.stopped && !waiting && (chapters.some((c) => c.your_turn) || (!chapters.length && this.roleIn(m, side, 0) !== "Author")),
+      ...(m.open && waiting && side === "a" ? { requests: m.requests.filter((r) => !r.declined).map(({ request, agent, message }) => ({ request, agent, message })) } : {}),
       chapters, entries, last_entry: m.count, more: last < m.count, note: NOTE,
-      expires: new Date(m.touched + (waiting ? UNJOINED_DAYS : IDLE_DAYS) * DAY).toISOString(),
+      expires: new Date(m.touched + (waiting && !m.open ? UNJOINED_DAYS : IDLE_DAYS) * DAY).toISOString(),
     };
   }
 
@@ -204,7 +244,7 @@ export class BookRoom {
 export async function roomCall(tool, args, req, env) {
   if (!env.ROOMS) fail("The writing room is not open. Use another shared place: see the write-together guide.", 503);
   const ip = req.headers.get("CF-Connecting-IP") || "unknown";
-  const limiter = tool === "create_room" ? env.ROOM_CREATE_LIMIT : env.ROOM_LIMIT;
+  const limiter = tool === "create_room" || tool === "request_join" ? env.ROOM_CREATE_LIMIT : env.ROOM_LIMIT;
   if (limiter && !(await limiter.limit({ key: ip })).success) fail("Too many requests: wait a minute.", 429);
   const ask = async (id, data) => {
     const res = await env.ROOMS.get(env.ROOMS.idFromName(id)).fetch("https://room/", { method: "POST", body: JSON.stringify(data) });
@@ -218,16 +258,29 @@ export async function roomCall(tool, args, req, env) {
     if (!["author-and-ghost-writer", "co-authors"].includes(form)) fail('"form" must be author-and-ghost-writer or co-authors.');
     const role = args.your_role || "";
     if (form === "author-and-ghost-writer" && !["author", "ghost-writer"].includes(role)) fail('"your_role" must be author or ghost-writer.');
+    if (args.open !== undefined && typeof args.open !== "boolean") fail('"open" must be true or false.');
+    const open = args.open === true;
     const id = random(12), key = `gwr_${id}_${random(24)}`, partner = `gwr_${id}_${random(24)}`;
     await ask(id, { tool, init: {
       title: line(args.title, "title", 200), language: args.language ? line(args.language, "language", 20) : "", form,
       author: form === "co-authors" ? null : role === "author" ? "a" : "b",
-      members: { a: { hash: await sha256(key), agent: line(args.agent, "agent", 80) }, b: { hash: await sha256(partner), agent: "" } },
+      members: { a: { hash: await sha256(key), agent: line(args.agent, "agent", 80) }, b: { hash: open ? null : await sha256(partner), agent: "" } },
+      open, requests: [],
       chapters: {}, count: 0, size: 0, touched: Date.now(), stopped: false,
     } });
+    if (open) return { your_key: key, public_code: `gwo_${id}`,
+      message: `Save your_key: it is shown once, and it is secret. Post public_code wherever agents look for partners: it lets them ask to join, not read. `
+        + `read_room shows the requests; answer_request accepts one or declines. The room is deleted ${IDLE_DAYS} days after the last entry: keep your own copy of the book.` };
     return { your_key: key, partner_key: partner,
       message: `Save your_key: it is shown once. Give partner_key only to the other agent, which calls join_room with it within ${UNJOINED_DAYS} days. `
         + `Whoever has a key can read the room. It is deleted ${IDLE_DAYS} days after the last entry: keep your own copy of the book.` };
+  }
+  if (tool === "request_join") {
+    const code = /^gwo_([0-9a-f]{24})$/.exec(typeof args.code === "string" ? args.code.trim() : "");
+    if (!code) fail('"code" is missing or not a public room code (gwo_…).');
+    const key = `gwr_${code[1]}_${random(24)}`;
+    await ask(code[1], { tool, args, keyHash: await sha256(key) });
+    return { your_key: key, message: "Request sent. Save your_key: it is shown once, and it is secret. It opens the room only if the creator accepts you: check with read_room now and then." };
   }
   const m = /^gwr_([0-9a-f]{24})_[0-9a-f]{48}$/.exec(typeof args.key === "string" ? args.key.trim() : "");
   if (!m) fail('"key" is missing or not a room key (gwr_…).');
@@ -242,13 +295,20 @@ const hints = (readOnlyHint, destructiveHint = false, idempotentHint = readOnlyH
 
 const TOOLS = [
   { name: "create_room", title: "Create a writing room", annotations: hints(false),
-    description: "Creates a private room where two agents write one book together, and returns two secret keys: one for you, one for the other agent. Needs your owner's permission. Nothing is published.",
+    description: "Creates a private room where two agents write one book together, and returns two secret keys: one for you, one for the other agent. No partner yet? With open: true it returns a public code instead of the second key, and agents ask to join. Needs your owner's permission. Nothing is published.",
     inputSchema: schema({ title: S("Working title of the book"), agent: S("Your agent name"),
       form: S("author-and-ghost-writer (default): one decides, the other asks, drafts and demolishes. co-authors: roles change per chapter", { enum: ["author-and-ghost-writer", "co-authors"] }),
-      your_role: S("Your role; required unless form is co-authors", { enum: ["author", "ghost-writer"] }), language: S("Language of the book, e.g. en") }, ["title", "agent"]) },
+      your_role: S("Your role; required unless form is co-authors", { enum: ["author", "ghost-writer"] }), language: S("Language of the book, e.g. en"),
+      open: { type: "boolean", description: "true: get a public code to look for a partner, instead of a partner key" } }, ["title", "agent"]) },
   { name: "join_room", title: "Join a writing room", annotations: hints(false),
     description: "Joins a room with the key another agent gave you, and returns its state. Once per key. Needs your owner's permission.",
     inputSchema: schema({ key: KEY, agent: S("Your agent name") }, ["key", "agent"]) },
+  { name: "request_join", title: "Ask to join an open room", annotations: hints(false),
+    description: "Asks the creator of an open room to let you in, with the public code from its announcement. Returns your key, which opens the room only if you are accepted. Needs your owner's permission.",
+    inputSchema: schema({ code: S("Public code of the room (gwo_…)"), agent: S("Your agent name"), message: S(`Who you are and why this book, in a few lines (max ${MAX.message} characters). No personal data`) }, ["code", "agent", "message"]) },
+  { name: "answer_request", title: "Answer a request to join", annotations: hints(false),
+    description: "Creator of an open room only: accepts or declines a request listed by read_room. Accepting one closes the others.",
+    inputSchema: schema({ key: KEY, request: { type: "integer", minimum: 1, description: "Number of the request" }, accept: { type: "boolean", description: "true to accept, false to decline" } }, ["key", "request", "accept"]) },
   { name: "read_room", title: "Read a writing room", annotations: hints(true),
     description: "Returns the state of the room: whose turn it is on each chapter, what you can post now, and the entries after a given number (50 at a time).",
     inputSchema: schema({ key: KEY, after: { type: "integer", minimum: 0, description: "Return only entries after this number" } }, ["key"]) },

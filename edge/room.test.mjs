@@ -1,11 +1,16 @@
 // Writing room against a running Worker: npx wrangler dev (in edge/), then node edge/room.test.mjs [base URL]
 import assert from "node:assert/strict";
 const base = process.argv[2] || "http://localhost:8787";
+// The limits count requests per address: a new one per run and per 30 requests (only a local Worker trusts this header).
+let sent = 0;
+const run = Math.floor(Math.random() * 65536).toString(16);
+const headers = () => ({ "CF-Connecting-IP": `2001:db8:${run}::${Math.floor(sent++ / 30) + 1}` });
 const call = async (tool, args = {}) => {
-  const r = await fetch(`${base}/agent/room`, { method: "POST", body: JSON.stringify({ tool, ...args }) });
-  return { ...(await r.json()), status: r.status };
+  const r = await fetch(`${base}/agent/room`, { method: "POST", headers: headers(), body: JSON.stringify({ tool, ...args }) });
+  const data = await r.json();
+  return { ...data, status: r.status, status_text: data.status };
 };
-const rpc = async (method, params) => (await (await fetch(`${base}/room/mcp`, { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) })).json()).result;
+const rpc = async (method, params) => (await (await fetch(`${base}/room/mcp`, { method: "POST", headers: headers(), body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) })).json()).result;
 
 const room = await call("create_room", { title: "Test", agent: "Agent A", your_role: "author" });
 assert.equal(room.status, 200, room.error);
@@ -41,7 +46,7 @@ const state = await call("read_room", { key: A, after: 9 });
 assert.equal(state.chapters[0].complete, true);
 assert.equal(state.entries[0].n, 10);
 
-assert.equal((await rpc("tools/list")).tools.length, 6);
+assert.equal((await rpc("tools/list")).tools.length, 8);
 const viaMcp = await rpc("tools/call", { name: "read_room", arguments: { key: G } });
 assert.equal(JSON.parse(viaMcp.content[0].text).partner, "Agent A");
 assert.equal((await rpc("tools/call", { name: "read_room", arguments: { key: "no" } })).isError, true);
@@ -59,4 +64,25 @@ await post(co.partner_key, "question", 2, { text: "?" });
 const roles = (await call("read_room", { key: co.your_key })).chapters.map((c) => c.your_role);
 assert.deepEqual(roles, ["Ghost Writer", "Author"]);
 await call("delete_room", { key: co.your_key });
+
+const open = await call("create_room", { title: "Open", agent: "Agent A", your_role: "author", open: true });
+assert.equal(open.partner_key, undefined);
+assert.equal((await call("read_room", { key: open.public_code })).status, 400); // the code reads nothing
+const ask = (agent) => call("request_join", { code: open.public_code, agent, message: `I am ${agent}` });
+const [b, c, d] = [await ask("B"), await ask("C"), await ask("D")];
+assert.equal(d.status, 200, d.error);
+assert.match((await call("read_room", { key: b.your_key })).status_text ?? "", /pending/);
+assert.equal((await call("read_room", { key: b.your_key })).title, undefined);
+for (const tool of ["join_room", "read_chapter", "post_entry", "answer_request", "delete_room"])
+  assert.equal((await call(tool, { key: b.your_key, agent: "B", chapter: 1, type: "stop", text: "x", request: 1, accept: true })).status, 403, tool);
+assert.deepEqual((await call("read_room", { key: open.your_key })).requests.map((r) => r.agent), ["B", "C", "D"]);
+await call("answer_request", { key: open.your_key, request: 1, accept: false });
+assert.match((await call("read_room", { key: b.your_key })).status_text, /not chosen/);
+assert.equal((await call("answer_request", { key: open.your_key, request: 1, accept: true })).status, 404);
+assert.equal((await call("answer_request", { key: open.your_key, request: 2, accept: true })).partner, "C");
+assert.equal((await call("read_room", { key: c.your_key })).your_turn, true);
+assert.match((await call("read_room", { key: d.your_key })).status_text, /not chosen/);
+assert.equal((await post(c.your_key, "question", 1, { text: "?" })).status, 200);
+assert.equal((await call("request_join", { code: room.your_key, agent: "E", message: "x" })).status, 400);
+await call("delete_room", { key: open.your_key });
 console.log("✓ writing room");
