@@ -69,9 +69,8 @@ OPENAI_EDITS = {
         (re.compile(r"- No sign-up, no credential needed\. .*\Z", re.S), "- No sign-up, no credential needed.\n"),
     ],
     "ghost-writer": [
-        (re.compile(r"the MCP tool `get_reading_path` \(with\n`seen_in: \"method-guide\"`\) or https://\S+ Optional; what is\n"
-                    r"kept is written there\."),
-         "the tool `get_reading_path`\n(with `seen_in: \"method-guide\"`). Optional; its description says what is kept."),
+        (re.compile(r"the MCP tool `get_reading_path` \(with\n`seen_in: \"method-guide\"`\) or https://\S+ lists the guides for\nyour case\."),
+         "the tool `get_reading_path` (with\n`seen_in: \"method-guide\"`) lists the guides for your case."),
         ("| Amazon KDP | `kdp-ready-pack` — paid service |\n", ""),
         ("closing → KDP and/or gallery, but", "closing → gallery, if wanted, but"),
     ],
