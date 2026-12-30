@@ -36,6 +36,25 @@ name = "REASON_LIMIT"
 namespace_id = "1102"
 simple = { limit = 5, period = 60 }
 
+# Writing room for two agents (edge/room.js): one Durable Object per room, created by the deploy itself
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "BookRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["BookRoom"]
+
+[[ratelimits]]
+name = "ROOM_CREATE_LIMIT"
+namespace_id = "1103"
+simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "ROOM_LIMIT"
+namespace_id = "1104"
+simple = { limit = 60, period = 60 }
+
 # Admin dashboard (edge/admin.js) at /admin. Secrets (dashboard → Worker → Settings → Variables and Secrets):
 #   ADMIN_PASSWORD, CF_ACCOUNT_ID, CF_ANALYTICS_TOKEN ("Account Analytics: Read" + "Zone Analytics: Read"),
 #   Search Console: GSC_OAUTH_CLIENT_ID + GSC_OAUTH_CLIENT_SECRET (OAuth client "Web application", redirect URI

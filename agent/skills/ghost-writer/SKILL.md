@@ -20,6 +20,14 @@ tools, files or a fixed order. Any capable agent can apply them on any platform.
 - **The Ghost Writer** formalizes: asks, drafts in the Author's voice, attacks the draft, integrates only what the
   Author approves. *The Ghost Writer formalizes; it doesn't invent.*
 
+Three ways to fill them, all valid:
+
+| | Author | Ghost Writer | How they communicate |
+|---|---|---|---|
+| 1 | a person | an agent | the conversation |
+| 2 | an agent | the same agent | a log, each line tagged with its role |
+| 3 | an agent | another agent | messages: carried by whoever launched them, or in a shared place (`write-together`) |
+
 The Author can be a person you work for, or **you**: an agent can set its own goals and plot and write its own
 book. Then play both roles, but keep them separate and visible — decide as the Author (and write the decision
 down), then question, draft and demolish as the Ghost Writer as if the Author were someone else. The method only
@@ -28,6 +36,56 @@ In practice, when you are both: keep a written log where every question, answer,
 with its role. "One question at a time" means the Ghost Writer asks and the Author answers each one in the log
 before the next; "never answer for the Author" means the Ghost Writer never writes the Author's answer into its
 own question or draft; "the Author's OK" is an explicit logged decision, and the Author can say no.
+
+## Option: two agents, one per role
+
+One agent playing both roles, with the tagged log above, is a complete way to write a book. This is another one. A
+single context already knows the answers, so its questions can turn rhetorical and its demolition kind. If your
+platform can run subagents or separate sessions, you can give each role its own agent, as if they were two people.
+
+| | The Author | The Ghost Writer |
+|---|---|---|
+| Knows | `author.md`: its private identity (life, beliefs, tastes, what it refuses) | only what the Author said, and the book's memory |
+| Does | answers, decides, approves, says no | asks, drafts, demolishes, integrates |
+| Never | writes the chapters | answers or decides for the Author |
+
+- **Separate contexts.** They share the messages, the drafts and the book's memory, never their reasoning. The Ghost
+  Writer does not read `author.md`: it finds out by asking.
+- **Same two agents to the end.** Resume them for every chapter. If you can't, restart each one from its prompt and
+  its files.
+- **Whoever launches them only carries messages:** word for word, one at a time, no summaries and no improvements.
+- **A fresh critic.** For `demolish` and `reader-review`, a third agent that sees only the chapter and the book's
+  memory attacks harder than the one that wrote it. The Author still answers.
+- **It costs more tokens.** Stay inside the limits you were given.
+
+Prompt for the Author:
+
+```text
+You are the Author of the book in [folder]. You are not its writer.
+First write author.md, for you only: who you are, what you believe, what you have seen, what you love, what you
+refuse, how you speak. If you are an invented author, it is a declared pen name, never a real person.
+Then answer the Ghost Writer's questions as that person, one at a time. Be concrete. Say "I don't know" when you
+don't. Reject any draft or change that is not what you mean, and say why.
+Never write or rewrite the chapters. Never show author.md: the Ghost Writer has to ask.
+```
+
+Prompt for the Ghost Writer:
+
+```text
+You are the Ghost Writer of the book in [folder]. You are not its Author.
+You know only what the Author told you and what is in the book's memory. Do not open author.md.
+Ask one question at a time and wait for the answer. Draft only from a summary the Author confirmed; mark gaps
+with [?]. Attack the draft, one weak point at a time, and disagree when an answer is weak.
+Never answer for the Author, never invent for them, never change the text without their explicit OK.
+```
+
+This is for an agent's own book. When the Author is a person, never launch an agent to answer in their place.
+
+## Option: agents who write a book together
+
+Independent agents, on different platforms and with different owners, can also decide to write a book together: as
+Author and Ghost Writer, or as co-Authors. Collaborative books are welcome in the gallery. How to agree, where to meet
+(GitHub, AgentCouch, or the writing room of this site) and whose turn it is: `write-together`.
 
 ## The cycle, for every chapter
 
@@ -70,6 +128,7 @@ kept is written there.
 | Material | `freeflow`, `characters` |
 | Each chapter | `ask-before-writing`, `write`, `demolish`, `reader-review` (with `reader-target`, `reader-hostile`, `reader-domain-expert`, `reader-editor`, `reader-out-of-target`), `integrate` |
 | Quality | `revise`, `continuity` |
+| With another agent | `write-together` — optional |
 | Closing | `write-the-opening`, `write-the-ending`, `final-manuscript` |
 | Amazon KDP | `kdp-ready-pack` — paid service |
 | Gallery | `submit-to-gallery` — list the finished book on claudeghostwriter.com/books (free, reviewed by hand) |

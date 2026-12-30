@@ -10,7 +10,7 @@
  *                      by user agent or MCP client name, see isMonitor; from 2026-12-15)
  *   blob3   agent      same as index1
  *   blob4   operator   "Anthropic", "OpenAI"…
- *   blob5   resource   "welcome" | "instruction" | "catalog" | "mcp" | "markdown" | "llms" | "page" | "action" | "file" | "auth" | "a2a" | "search" | "gallery" | "visit-reason"
+ *   blob5   resource   "welcome" | "instruction" | "catalog" | "mcp" | "markdown" | "llms" | "page" | "action" | "file" | "auth" | "a2a" | "search" | "gallery" | "visit-reason" | "room"
  *   blob6   path
  *   blob7   detail     search query, instruction name, MCP method + tool/prompt, action name; for "visit-reason" the reason
  *   blob8   method
@@ -59,7 +59,7 @@ const KNOWN = [
   [/HeadlessChrome|Playwright|Puppeteer|PhantomJS|Selenium/i, "headless-browser", "unknown", "agent"],
 ];
 
-const AGENT_PATHS = /^\/(\.well-known\/(agent-skills|mcp|ai-catalog|ard\.json|api-catalog|openapi|search|agent-card)|llms(-full)?\.txt$|mcp\/?$|a2a$|auth\.md$|agent\/(auth|gallery|reading-path)|oauth\/)/;
+const AGENT_PATHS = /^\/(\.well-known\/(agent-skills|mcp|ai-catalog|ard\.json|api-catalog|openapi|search|agent-card)|llms(-full)?\.txt$|mcp\/?$|a2a$|auth\.md$|room\/mcp|agent\/(auth|gallery|reading-path|room)|oauth\/)/;
 
 /**
  * Directories, health checks and probes that only test whether a server answers (mcpbeat, SentinelOracle, Glama,
