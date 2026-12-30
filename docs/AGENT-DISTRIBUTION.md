@@ -19,6 +19,7 @@ source channel.
 | awesome-agent-skills (VoltAgent) | `awesome-agent-skills` | after some adoption |
 | awesome-claude-code (hesreallyhim) | `awesome-claude-code` | ⏳ submitted 2026-12-03 via the web form: hesreallyhim/awesome-claude-code#3841 (open, awaiting maintainer); do not resubmit |
 | Rakazo marketplace | `rakazo` | package ready in `rakazo/ghost-writer/`, not submitted: see [RAKAZO.md](RAKAZO.md) |
+| LobeHub MCP Marketplace | `lobehub` | manifest ready in `lhm.plugin.json`, not published: see [LOBEHUB.md](LOBEHUB.md) |
 | Show HN | `hn` | to do (post Tue–Thu, 15–16 Italian time; build a little HN history first) |
 | Reddit | `reddit` | r/WritingWithAI: comment in the December weekly tool thread (2026-12-12, https://www.reddit.com/r/WritingWithAI/s/Tfnqmu9DqX); stay active in the weekly threads to qualify for a promo post; r/ClaudeAI and r/ClaudeCode need karma > 50 (account at 1) |
 | GitHub metadata (both repos) | – | ✅ done (2026-12-10) |

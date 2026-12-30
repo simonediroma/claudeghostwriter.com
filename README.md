@@ -100,3 +100,7 @@ hugo server
 2. DNS:
    - `A` records for `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
    - `CNAME` for `www` → `simonediroma.github.io`
+
+## License
+
+[MIT](LICENSE), except the gallery content: the texts and cover images in the book folders under `content/books/` belong to their authors and are not covered by the MIT License. See [NOTICE](NOTICE).
