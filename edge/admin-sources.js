@@ -11,6 +11,7 @@
  *           Free plan; referrers are not available there, they are in "web")
  *  search   Google Search Console — searchAnalytics.query with your Google account (OAuth, admin-google.js)
  *           or a service account (JWT RS256)
+ *  kdp      KDP Ready Pack API (repo ghost-writer-kdp-api): D1 aggregates through its Stats entrypoint
  *
  * Every trend is filled day by day (missing days = 0, days before the source's first data = null), then bucketed
  * by `gran` (week = ISO week from Monday).
@@ -333,6 +334,38 @@ export async function traffic(env, r) {
       ...tops,
       ["Countries", map(countries, "country").slice(0, 25), ["country", "requests"], "requests"],
       ["Status codes", map(statuses, "status"), ["status", "requests"], "requests"],
+    ],
+  };
+}
+
+// ---------- KDP Ready Packs (service binding) ----------
+
+/** Packs built by the KDP API. Aggregates and job ids only: the API sends no titles and no emails. */
+export async function kdp(env, r) {
+  const d = await env.KDP.packs({ from: r.from, to: r.to });
+  const pct = (a, b) => (b ? Math.round(100 * a / b) + "%" : "—");
+  const f = d.funnel, p = d.packs;
+  const steps = [["1. job created", f.created], ["2. files uploaded", f.uploaded], ["3. preview started", f.previewed],
+    ["4. pack asked for", f.claimed], ["5. pack built", f.built], ["6. pack downloaded", f.downloaded]];
+  const by = (title, rows, name) => [title, rows.map((x) => ({ [name]: x.name, packs: x.n })), [name, "packs"], "packs"];
+  // Days before the first job are "no data", not zero.
+  const first = d.daily.findIndex((x) => x.jobs || x.packs);
+  return {
+    tiles: [["Packs built", p.built], ["Packs since launch", p.all_time], ["Preview → pack", pct(f.claimed, f.previewed)], ["Downloaded", pct(p.downloaded, p.built)],
+      ["Left an email", pct(p.with_email, p.built)], ["Seconds to build", p.avg_seconds == null ? "—" : Math.round(p.avg_seconds)],
+      ["Running now", d.now.running], ["Failed, all time", d.now.failed, d.now.failed > 0]],
+    sections: [
+      [trendTitle(r), trend(first < 0 ? [] : d.daily.slice(first), r, ["packs", "jobs"]), [label[r.gran], "packs", "jobs"], "packs", "packs built and jobs created, tests excluded"],
+      ["From job to download", steps.map(([step, jobs]) => ({ step, jobs, share: pct(jobs, f.created) })), ["step", "share", "jobs"], "jobs", "jobs created in the period"],
+      ["Clients", d.clients.map((c) => ({ client: c.name, previews: c.previewed, asked_for: c.claimed, built: c.built, job_to_pack: pct(c.built, c.created), jobs: c.created })),
+        ["client", "previews", "asked_for", "built", "job_to_pack", "jobs"], "jobs", "plugin, stand-alone skill, agents; jobs created in the period"],
+      by("Countries", d.by.country, "country"), by("Languages", d.by.language, "language"),
+      by("Formats", d.by.formats, "formats"), by("Trim sizes", d.by.trim, "trim"),
+      ["Latest jobs", d.recent.map((x) => ({ created: iso(new Date(x.created_at * 1000)).replace("T", " ").slice(0, 16), job: "#" + x.id.slice(0, 8),
+        status: x.status + (x.reason ? ` (${x.reason})` : ""), client: x.client, country: x.country, trim: x.trim, pages: x.pages, errors: x.errors,
+        type: x.free ? "free" : x.paid ? "paid" : "", downloads: x.downloads })),
+        ["created", "job", "status", "client", "country", "trim", "pages", "errors", "type", "downloads"], "downloads",
+        `latest 25 whatever the period, UTC; last 24 h: ${num0(d.last_24h.packs)} packs, ${num0(d.last_24h.previews)} previews; downloads = links given out, email scanners included`],
     ],
   };
 }

@@ -68,6 +68,13 @@ name = "ADMIN_LOGIN_LIMIT"
 namespace_id = "1105"
 simple = { limit = 5, period = 60 }
 
+# KDP packs tab of /admin: statistics from the KDP API Worker (repo ghost-writer-kdp-api, class Stats). Deploy that
+# Worker first: without the entrypoint this deploy fails.
+[[services]]
+binding = "KDP"
+service = "ghost-writer-kdp-api"
+entrypoint = "Stats"
+
 # Agent activity log (edge/agents.js, report: edge/agent_report.py)
 [[analytics_engine_datasets]]
 binding = "AGENT_LOG"
