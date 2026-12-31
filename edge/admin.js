@@ -1,7 +1,8 @@
 /**
- * /admin → private dashboard, four tabs (data sources in admin-sources.js):
+ * /admin → private dashboard, five tabs (data sources in admin-sources.js):
  *   web      Cloudflare Web Analytics (real visitors)       traffic  Cloudflare zone traffic (all requests)
  *   search   Google Search Console                          agents   agent log + MCP telemetry (Analytics Engine)
+ *   kdp      KDP Ready Packs built by the API (service binding KDP, entrypoint Stats of ghost-writer-kdp-api)
  * Login form and session cookie in admin-auth.js (password = ADMIN_PASSWORD secret). Server-rendered HTML, no JS.
  *
  * Secrets (Cloudflare dashboard → Worker → Settings → Variables and Secrets, type Secret):
@@ -12,14 +13,14 @@
  *     GSC_OAUTH_CLIENT_ID, GSC_OAUTH_CLIENT_SECRET, then GSC_REFRESH_TOKEN from /admin/google/connect —
  *   or GSC_SERVICE_ACCOUNT: service account JSON key, added as a user of the Search Console property.
  * Vars (wrangler.toml): CF_ZONE_ID, CF_WEB_ANALYTICS_SITE_TAG, GSC_SITE.
- * Query string: ?tab=web|traffic|search|agents&from=YYYY-MM-DD&to=YYYY-MM-DD&gran=day|week|month
+ * Query string: ?tab=web|traffic|search|agents|kdp&from=YYYY-MM-DD&to=YYYY-MM-DD&gran=day|week|month
  *   (default: the last 28 days up to today, daily; at most 16 months back).
  */
 import * as sources from "./admin-sources.js";
 import { handleLogin } from "./admin-auth.js";
 import { handleGoogle, oauthConfigured } from "./admin-google.js";
 
-const TABS = { web: "Web visitors", traffic: "Cloudflare traffic", search: "Search Console", agents: "Agents & MCP" };
+const TABS = { web: "Web visitors", traffic: "Cloudflare traffic", search: "Search Console", agents: "Agents & MCP", kdp: "KDP packs" };
 
 export async function handleAdmin(req, url, env, host) {
   const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" };
@@ -36,7 +37,9 @@ export async function handleAdmin(req, url, env, host) {
       ? `<section><h2>Connect your Google account</h2><p>Read-only access to Search Console, asked once.</p>
 <p><a class="btn" href="/admin/google/connect">Connect Google account</a></p></section>`
       : `<p class="warn">Set the GSC_OAUTH_CLIENT_ID and GSC_OAUTH_CLIENT_SECRET secrets, then come back here to connect your Google account.</p>`;
-  } else if (tab !== "search" && (!env.CF_ACCOUNT_ID || !env.CF_ANALYTICS_TOKEN)) {
+  } else if (tab === "kdp" && !env.KDP) {
+    body = `<p class="warn">The KDP service binding is missing (edge/wrangler.toml).</p>`;
+  } else if (tab !== "search" && tab !== "kdp" && (!env.CF_ACCOUNT_ID || !env.CF_ANALYTICS_TOKEN)) {
     body = `<p class="warn">Set the CF_ACCOUNT_ID and CF_ANALYTICS_TOKEN secrets to read the data.</p>`;
   } else {
     try {
