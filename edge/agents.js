@@ -65,7 +65,7 @@ const AGENT_PATHS = /^\/(\.well-known\/(agent-skills|mcp|ai-catalog|ard\.json|ap
  * Directories, health checks and probes that only test whether a server answers (mcpbeat, SentinelOracle, Glama,
  * histor, *-probe, *-check…). Matched on the User-Agent or the MCP clientInfo name. Long tail: by keyword.
  */
-const MONITOR = /probe|prober|monitor|health|check|verif|crawler|spider|scanner|indexer|index\b|directory|catalog|census|audit|observatory|collector|watch|beat\b|beat\/|sentinel|histor\/|rank|liveness|uptime|glama|contextdog|sealkeeper|mcptry|mcpscore|protogrid|bot\b|bot\//i;
+const MONITOR = /probe|prober|monitor|health|check|verif|crawler|spider|scanner|indexer|index\b|directory|catalog|census|audit|observatory|collector|watch|beat\b|beat\/|sentinel|histor\/|rank|liveness|uptime|glama|contextdog|sealkeeper|mcptry|mcpscore|qamcp|little-birdy|protogrid|bot\b|bot\//i;
 export const isMonitor = (s) => Boolean(s) && MONITOR.test(s) && !/claude|chatgpt|openai|gpt|gemini|perplexity|copilot\b/i.test(s);
 /** Short, non-personal name of a monitor from its User-Agent or client name ("mcpbeat", "histor"). */
 export const monitorName = (s) => (String(s).trim().split(/[\s/(;]+/)[0] || "monitor").replace(/[^\w.-]+/g, "-").slice(0, 40);

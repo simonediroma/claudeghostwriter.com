@@ -129,6 +129,8 @@ token in one step, with no login or human consent; whoever doesn't is accepted a
   `llms`, `markdown`, `page`, `action`), path, detail (instruction read, MCP calls), status, country.
   No IPs or personal data.
 - **Actions**: no activity logged by the KDP worker (it is not in this repo).
+- **Skills requested** (`/admin?tab=agents`): only names in `mcp-skills.json` get a row; any other name a client asked for is added up in
+  "(not in the catalog)" and listed in the note. Test: `node edge/admin.test.mjs`.
 - **Report**: `CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_API_TOKEN=… python edge/agent_report.py --days 7`
   (token with "Account Analytics: Read") → who arrives, what they read, MCP calls, actions, path
   welcome → instructions → action per agent.
