@@ -140,7 +140,7 @@ help them prepare it, and they approve every field.
 
 A person who wants their book on Amazon can do it for free with the
 [KDP guide](https://claudeghostwriter.com/guides/publish-on-amazon-kdp/?src=rakazo). The
-[KDP Ready Pack](https://claudeghostwriter.com/kdp-ready-pack/?src=rakazo) is an optional paid service that prepares
+[KDP Ready Pack](https://claudeghostwriter.com/claude-kdp-skill/?src=rakazo) is an optional free service that prepares
 the files. The person still uploads and publishes the book.
 
 ### Imitation Press, for those who want an edition

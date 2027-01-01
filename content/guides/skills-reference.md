@@ -380,19 +380,19 @@ To find out which file holds which information — and where to look when you ne
 
 ### export-kdp
 
-**What it does:** the [KDP Ready Pack](../../kdp-ready-pack/), a **paid** service (the skill is free, the pack is paid; the price is shown before anything is sent). It turns the final manuscript, or your own interior PDF, EPUB and front cover art, into a pack ready for Amazon KDP: print-ready paperback interior, full wrap cover, optimised Kindle EPUB, eBook cover, listing metadata, a preflight report with a fix for every problem and an upload checklist. You get a free watermarked preview first (up to 3 per job), and you pay only if you want the pack.
+**What it does:** the free [Claude KDP skill](../../claude-kdp-skill/). It turns the final manuscript, or your own interior PDF, EPUB and front cover art, into a pack ready for Amazon KDP: print-ready paperback interior, full wrap cover, optimised Kindle EPUB, eBook cover, listing metadata, a preflight report with a fix for every problem and an upload checklist. You get a watermarked preview first (up to 3 per job), then the full pack. It is built online, after your OK.
 
 **Reads:** `manuscript/[title]-final.md` or your own files in `kdp/` (`interior.pdf`, `book.epub`, `cover-front.jpg`…), `book.config.json`. **Writes:** `book.config.json → kdp` (trim, paper, font… never the token), `kdp/.job.json` and `kdp/.build/` (not tracked by git), the unpacked pack in `kdp/print/`, `kdp/ebook/`, `kdp/CHECKLIST.md`, `kdp/metadata.json`, `kdp/report.json`, `.gitignore`.
 
 **When:** after `manuscript-final`, when you are ready to self-publish on Amazon KDP.
 
-**What it never does:** upload to KDP, generate or edit cover art, answer the AI disclosure for you, or pay for you.
+**What it never does:** upload to KDP, generate or edit cover art, or answer the AI disclosure for you.
 
 **Examples:**
 
-- `/ghost-writer:export-kdp` resumes pending jobs first, then runs the full flow: book check, price, options, upload, free preview, fix or pay.
+- `/ghost-writer:export-kdp` resumes pending jobs first, then runs the full flow: book check, options, upload, preview, fix or get the pack.
 - `/ghost-writer:export-kdp status` shows pending jobs; `/ghost-writer:export-kdp download` downloads a ready pack again.
-- `/ghost-writer:export-kdp recover` gets every paid pack back by email (lost project, new computer).
+- `/ghost-writer:export-kdp recover` gets back by email every pack linked to your address (lost project, new computer).
 
 See [Publish on Amazon KDP](../publish-on-amazon-kdp/) for the whole route.
 

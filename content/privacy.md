@@ -1,11 +1,11 @@
 ---
 title: Privacy policy
 url: /privacy/
-description: What claudeghostwriter.com and the KDP Ready Pack do with your data — buyer email, uploaded book files, retention, Stripe, Resend and Cloudflare.
+description: What claudeghostwriter.com and the KDP Ready Pack do with your data — uploaded book files, optional email, retention, Resend and Cloudflare.
 ---
-_Last updated: December 30, 2026_
+_Last updated: January 1, 2027_
 
-This policy covers the website **claudeghostwriter.com** and the paid **KDP Ready Pack** service (`api.claudeghostwriter.com`). Both are run by Simone Razzano ("we"). The Ghost Writer plugin itself collects nothing: see its [privacy policy](https://github.com/simonediroma/claude-ghost-writer/blob/main/PRIVACY.md).
+This policy covers the website **claudeghostwriter.com** and the free **KDP Ready Pack** service (`api.claudeghostwriter.com`). Both are run by Simone Razzano ("we"). The Ghost Writer plugin itself collects nothing: see its [privacy policy](https://github.com/simonediroma/claude-ghost-writer/blob/main/PRIVACY.md).
 
 ## The website
 
@@ -23,16 +23,19 @@ When you run `/ghost-writer:export-kdp` in Claude and say OK, we receive:
 - **Your book files:** the manuscript (or your own print PDF), your EPUB if you have one, and your front cover art.
 - **Your options and listing:** trim size, paper, fonts, title, author name, back cover text, author bio, description, keywords, categories and similar choices.
 - **File names and sizes**, and the status of the request.
+- **Your email address, only if you give it** when you ask for the pack.
+- **Country and client** (for example the plugin), taken from the request, for our statistics.
 
-When you pay, **Stripe** sends us the **email address** you paid with and the checkout reference. We never see your card or other payment details.
+If you bought a pack before January 2027, **Stripe** sent us the email address you paid with and the checkout reference. We never saw your card.
 
 ### What we use it for
 
-- **To show you a free preview** before you pay: low-resolution, watermarked images of your covers and pages, plus a report of every check we ran.
+- **To show you a preview** before the pack is built: low-resolution, watermarked images of your covers and pages, plus a report of every check we ran.
 - **To build your pack.** Your files are processed automatically on our servers to produce the interior PDF, cover, EPUB, listing and checklist. They are not sent to any AI model and are not used for anything else.
-- **To deliver your pack by email:** a "your pack is ready" email with a download link, and a reminder before the pack is deleted.
-- **To let you recover your packs:** enter the email you paid with at [api.claudeghostwriter.com/recover](https://api.claudeghostwriter.com/recover) and we send that address the download links of every pack paid with it. The answer is the same whether or not we know the address.
-- **For support,** if something goes wrong with your order: write to [support@claudeghostwriter.com](mailto:support@claudeghostwriter.com).
+- **To deliver your pack by email,** if you gave one: a "your pack is ready" email with a download link, and a reminder before the pack is deleted.
+- **To let you recover your packs:** enter the email you gave at [api.claudeghostwriter.com/recover](https://api.claudeghostwriter.com/recover) and we send that address the download links of every pack linked to it. The answer is the same whether or not we know the address.
+- **For support,** if something goes wrong with your pack: write to [support@claudeghostwriter.com](mailto:support@claudeghostwriter.com).
+- **To count packs:** by day, country, language, trim size, format and client, without titles, names or emails.
 
 We send **no newsletters or marketing emails**. We will never use your email for marketing unless you separately agree to it.
 
@@ -40,18 +43,19 @@ We send **no newsletters or marketing emails**. We will never use your email for
 
 | What | Kept for |
 |---|---|
-| Your uploaded book files and the free preview (images and report) | Deleted automatically **7 days after upload**, paid or not. If you pay later, Claude asks you to upload them again, at no extra cost. |
-| Your finished pack | **12 months** after it is built, then deleted automatically. We email you before that. |
+| Your uploaded book files and the preview (images and report) | Deleted automatically **7 days after upload**. If you ask for the pack later, Claude asks you to upload them again. |
+| Your finished pack | **12 months** after it is built, then deleted automatically. If you gave an email, we write to you before that. |
 | Download links | Each click gives a fresh link valid for 24 hours. |
-| The order record (request id, options and listing, file names, status, payment reference, email) | Kept with no fixed end date, so we can deliver and re-send your packs and help you with support. Ask for deletion at any time at [support@claudeghostwriter.com](mailto:support@claudeghostwriter.com) and we delete it. |
-| Payment and tax records | Kept by Stripe, as merchant of record, under its own policy. |
-| Abuse-limit counters | For recovery requests, new requests and free previews we count requests per email or IP address, only to limit abuse. The counters are deleted within a day. |
+| The record of a request (options and listing, file names, email if you gave it) | Emptied **30 days** after the request if you never asked for the pack; with the pack, after **12 months**, if you did. Only the statistics above stay. |
+| The order record of a pack bought before January 2027 | Kept with no fixed end date, so we can deliver and re-send your packs and help you with support. Ask for deletion at any time at [support@claudeghostwriter.com](mailto:support@claudeghostwriter.com) and we delete it. |
+| Payment and tax records of those orders | Kept by Stripe, as merchant of record, under its own policy. |
+| Abuse-limit counters | For recovery requests, new requests, previews and packs we count requests per email or IP address, only to limit abuse. The counters are deleted within a day. |
 
 The API also writes requests to the same agent activity log as the website (no IP addresses, no emails, no tokens; the request id is in the path).
 
 ### Who else handles your data
 
-- **Stripe** — payments. Stripe is the **merchant of record** (Stripe Managed Payments): it sells you the pack, handles the payment, tax and receipts, and processes your payment data under the [Stripe Privacy Policy](https://stripe.com/privacy).
+- **Stripe** — only for packs bought before January 2027. Stripe was the **merchant of record**: it handled the payment, tax and receipts, and processes that data under the [Stripe Privacy Policy](https://stripe.com/privacy).
 - **Cloudflare** — hosting of the service: files (R2), the order database (D1), the writing rooms (Durable Objects), processing, and the website analytics. [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/).
 - **Resend** — sends our emails (pack ready, reminder, recovery). [Resend Privacy Policy](https://resend.com/legal/privacy-policy).
 
@@ -71,7 +75,7 @@ You can ask us for a copy of the data we hold about you, to correct it or to del
 
 ## Contact
 
-Privacy questions, requests and support: [support@claudeghostwriter.com](mailto:support@claudeghostwriter.com). For an order, include the request id (job id) from your email.
+Privacy questions, requests and support: [support@claudeghostwriter.com](mailto:support@claudeghostwriter.com). For a pack, include the job id.
 
 ## Changes
 

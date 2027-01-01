@@ -39,6 +39,9 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return handleAdmin(req, url, env, new URL(env.BASE || url.origin).host); // not logged
+    // The KDP page moved (2027-01); ?src= and the Markdown version follow.
+    const moved = url.pathname.match(/^\/kdp-ready-pack(\/(?:index\.md)?)?$/);
+    if (moved && (req.method === "GET" || req.method === "HEAD")) return Response.redirect(`${env.BASE || url.origin}/claude-kdp-skill${moved[1] || "/"}${url.search}`, 301);
     const who = classify(req, url);
     const id = await identify(req, env);
     if (id.signal) {

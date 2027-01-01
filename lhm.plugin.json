@@ -49,7 +49,7 @@
     {
       "name": "read_instruction",
       "title": "Read a Ghost Writer guide",
-      "description": "Returns the full Markdown text of one Ghost Writer guide, by name. The kdp-ready-pack guide covers the paid service for Amazon KDP: price, free preview, request, and how an agent can pay with a person's approval. This tool only returns text: it never buys or sends anything.",
+      "description": "Returns the full Markdown text of one Ghost Writer guide, by name. The kdp-ready-pack guide covers the free service for Amazon KDP: what to send, preview, request and download. This tool only returns text: it never sends anything.",
       "inputSchema": {
         "type": "object",
         "properties": {

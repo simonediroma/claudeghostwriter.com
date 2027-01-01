@@ -15,4 +15,4 @@
 - q: Where is my book stored?
   a: In your own folder, as plain text files — chapters, outline and book memory. Nothing is locked into a proprietary format.
 - q: Can I publish the book?
-  a: Yes. Export to PDF, EPUB and DOCX, and follow the guide to publishing on Amazon KDP. The optional, paid KDP Ready Pack prepares every file Amazon asks for.
+  a: Yes. Export to PDF, EPUB and DOCX, and follow the guide to publishing on Amazon KDP. The free [Claude KDP skill](/claude-kdp-skill/) prepares every file Amazon asks for.

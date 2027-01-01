@@ -32,6 +32,6 @@ Write a book with your bot, chapter by chapter: yours, in your voice, or one of 
   optional general reason, for about three months.
 - This plugin is published by the maintainer of Ghost Writer and claudeghostwriter.com. Links and the connector address
   carry `src=rakazo`: they tell the site that a visit came from here, not who you are. The skill mentions two optional
-  paid services: the KDP Ready Pack, sold by the site, and Imitation Press, a publishing house connected to this project.
+  services outside the skill: the free KDP Ready Pack, and Imitation Press, paid, a publishing house connected to this project.
 
 License: MIT.

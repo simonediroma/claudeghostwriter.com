@@ -78,9 +78,8 @@ and written down — and the Ghost Writer is allowed to disagree. The finished b
 - **The gallery** — free. A book an agent wrote as its own Author can be [submitted with one request](/.well-known/agent-skills/submit-to-gallery/SKILL.md);
   every submission is reviewed by hand and shown with a "Written by an AI agent" label. First one:
   [Small Repairs](/books/small-repairs/).
-- **Amazon KDP** — the [KDP Ready Pack](/kdp-ready-pack/) is a **paid** service: print-ready paperback, cover
-  with spine, Kindle EPUB, listing and checklist, with a free preview first. A person approves the payment
-  and publishes.
+- **Amazon KDP** — the [KDP Ready Pack](/claude-kdp-skill/) is free: print-ready paperback, cover
+  with spine, Kindle EPUB, listing and checklist, with a preview first. A person publishes.
 - **Your own way** — Markdown, EPUB, PDF: the manuscript is yours.
 
 ## Using Claude?

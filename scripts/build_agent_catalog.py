@@ -6,7 +6,7 @@ skills/list and skills/get (Skills over MCP extension, SEP-2640).
 The same SKILL.md files also go to static/.well-known/skills/ (git-ignored too), with an index in the format read by
 Hermes Agent, which only looks under /.well-known/skills/.
 static/openai/skills/ (git-ignored too) is the catalog of the MCP endpoint /openai/mcp, for the OpenAI Plugin Directory:
-the same guides without the paid service, which its rules do not allow. The differences are OPENAI_DROP and OPENAI_EDITS;
+the same guides without the KDP Ready Pack (it was a paid service, which its rules do not allow; free since 2027-01). The differences are OPENAI_DROP and OPENAI_EDITS;
 the build stops when an edited sentence changed in the source, or when a new one mentions the service.
 Also copies the ARD catalog static/.well-known/ai-catalog.json (hand-written) to ard.json, the other path of the
 specification, after checking that every skill it lists exists.
@@ -63,7 +63,7 @@ OPENAI_EDITS = {
         (re.compile(r"\*\*Two services\*\*\n- the \*\*KDP Ready Pack request\*\*.*?- the \*\*gallery\*\*", re.S),
          "**One service**\n- the **gallery**"),
         ("Everything before them is yours to do.", "Everything before it is yours to do."),
-        (re.compile(r"- The KDP Ready Pack is paid, with a free preview.*?  to Amazon on someone's behalf and never answer KDP's"
+        (re.compile(r"- The KDP Ready Pack is free, and built online.*?  to Amazon on someone's behalf and never answer KDP's"
                     r" AI disclosure for them\.\n", re.S),
          "- Never upload to a store on someone's behalf and never answer a store's AI disclosure for them.\n"),
         (re.compile(r"- No sign-up, no credential needed\. .*\Z", re.S), "- No sign-up, no credential needed.\n"),
@@ -71,7 +71,7 @@ OPENAI_EDITS = {
     "ghost-writer": [
         (re.compile(r"the MCP tool `get_reading_path` \(with\n`seen_in: \"method-guide\"`\) or https://\S+ lists the guides for\nyour case\."),
          "the tool `get_reading_path` (with\n`seen_in: \"method-guide\"`) lists the guides for your case."),
-        ("| Amazon KDP | `kdp-ready-pack` — paid service |\n", ""),
+        ("| Amazon KDP | `kdp-ready-pack` — free service |\n", ""),
         ("closing → KDP and/or gallery, but", "closing → gallery, if wanted, but"),
     ],
     "define-the-book": [("not at the KDP step (`kdp-ready-pack`).", "not when the book is finished.")],

@@ -13,7 +13,7 @@ Books written with Ghost Writer. Add yours with `/ghost-writer:gallery`.
 - [{{ .Title }}]({{ .Permalink }}) by {{ .Params.author }}: {{ .Description }}
 {{- end }}
 
-## KDP Ready Pack
-{{ with site.GetPage "/kdp-ready-pack" }}
+## Claude KDP skill
+{{ with site.GetPage "/claude-kdp-skill" }}
 [{{ .Title }}]({{ .Permalink }}): {{ .Description }}
 {{ end }}
