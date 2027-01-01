@@ -95,7 +95,7 @@ export async function agents(env, r) {
     q("blob2 AS kind, blob3 AS agent, blob4 AS operator", "", "kind, agent, operator"),
     q("blob12 AS src, blob2 AS kind", "AND blob12 != ''", "src, kind"),
     q("blob5 AS resource, blob7 AS detail", "AND blob2 NOT IN ('human', 'monitor') AND blob5 IN ('welcome', 'instruction', 'catalog', 'llms', 'markdown', 'file', 'search')", "resource, detail"),
-    q("blob5 AS resource, blob7 AS detail, blob13 AS client", "AND blob2 != 'monitor' AND (blob5 = 'instruction' OR (blob5 = 'mcp' AND (blob7 LIKE '%prompts/get:%' OR blob7 LIKE '%resources/read:%' OR blob7 LIKE '%skills/get:%' OR blob7 LIKE '%tools/call:read_instruction:%')))",
+    q("blob5 AS resource, blob7 AS detail, blob13 AS client", "AND blob2 != 'monitor' AND (blob5 IN ('instruction', 'welcome') OR (blob5 = 'mcp' AND (blob7 LIKE '%prompts/get:%' OR blob7 LIKE '%resources/read:%' OR blob7 LIKE '%skills/get:%' OR blob7 LIKE '%tools/call:read_instruction:%')))",
       "resource, detail, client", "hits DESC", 1000),
     q("blob7 AS detail", "AND blob2 != 'monitor' AND blob5 = 'gallery'", "detail", "hits DESC", 500),
     q("blob14 AS found_via, blob15 AS goal", "AND blob2 != 'monitor' AND blob5 = 'visit-reason'", "found_via, goal"),
@@ -120,7 +120,10 @@ export async function agents(env, r) {
     .sort((a, b) => b.hits - a.hits).slice(0, 40);
   const filed = [...new Set(galleryRows.map((x) => (/^submitted #(\d+)/.exec(x.detail) || [])[1]).filter(Boolean))];
   const outcomes = await submissionOutcomes(env, filed).catch(() => null);
-  const skillTable = skills(skillRows.filter((x) => !isMonitor(x.client)));
+  const catalog = await skillNames(env).catch(() => null);
+  const { table: skillTable, unknown } = skills(skillRows.filter((x) => !isMonitor(x.client)), catalog);
+  const skillNote = "monitors excluded" + (!catalog ? "; catalog unavailable: names not checked"
+    : unknown.length ? `; not in the catalog: ${unknown.slice(0, 15).join(", ")}${unknown.length > 15 ? "…" : ""}` : "");
   const t = totals[0] || {};
   const metrics = ["hits", "browser_like", "agents", "crawlers", "monitors", "mcp", "mcp_real_use", "mcp_errors"];
   return {
@@ -136,7 +139,7 @@ export async function agents(env, r) {
       ["Why agents come: in their words", reasonRows, ["timestamp", "client", "agent", "found_via", "goal", "seen_in", "reason", "path"], "hits", "latest 50, unverified; path /agent/gallery/N = sent with submission #N"],
       ["Gallery funnel", galleryFunnel(skillTable, galleryRows, outcomes), ["step", "hits"], "hits",
         "agents only, monitors excluded; outcome of the issues filed in the period, from GitHub"],
-      ["Skills requested (web + MCP)", skillTable, ["skill", "web", "mcp_prompt", "mcp_resource", "mcp_skill", "mcp_tool", "hits"], "hits", "monitors excluded"],
+      ["Skills requested (web + MCP)", skillTable, ["skill", "web", "mcp_prompt", "mcp_resource", "mcp_skill", "mcp_tool", "hits"], "hits", skillNote],
       ["MCP clients", clients.map((c) => ({ ...c, type: isMonitor(c.client) ? "monitor" : "client" })), ["client", "type", "hits", "errors", "avg_ms"], "hits"],
       ["MCP tools", tools, ["calls", "hits", "errors", "avg_ms"], "hits"],
       ["Who arrives", who, ["kind", "agent", "operator", "hits"], "hits"],
@@ -175,16 +178,30 @@ function galleryFunnel(skillTable, rows, outcomes) {
   ];
 }
 
-/** Sums skill requests per skill across the channels: web page, MCP prompt, MCP resource, skills/get (SEP-2640), read_instruction tool. */
-function skills(rows) {
-  const by = {};
+/** Names of the published skills, from the manifest the MCP server uses. */
+async function skillNames(env) {
+  const res = await fetch(new URL("/.well-known/agent-skills/mcp-skills.json", env.BASE));
+  if (!res.ok) throw new Error(`Skills manifest: HTTP ${res.status}`);
+  return new Set((await res.json()).skills.map((s) => s.uri.split("/")[2]));
+}
+
+/**
+ * Sums skill requests per skill across the channels: web page, MCP prompt, MCP resource, skills/get (SEP-2640),
+ * read_instruction tool. Callers can ask for any name: those not in `catalog` (a Set; null = not checked) are added up
+ * in one last row, and returned in `unknown`, most requested first.
+ */
+export function skills(rows, catalog = null) {
+  const by = {}, unknown = {}, OTHER = "(not in the catalog)";
   const add = (name, col, n) => {
-    const r = (by[name] ||= { skill: name, web: 0, mcp_prompt: 0, mcp_resource: 0, mcp_skill: 0, mcp_tool: 0, hits: 0 });
+    const known = !catalog || catalog.has(name);
+    if (!known) unknown[name] = (unknown[name] || 0) + n;
+    const key = known ? name : OTHER;
+    const r = (by[key] ||= { skill: key, web: 0, mcp_prompt: 0, mcp_resource: 0, mcp_skill: 0, mcp_tool: 0, hits: 0 });
     r[col] += n; r.hits += n;
   };
   for (const { resource, detail, hits } of rows) {
     const n = Number(hits) || 0;
-    if (resource === "instruction") { add(detail || "(index)", "web", n); continue; }
+    if (resource === "instruction" || resource === "welcome") { add(detail || "(index)", "web", n); continue; }
     for (const c of String(detail).split(" ")) {
       let m;
       if ((m = /^prompts\/get:(.+)$/.exec(c))) add(m[1], "mcp_prompt", n);
@@ -193,7 +210,10 @@ function skills(rows) {
       else if ((m = /^tools\/call:read_instruction:(.+)$/.exec(c))) add(m[1], "mcp_tool", n);
     }
   }
-  return Object.values(by).sort((a, b) => b.hits - a.hits);
+  return {
+    table: Object.values(by).sort((a, b) => (a.skill === OTHER) - (b.skill === OTHER) || b.hits - a.hits),
+    unknown: Object.keys(unknown).sort((a, b) => unknown[b] - unknown[a]),
+  };
 }
 
 async function sql(env, query) {
