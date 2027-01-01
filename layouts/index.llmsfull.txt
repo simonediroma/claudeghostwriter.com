@@ -8,7 +8,7 @@ Source: {{ .Permalink }}
 
 {{ .RawContent }}
 {{ end }}
-{{- with site.GetPage "/kdp-ready-pack" }}
+{{- with site.GetPage "/claude-kdp-skill" }}
 ---
 
 # {{ .Title }}

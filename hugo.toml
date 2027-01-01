@@ -79,8 +79,8 @@ disableKinds = ["RSS"]
     [menus.main.params]
       keep = true
   [[menus.main]]
-    name = "KDP"
-    pageRef = "/kdp-ready-pack"
+    name = "KDP skill"
+    pageRef = "/claude-kdp-skill"
     weight = 35
     [menus.main.params]
       keep = true

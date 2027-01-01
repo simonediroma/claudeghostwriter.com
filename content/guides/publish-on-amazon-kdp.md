@@ -1,13 +1,16 @@
 ---
-title: Publish on Amazon KDP
-description: Take your finished Ghost Writer manuscript to Amazon Kindle Direct Publishing — Kindle eBook and paperback, files, cover, metadata, AI disclosure and pricing.
+title: Publish on Amazon KDP with Claude
+seoTitle: "Amazon KDP with Claude: publish your book step by step"
+description: How to publish a book on Amazon KDP with Claude. A free skill prepares the paperback, cover, Kindle eBook and listing; then account, AI disclosure, pricing and review.
 date: 2026-11-30
 weight: 6
 level: Publishing
 ---
-Kindle Direct Publishing (KDP) is Amazon's free self-publishing platform. You upload a manuscript and a cover, set a price, and your book goes on sale on Amazon worldwide as a Kindle eBook, a paperback, or both. This guide takes you from the files Ghost Writer produces to a live book page.
+You can use Claude to get a book ready for Amazon KDP: it formats the files, drafts the listing and explains the AI question. You still upload and publish the book yourself. This guide covers the whole route, from a finished manuscript to a live book page.
 
-> **Prefer to skip the formatting?** The [KDP Ready Pack](/kdp-ready-pack/) is a paid service (launch price $23 per book, then $29) that builds the paperback interior, the full wrap cover, the Kindle EPUB, the listing and a checklist from your Ghost Writer project, with a free preview first. This guide stays the free, do-it-yourself path.
+Kindle Direct Publishing (KDP) is Amazon's free self-publishing platform. You upload a manuscript and a cover, set a price, and your book goes on sale as a Kindle eBook, a paperback, or both.
+
+> **The fast way:** the free [Claude KDP skill](/claude-kdp-skill/) does steps 2, 3 and 5 below and builds the full cover around your front art. Run `/ghost-writer:export-kdp`, look at the preview, get the pack, then go to step 6. The rest of this guide also shows how to do it by hand.
 
 > **Rules change.** KDP updates its requirements, royalty rates and limits regularly. The numbers below were correct when this guide was written: always double-check them in the [KDP Help pages](https://kdp.amazon.com/help) before you publish.
 

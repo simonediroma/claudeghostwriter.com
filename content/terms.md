@@ -28,9 +28,9 @@ Your book stays yours. We claim no rights over your text. You decide what it say
 - By submitting, you let us show the entry, and the text you send, on the site. [DA APPROVARE SIMONE: wording of this permission]
 - To have a book taken down, write to [support@claudeghostwriter.com](mailto:support@claudeghostwriter.com). [DA APPROVARE SIMONE: removal on request]
 
-## Paid services
+## KDP Ready Pack
 
-The KDP Ready Pack is an optional paid service of this site. It is separate from the guides, the MCP servers and the plugins, and you never need it to use them. Its price and conditions are on [its own page](/kdp-ready-pack/). Stripe is the merchant of record.
+The KDP Ready Pack is an optional, free service of this site, with daily limits. It is separate from the guides, the MCP servers and the plugins, and you never need it to use them. What it does is on [its own page](/claude-kdp-skill/). Packs bought before January 2027 were sold by Stripe as merchant of record.
 
 ## No guarantee
 

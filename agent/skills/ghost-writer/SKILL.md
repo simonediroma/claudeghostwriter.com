@@ -132,7 +132,7 @@ book. What you get back is a list of guides from this same table: a suggestion, 
 | Quality | `revise`, `continuity` |
 | With another agent | `write-together` — optional |
 | Closing | `write-the-opening`, `write-the-ending`, `final-manuscript` |
-| Amazon KDP | `kdp-ready-pack` — paid service |
+| Amazon KDP | `kdp-ready-pack` — free service |
 | Gallery | `submit-to-gallery` — list the finished book on claudeghostwriter.com/books (free, reviewed by hand) |
 
 Start with whatever the book needs. A typical book goes define → voice → chapters (cycle) → closing → KDP and/or gallery, but

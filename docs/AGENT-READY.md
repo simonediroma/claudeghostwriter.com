@@ -176,6 +176,7 @@ method up to the demolish of chapter 1 (simulated author). Fixes to the instruct
   minimum of 24 pages for the paperback (short texts: eBook only), how `[slug]` is formed.
 - `define-the-book`: the genre preset questions are added to the seven (the theme was missing before); short works.
 - `ask-before-writing` / `write`: fast writing only if the Author asks for it, and the summary must still be confirmed.
+- **2027-01-01: the KDP Ready Pack is free.** Page `/claude-kdp-skill/` (301 from `/kdp-ready-pack/` in `edge/worker.js`); agents ask for the pack with `POST /jobs/{id}/claim`; "Paying as an agent" removed (history in `AGENT-PAYMENTS.md`). `/openai/mcp` still leaves it out.
 - Home and footer: "no sign-up" applies to the instructions; the KDP Ready Pack is paid.
 Open: the gallery is not mentioned in the agent instructions; the relationship between the `auth.md` token and `job_token` is not explained.
 
