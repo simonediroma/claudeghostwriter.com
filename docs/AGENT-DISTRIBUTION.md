@@ -24,6 +24,8 @@ source channel.
 | Reddit | `reddit` | r/WritingWithAI: comment in the December weekly tool thread (2026-12-12, https://www.reddit.com/r/WritingWithAI/s/Tfnqmu9DqX); stay active in the weekly threads to qualify for a promo post; r/ClaudeAI and r/ClaudeCode need karma > 50 (account at 1) |
 | GitHub metadata (both repos) | – | ✅ done (2026-12-10) |
 
+**2027-01: the KDP Ready Pack is free.** What changed, and what to update in each channel: [HANDOFF-KDP-FREE.md](HANDOFF-KDP-FREE.md).
+
 **Audit of 2026-12-30.** `/mcp` has not changed: 4 tools, guides only. The main listing may mention the guide for two
 agents, never the endpoint of the writing room. To correct by hand: mcp.so and cline/mcp-marketplace#5152 say "three
 read-only tools"; the server has three read-only tools plus `get_reading_path`, which records why the agent came.
