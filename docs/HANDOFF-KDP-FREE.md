@@ -60,7 +60,7 @@ Text for mcp.so, `read_instruction`:
 
 ## 5. New listing: the stand-alone skill
 
-Repository `simonediroma/claude-kdp-skill`, skill `kdp-formatter`, version 1.0.0. **Start only when the repository is public
+Repository `simonediroma/kdp-formatter`, skill `kdp-formatter`, version 1.0.0. **Start only when the repository is public
 and its tests are green.** It works with any book (Word, Markdown, PDF, EPUB), without the Ghost Writer plugin.
 
 - **Name:** KDP Formatter (slug `kdp-formatter`). Where a longer title is allowed: "Claude KDP Skill: format a book for Amazon KDP".
@@ -71,15 +71,15 @@ and its tests are green.** It works with any book (Word, Markdown, PDF, EPUB), w
 
 Order, one at a time:
 
-1. **skills.sh**: no form. `npx skills add simonediroma/claude-kdp-skill` from a real installation; the listing follows the
+1. **skills.sh**: no form. `npx skills add simonediroma/kdp-formatter` from a real installation; the listing follows the
    installs. Never inflate them.
 2. **ClawHub**, same rules as in [CLAWHUB.md](CLAWHUB.md) (dry run, `whoami`, MIT-0 licence accepted by the maintainer):
    ```bash
-   git clone https://github.com/simonediroma/claude-kdp-skill && cd claude-kdp-skill
+   git clone https://github.com/simonediroma/kdp-formatter && cd kdp-formatter
    clawhub skill publish ./skills/kdp-formatter \
      --owner simonediroma --slug kdp-formatter --name "KDP Formatter" --version 1.0.0 \
      --topics amazon-kdp,self-publishing,book-formatting,epub,book-cover \
-     --source-repo simonediroma/claude-kdp-skill --source-commit "$(git rev-parse HEAD)" \
+     --source-repo simonediroma/kdp-formatter --source-commit "$(git rev-parse HEAD)" \
      --source-ref main --source-path skills/kdp-formatter \
      --changelog "First version." --dry-run
    ```
@@ -96,7 +96,7 @@ Once a week, and after every release of the plugin or of the skill:
 
 1. `curl -s https://api.claudeghostwriter.com/pricing` → `"free": true`. **If not, stop and tell the maintainer**: every
    text here would be wrong.
-2. Compare the versions in the listings with `plugin.json` in `claude-ghost-writer` and in `claude-kdp-skill`.
+2. Compare the versions in the listings with `plugin.json` in `claude-ghost-writer` and in `kdp-formatter`.
 3. Search the listings for the words to remove (section 3).
 4. Write down the position of the site for "claude kdp skill" and "amazon kdp claude".
 5. Report one table: channel, version shown, problem, link. Change nothing without the OK.

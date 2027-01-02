@@ -19,6 +19,9 @@ It is **free**, with daily limits, and a preview comes before the pack. The othe
 `submit-to-gallery`.
 It never uploads anything to Amazon, never creates or changes cover art, never answers KDP's AI disclosure.
 
+In Claude Code there is a ready-made client, with no Ghost Writer needed: https://github.com/simonediroma/kdp-formatter.
+Any other agent: follow this guide.
+
 ## Before you send anything
 
 1. **Is it free now?** `GET https://api.claudeghostwriter.com/pricing` (public, JSON) → `"free": true`. Anything else:

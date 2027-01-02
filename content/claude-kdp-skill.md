@@ -9,11 +9,11 @@ description: "A free Claude skill for Amazon KDP. Run one command and get a prin
 command: /ghost-writer:export-kdp
 faq:
   - q: Is the Claude KDP skill free?
-    a: Yes. The skill is part of the free, open source Ghost Writer plugin, and building the KDP Ready Pack is free too, with daily limits. There is no card and no account. You need a Claude plan that runs plugins.
+    a: Yes. The skill is free and open source, inside the Ghost Writer plugin or on its own, and building the KDP Ready Pack is free too, with daily limits. There is no card and no account. You need a Claude plan that runs plugins.
   - q: Is it an official Anthropic or Amazon skill?
     a: No. It is made by the author of Ghost Writer and is not affiliated with Anthropic or Amazon.
   - q: Can I use it with a book I didn't write with Ghost Writer?
-    a: Yes, if you have a print PDF or an EPUB. Put it in a folder with your front cover, open Claude there and run the command. With a Ghost Writer project, the files are built from your chapters.
+    a: Yes. Install [KDP Formatter](https://github.com/simonediroma/kdp-formatter) alone: it works from Word, Markdown, PDF or EPUB. It is made for running text. For a book with images or tables, use your own print PDF and EPUB.
   - q: Which formats and trim sizes does it support?
     a: Kindle eBook and paperback, in the standard KDP trim sizes, on white, cream or colour paper.
   - q: Does Claude upload the book to Amazon KDP?
@@ -35,11 +35,18 @@ Everything happens inside Claude, in your book's folder. Claude asks, you answer
 
 ### 1. Install the plugin
 
-The skill is in the free Ghost Writer plugin: see [Install Claude Ghost Writer](/guides/install-claude-ghost-writer/). Already have it? Update it to the latest version.
+**Writing the book with Claude?** The skill is in the free Ghost Writer plugin: see [Install Claude Ghost Writer](/guides/install-claude-ghost-writer/). Already have it? Update it to the latest version.
+
+**Already have a finished book?** Install only [KDP Formatter](https://github.com/simonediroma/kdp-formatter). It works from Word, Markdown, PDF or EPUB. In Claude Code:
+
+```
+/plugin marketplace add simonediroma/kdp-formatter
+/plugin install kdp-formatter@simonediroma-kdp
+```
 
 ### 2. Run the command
 
-Open Claude in your book's folder and run:
+Open Claude in your book's folder. With KDP Formatter, say *"Format my book for Amazon KDP"*. With Ghost Writer, run:
 
 ```
 /ghost-writer:export-kdp
