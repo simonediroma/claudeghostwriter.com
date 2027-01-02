@@ -13,7 +13,7 @@ faq:
   - q: Is it an official Anthropic or Amazon skill?
     a: No. It is made by the author of Ghost Writer and is not affiliated with Anthropic or Amazon.
   - q: Can I use it with a book I didn't write with Ghost Writer?
-    a: Yes. Install [KDP Formatter](https://github.com/simonediroma/kdp-formatter) alone: it works from Word, Markdown, PDF or EPUB. It is made for running text. For a book with images or tables, use your own print PDF and EPUB.
+    a: Yes. Install only [KDP Formatter](https://github.com/simonediroma/kdp-formatter). It works from Word, Markdown, PDF or EPUB. It is made for running text. For a book with images or tables, use your own print PDF and EPUB.
   - q: Which formats and trim sizes does it support?
     a: Kindle eBook and paperback, in the standard KDP trim sizes, on white, cream or colour paper.
   - q: Does Claude upload the book to Amazon KDP?
